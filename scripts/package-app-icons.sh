@@ -32,6 +32,16 @@ RASTER=""
 for tool in resvg inkscape rsvg-convert magick; do
   if command -v "$tool" >/dev/null 2>&1; then RASTER="$tool"; break; fi
 done
+render_h() { # $1=src $2=height $3=out (preserves aspect ratio)
+  local src="$1" h="$2" out="$3"
+  case "$RASTER" in
+    resvg) resvg -h "$h" "$src" "$out" ;;
+    inkscape) inkscape -h "$h" "$src" -o "$out" >/dev/null 2>&1 ;;
+    rsvg-convert) rsvg-convert -h "$h" "$src" -o "$out" ;;
+    magick) magick "$src" -resize "x${h}" "$out" ;;
+    *) return 1 ;;
+  esac
+}
 render() { # $1=size $2=out $3=src
   local size="$1" out="$2" src="$3"
   case "$RASTER" in
@@ -202,6 +212,43 @@ cat > "$OUT/social/store-feature-1024x500.svg" <<EOF
   <text x="340" y="290" font-family="Arial, Helvetica, sans-serif" font-size="80" font-weight="700" fill="#FAFAFA">$NAME</text>
 </svg>
 EOF
+# --- brand lockups ---
+SRC_DIR="$(dirname "$ICON")"
+if [[ -f "$SRC_DIR/lockup-horizontal-light.svg" || -f "$SRC_DIR/lockup-horizontal-dark.svg" ]]; then
+  mkdir -p "$OUT/brand"
+  if [[ -n "$RASTER" && "$RASTER" != "pil-fallback" ]]; then
+    [[ -f "$SRC_DIR/lockup-horizontal-light.svg" ]] && render_h "$SRC_DIR/lockup-horizontal-light.svg" 256 "$OUT/brand/lockup-horizontal-light.png" || true
+    [[ -f "$SRC_DIR/lockup-horizontal-dark.svg" ]] && render_h "$SRC_DIR/lockup-horizontal-dark.svg" 256 "$OUT/brand/lockup-horizontal-dark.png" || true
+  fi
+  if [[ "$RASTER" == "pil-fallback" ]]; then
+    echo "package-app-icons: lockup PNGs use the flat PIL fallback (install resvg for exact renders)"
+    python3 - "$SRC_DIR" "$OUT" "$NAME" <<'PYEOF'
+import re, sys
+from PIL import Image, ImageDraw, ImageFont
+src_dir, out, name = sys.argv[1], sys.argv[2], sys.argv[3]
+for variant, ink in [("light", (15, 23, 42, 255)), ("dark", (248, 250, 252, 255))]:
+    path = f"{src_dir}/lockup-horizontal-{variant}.svg"
+    try:
+        text = open(path, encoding="utf-8").read()
+    except FileNotFoundError:
+        continue
+    m = re.search(r'viewBox="0 0 (\d+) 64"', text)
+    w = int(m.group(1)) if m else 240
+    width, height = int(256 * w / 64), 256
+    img = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    s = 4
+    d.polygon([(40*s, 8*s), (64*s, 56*s), (52*s, 56*s), (40*s, 28*s), (28*s, 56*s), (16*s, 56*s)], fill=(37, 99, 235, 255))
+    d.ellipse([40*s-10, 58*s-10, 40*s+10, 58*s+10], fill=(96, 165, 250, 255))
+    try:
+        font = ImageFont.truetype("DejaVuSans-Bold.ttf", 104)
+    except Exception:
+        font = ImageFont.load_default()
+    d.text((78*s, 45*s), name, fill=ink, font=font, anchor="ls")
+    img.save(f"{out}/brand/lockup-horizontal-{variant}.png")
+PYEOF
+  fi
+fi
 # --- windows + extensions ---
 if [[ -n "$RASTER" && "$RASTER" != "pil-fallback" ]]; then
   render 44 "$OUT/windows/Square44x44Logo.png" "$ICON" || true

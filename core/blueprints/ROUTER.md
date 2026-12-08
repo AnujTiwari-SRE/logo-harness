@@ -11,6 +11,13 @@ different viewBox, or a different palette in plain words.
 Silence is not an override. A vague request is a routed request.
 This law covers logos, app icons, illustrations, and platform
 bundles alike. No request leaves the router unrouted.
+**Mandatory lockup companion:** `03-horizontal-wordmark-lockup.md`
+is an automatic companion blueprint on EVERY logo or
+brand-identity prompt, alongside the matched blueprint(s) —
+the deliverable is always the 6-file bundle
+(`mark-{light,dark,mono}.svg` +
+`lockup-horizontal-{light,dark,mono}.svg`) unless the user
+explicitly says "icon only / no wordmark".
 
 ## How to route (in order)
 1. Read the request. Extract: kind of mark or scene, brand name,
@@ -66,10 +73,13 @@ bundles alike. No request leaves the router unrouted.
   isometric diagram `0 0 640 400`.
 - Safe zone: 320x320 at `x=96 y=96` on 512; G2 squircle
   path for the backing, never `rx` on an app icon.
-- Deliverables: `logo-light.svg`, `logo-dark.svg`,
-  `logo-mono.svg`, `icon-master.svg`, `icon.svg`,
-  `favicon.svg`, `og-card.svg`, plus platform bundles
-  from `scripts/package-app-icons.sh` where asked.
+- Deliverables: `mark-light.svg`, `mark-dark.svg`,
+  `mark-mono.svg`, `lockup-horizontal-light.svg`,
+  `lockup-horizontal-dark.svg`, `lockup-horizontal-mono.svg`,
+  `icon-master.svg`, `icon.svg`, `favicon.svg`, `og-card.svg`,
+  plus platform bundles from `scripts/package-app-icons.sh`
+  where asked, and `lockup-horizontal-{light,dark}.png` @4x
+  (256px height) in `dist/brand/`.
 
 ## What never routes away
 The Pure Vector Law, the size budgets, the 3-variant rule,

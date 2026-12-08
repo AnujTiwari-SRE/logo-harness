@@ -18,6 +18,13 @@ foreach ($f in $files) {
   if ($text -notmatch 'viewBox=') { Write-Error "FAIL: $($f.FullName) has no viewBox attribute"; $fail = $true }
   if ($text -notmatch '(?i)<title|aria-label=') { Write-Error "FAIL: $($f.FullName) has no <title> or aria-label accessibility metadata"; $fail = $true }
   if ($text -match '[0-9]\.[0-9]{5,}') { Write-Error "FAIL: $($f.FullName) has path coordinates with more than 4 decimal places (round to 2)"; $fail = $true }
+  if ($f.Name -like 'lockup-*.svg') {
+    if ($text -match '(?i)<text') { Write-Error "FAIL: $($f.FullName) is a horizontal lockup but contains raw <text> (use pure <path> wordmarks)"; $fail = $true }
+    if ($text -match 'viewBox="0 0 ([0-9.]+) ([0-9.]+)"') {
+      $lw = [double]$Matches[1]; $lh = [double]$Matches[2]
+      if ($lw / $lh -lt 1.8) { Write-Error "FAIL: $($f.FullName) horizontal lockup aspect ratio is below 1.8"; $fail = $true }
+    }
+  }
   if ($text -match '(?i)<image|data:image|base64') { Write-Error "FAIL: $($f.FullName) embeds a raster image or base64 payload"; $fail = $true }
   if ($text -match '(?i)<foreignObject|<script') { Write-Error "FAIL: $($f.FullName) contains <foreignObject> or <script>"; $fail = $true }
   if (($f.Name -like '*mono*.svg' -or $f.Name -like '*symbolic*.svg') -and $text -match '(?i)fill="#[0-9a-f]{3,8}"|fill="rgb\(|stroke="#[0-9a-f]{3,8}"|stroke="rgb\(') {

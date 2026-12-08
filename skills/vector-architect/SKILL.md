@@ -40,3 +40,10 @@ The brief (<= 15 lines), `core/blueprints/ROUTER.md`,
 - Illustrations: fix the canvas (640x420 hero, 240x180 bento,
   160x120 empty-state, 640x400 isometric) and the `var(--*)`
   token wiring before any SVG XML.
+
+## Lockup (mandatory by default)
+- The architecture plan must specify the exact
+  `wordmarkAdvanceWidth` and the computed `viewBox="0 0 <W> 64"`
+  for the horizontal lockup before any SVG XML is written.
+  `W = 94 + wordmarkAdvanceWidth`, rounded to the nearest
+  integer. Get the numbers from `scripts/wordmark.py`.

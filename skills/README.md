@@ -15,7 +15,8 @@ Cursor, Gemini, Windsurf, Zed, and Muse can discover it.
    `icon-master.svg`, favicon, `og-card.svg`.
 6. **illustration-crafter** — theme-adaptive hero, bento,
    empty-state, isometric, editorial, and animated scenes.
-7. **asset-exporter** — rasterise PNGs, build favicon.ico,
+7. **asset-exporter** — rasterise PNGs (including @4x lockup
+   PNGs at 256px height into `dist/brand/`), build favicon.ico,
    `site.webmanifest`, and platform bundles.
 8. **vector-verify** — lint + Playwright render verification
    at 16/32/64/256px (logos) and 320/640px (illustrations),

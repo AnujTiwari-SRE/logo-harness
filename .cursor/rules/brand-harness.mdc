@@ -40,6 +40,12 @@ rules:
 11. Never claim a mark is done until `lint-svg` and
     `node verification/verify-brand.mjs` pass, or the task
     is not finished.
+12. Horizontal lockup is mandatory by default: every logo
+    ships `mark-{light,dark,mono}.svg` PLUS
+    `lockup-horizontal-{light,dark,mono}.svg` (dynamic
+    `viewBox="0 0 <W> 64"`, pure `<path>` wordmarks, never
+    raw `<text>`), unless the user says "icon only /
+    no wordmark". See blueprint `03` and `scripts/wordmark.py`.
 
 ## Workflow (in order, every brand task)
 0. HYDRATE / INIT: on an existing repo, `skills/brand-hydrate`
@@ -51,7 +57,9 @@ rules:
    from ROUTER.md, fix viewBox, safe zone, primitives,
    optical offsets before any SVG XML.
 3. CRAFT: `skills/svg-crafter` — hand-write the SVGs,
-   light / dark / mono, icon-master, favicon, og-card.
+   light / dark / mono, icon-master, favicon, og-card,
+   plus the mandatory horizontal lockups via
+   `scripts/wordmark.py` (dynamic viewBox, pure paths).
    Illustrations: `skills/illustration-crafter`.
 4. EXPORT: `skills/asset-exporter` — PNG sizes, favicon.ico,
    `site.webmanifest`, Linux `.desktop` paths, and
@@ -72,6 +80,7 @@ rules:
 - Export PNGs:       `bash scripts/export-icons.sh <dir>`
   Windows:           `powershell -File scripts/export-icons.ps1 -Target <dir>`
 - Verify (render):   `node verification/verify-brand.mjs --target <dir>`
+- Wordmark lockup:  `python3 scripts/wordmark.py --name <Name> --variant light --out lockup-horizontal-light.svg`
 - Hook lint:         `bash scripts/lint-svg.sh --hook-stdin --blocking` (stdin JSON, exit 2 blocks the edit)
 - Stop gate:         `bash scripts/stop-gate.sh` (lints changed SVGs, checks kit symmetry, exit 2 on failure)
 - Optimise SVGs:     `node scripts/optimize-svg.mjs <dir>` (runs inside export-icons and package-app-icons)
@@ -98,6 +107,7 @@ rules:
 - `starters/ui-icon-pack-starter/` — 12 clean 24x24 icons.
 - `starters/illustration-pack-starter/` — 4 theme-adaptive scenes.
 - `verification/visual-checklist.md` — human eye checks.
+- `scripts/wordmark.py` — geometric wordmark generator.
 
 ## Bottom priority (re-read before finishing)
 Pure vector. Under budget. Three variants. On grid.

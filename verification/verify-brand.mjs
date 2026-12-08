@@ -19,6 +19,46 @@ function viewBoxOf(text) {
   if (!m) return null;
   return m[1].split(/\s+/).map(Number); // minX minY w h
 }
+// Parse every path/polygon/circle in an SVG and return its x-bounds.
+function svgBBox(text) {
+  let minX = Infinity, maxX = Infinity * -1;
+  const consider = (x) => { if (x < minX) minX = x; if (x > maxX) maxX = x; };
+  for (const m of text.matchAll(/points="([^"]+)"/g)) {
+    const nums = m[1].trim().split(/[\s,]+/).map(Number);
+    for (let i = 0; i + 1 < nums.length; i += 2) consider(nums[i]);
+  }
+  for (const m of text.matchAll(/<circle[^>]*cx="([0-9.]+)"[^>]*r="([0-9.]+)"/g)) {
+    consider(Number(m[1]) - Number(m[2])); consider(Number(m[1]) + Number(m[2]));
+  }
+  for (const m of text.matchAll(/d="([^"]+)"/g)) {
+    const tokens = m[1].match(/[A-Za-z]|-?\d*\.?\d+/g) || [];
+    let cmd = null, cx = 0, cy = 0, i = 0;
+    const arity = { M: 2, L: 2, T: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, A: 7, Z: 0 };
+    while (i < tokens.length) {
+      const t = tokens[i];
+      if (/[A-Za-z]/.test(t)) { cmd = t; i++; continue; }
+      const a = arity[cmd ? cmd.toUpperCase() : "L"] || 2;
+      const group = tokens.slice(i, i + a).map(Number);
+      const rel = cmd && cmd === cmd.toLowerCase();
+      if (cmd && cmd.toUpperCase() === "A") {
+        cx = group[5] + (rel ? cx : 0); consider(cx);
+      } else if (cmd && cmd.toUpperCase() === "H") {
+        cx = group[0] + (rel ? cx : 0); consider(cx);
+      } else if (cmd && cmd.toUpperCase() === "V") {
+        cy = group[0] + (rel ? cy : 0);
+      } else {
+        for (let j = 0; j + 1 < group.length; j += 2) {
+          cx = group[j] + (rel ? cx : 0); cy = group[j + 1] + (rel ? cy : 0);
+          consider(cx);
+        }
+      }
+      i += a;
+      if (cmd === "M") cmd = "L";
+      if (cmd === "m") cmd = "l";
+    }
+  }
+  return { minX: minX === Infinity ? 0 : minX, maxX: maxX === -Infinity ? 0 : maxX };
+}
 function banned(text) {
   const hits = [];
   if (/<image/i.test(text)) hits.push("<image>");
@@ -87,7 +127,29 @@ for (const file of files) {
   if (bad.length) { checks.push({ rule: "no banned raster/script", pass: false, hits: bad }); failures++; }
   else checks.push({ rule: "no banned raster/script", pass: true });
   const wcag = contrastScores(text);
-  const isLockup = vb && vb[2] === 240 && vb[3] === 64;
+  const isLockup = vb && vb[3] === 64 && vb[2] > vb[3];
+  // The getBBox anti-clipping / margin-balance audit applies to the
+  // canonical lockup-horizontal-*.svg files. The legacy 240x64
+  // logo-*.svg files keep their fixed width (with trailing space)
+  // and are exempt from the margin-balance rule.
+  if (file.startsWith("lockup-horizontal-")) {
+    const box = svgBBox(text);
+    const strokeHalf = Math.max(0, ...[...text.matchAll(/stroke-width="([0-9.]+)"/g)].map((m) => Number(m[1]))) / 2;
+    const rightEdge = box.maxX + strokeHalf;
+    const leftMargin = box.minX, rightMargin = vb[2] - rightEdge;
+    const noClip = rightEdge <= vb[2] - 8;
+    const balanced = Math.abs(leftMargin - rightMargin) / Math.max(leftMargin, rightMargin) <= 0.10;
+    const aspect = vb[2] / vb[3] >= 1.8;
+    const noText = !/<text/i.test(text);
+    if (!noClip) { checks.push({ rule: "lockup: rightmost path <= viewBox.width - 8", pass: false, rightEdge, width: vb[2] }); failures++; }
+    else checks.push({ rule: "lockup: rightmost path <= viewBox.width - 8", pass: true, rightEdge, width: vb[2] });
+    if (!balanced) { checks.push({ rule: "lockup: left/right margins balanced within 10%", pass: false, leftMargin, rightMargin }); failures++; }
+    else checks.push({ rule: "lockup: left/right margins balanced within 10%", pass: true, leftMargin, rightMargin });
+    if (!aspect) { checks.push({ rule: "lockup: aspect ratio >= 1.8", pass: false, aspect: vb[2] / vb[3] }); failures++; }
+    else checks.push({ rule: "lockup: aspect ratio >= 1.8", pass: true, aspect: vb[2] / vb[3] });
+    if (!noText) { checks.push({ rule: "lockup: no raw <text>", pass: false }); failures++; }
+    else checks.push({ rule: "lockup: no raw <text>", pass: true });
+  }
   const wcagPass = Math.max(wcag[LIGHT].best, wcag[DARK].best) >= 3.0 &&
     (!isLockup || Math.max(wcag[LIGHT].best, wcag[DARK].best) >= 4.5);
   if (!wcagPass) { checks.push({ rule: "WCAG contrast >= 3.0:1 (lockups >= 4.5:1)", pass: false, contrast: wcag }); failures++; }
@@ -109,14 +171,17 @@ try {
   const page = await browser.newPage();
   for (const r of results) {
     const text = await readFile(join(target, r.file), "utf8");
-    const sizes = (r.viewBox && r.viewBox[2] >= 400) ? ILLU_SIZES : SIZES;
-    for (const bg of [LIGHT, DARK]) {
+    const isLockupFile = r.file.startsWith("lockup-horizontal-");
+    const lockupBgs = r.file.includes("-dark.") ? [DARK] : r.file.includes("-light.") ? [LIGHT, "#FFFFFF"] : [LIGHT, DARK];
+    const sizes = isLockupFile ? [32, 64] : (r.viewBox && r.viewBox[2] >= 400) ? ILLU_SIZES : SIZES;
+    for (const bg of isLockupFile ? lockupBgs : [LIGHT, DARK]) {
       for (const px of sizes) {
         await page.setContent(`<body style="margin:0;background:${bg}">${text}</body>`);
-        await page.evaluate((s) => {
+        await page.evaluate((s, isLock) => {
           const svg = document.querySelector("svg");
-          svg.setAttribute("width", String(s)); svg.setAttribute("height", String(s));
-        }, px);
+          if (isLock) { svg.setAttribute("height", String(s)); svg.removeAttribute("width"); }
+          else { svg.setAttribute("width", String(s)); svg.setAttribute("height", String(s)); }
+        }, px, isLockupFile);
         const box = await page.evaluate(() => {
           const svg = document.querySelector("svg");
           const b = svg.getBBox();
@@ -152,10 +217,14 @@ const report = { target, mode, sizes: SIZES, light: LIGHT, dark: DARK,
 await writeFile(join(outDir, "brand-report.json"), JSON.stringify(report, null, 2) + "\n");
 
 const rows = results.map((r) => {
+  const isLock = r.file.startsWith("lockup-horizontal-");
   const img = (px) => `<img src="../${r.file}" width="${px}" height="${px}" alt="${r.file} ${px}px">`;
+  const imgH = (h) => `<img src="../${r.file}" height="${h}" alt="${r.file} ${h}px high">`;
+  const lightCell = isLock ? `${imgH(32)} ${imgH(64)}` : `${img(16)} ${img(32)} ${img(64)} ${img(256)}`;
+  const darkCell = isLock ? `${imgH(32)} ${imgH(64)}` : `${img(16)} ${img(32)} ${img(64)} ${img(256)}`;
   return `<tr><td>${r.file}</td><td>${r.bytes} B</td>` +
-    `<td style="background:${LIGHT}">${img(16)} ${img(32)} ${img(64)} ${img(256)}</td>` +
-    `<td style="background:${DARK}">${img(16)} ${img(32)} ${img(64)} ${img(256)}</td></tr>`;
+    `<td style="background:${LIGHT}">${lightCell}</td>` +
+    `<td style="background:${DARK}">${darkCell}</td></tr>`;
 }).join("\n");
 await writeFile(join(outDir, "brand-sheet.html"), `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Brand sheet — ${basename(target)}</title>

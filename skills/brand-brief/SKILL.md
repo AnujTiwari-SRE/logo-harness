@@ -35,3 +35,10 @@ places the mark must live (web, iOS, Android, Linux, print).
   productivity, or mobile consumer SaaS (blueprints 23–26).
 - Default palette is still `cobalt-systems`; default deliverables
   are the 3-variant bundle plus `icon-master.svg` and `og-card.svg`.
+
+## Lockup (mandatory by default)
+- Always list `lockup-horizontal-{light,dark,mono}.svg` and
+  `lockup-horizontal-{light,dark}.png` in the default
+  deliverables table, alongside `mark-{light,dark,mono}.svg`.
+- Only omit the lockups when the user explicitly says
+  "icon only / no wordmark".

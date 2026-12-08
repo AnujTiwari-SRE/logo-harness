@@ -7,6 +7,12 @@ scale, accessibility, and bans are all specified here, so an agent
 never has to guess a coordinate or invent a rule.
 
 ## 1. Scope & Auto-Trigger Conditions
+- Lockup companion (mandatory): on every logo or
+  brand-identity prompt, `03-horizontal-wordmark-lockup.md`
+  loads automatically alongside this baseline. The output
+  is the 6-file bundle (`mark-{light,dark,mono}.svg` +
+  `lockup-horizontal-{light,dark,mono}.svg`) unless the user
+  explicitly says \"icon only / no wordmark\".
 - Trigger: Every logo, icon, favicon, or brand-kit request, always, before any other blueprint.
 - This blueprint applies whenever the trigger matches, even if
   the user did not name the blueprint or the geometry.

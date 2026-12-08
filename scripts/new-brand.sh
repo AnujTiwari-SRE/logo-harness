@@ -48,5 +48,15 @@ Platform bundle: dist/ (web, linux, apple, android, windows, extensions).
 
 Verify: bash <harness>/scripts/lint-svg.sh . && node <harness>/verification/verify-brand.mjs --target .
 EOF
+# Generate the mandatory horizontal lockups + standalone marks for the name.
+# scripts/wordmark.py builds pure-<path> wordmarks with a dynamic viewBox.
+if command -v python3 >/dev/null 2>&1; then
+  for v in light dark mono; do
+    python3 "$HARNESS/scripts/wordmark.py" --name "$NAME" --variant "$v" --out "$DIR/lockup-horizontal-$v.svg"
+    python3 "$HARNESS/scripts/wordmark.py" --mark --variant "$v" --out "$DIR/mark-$v.svg"
+  done
+else
+  echo "new-brand: python3 not found; keeping starter BRAND lockups" >&2
+fi
 bash "$HARNESS/scripts/package-app-icons.sh" --icon "$DIR/icon-master.svg" --mono "$DIR/logo-mono.svg" --name "$NAME" --app-id "$APP_ID" --out "$DIR/dist"
 echo "new-brand: $NAME ($PALETTE, $APP_ID) scaffolded in $DIR"

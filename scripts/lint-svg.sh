@@ -50,6 +50,14 @@ while IFS= read -r -d '' f; do
   if grep -qiE '<image|data:image|base64' "$f"; then fail "$f embeds a raster image or base64 payload"; fi
   if grep -qiE '<foreignObject|<script' "$f"; then fail "$f contains <foreignObject> or <script>"; fi
   case "$base" in
+    lockup-*.svg)
+      if grep -qi '<text' "$f"; then fail "$f is a horizontal lockup but contains raw <text> (use pure <path> wordmarks)"; fi
+      vbw="$(grep -o 'viewBox="0 0 [0-9.]* [0-9.]*"' "$f" | head -1 | sed -E 's/viewBox="0 0 ([0-9.]*) ([0-9.]*)"/\1 \2/')"
+      read -r lw lh <<< "$vbw"
+      if [[ -n "$lw" && -n "$lh" ]] && awk -v w="$lw" -v h="$lh" 'BEGIN{exit !(w/h < 1.8)}'; then
+        fail "$f horizontal lockup aspect ratio ${lw}/${lh} is below 1.8 (viewBox width must exceed height)"
+      fi
+      ;;
     *mono*.svg|*symbolic*.svg)
       if grep -qiE 'fill="#[0-9a-f]{3,8}"|fill="rgb\(|stroke="#[0-9a-f]{3,8}"|stroke="rgb\(|fill="oklch|stroke="oklch' "$f"; then
         fail "$f is a mono/symbolic variant but contains a hardcoded colour (use currentColor only)"

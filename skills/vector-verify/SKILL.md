@@ -37,3 +37,9 @@ A directory of SVGs, usually after asset-exporter.
   and `var(--*)` token fallbacks in illustrations.
 - A fallback (non-Playwright) pass is not a render pass.
   Say which one it was in the report.
+
+## Lockup (mandatory by default)
+- Audit the horizontal lockup in `verify-brand.mjs` on both
+  light and dark canvases at 32px and 64px height: the
+  rightmost wordmark path must not exceed `viewBox.width - 8`
+  and left/right margins must balance within 10%.

@@ -48,3 +48,10 @@ Mirrored in `skills/svg-crafter/blueprints/` (18 files:
   raw `<text>`. Multi-scale simplification: 512px allows rim
   bevels, 64px removes hairlines under 2px, 16px is the bold
   primary silhouette only.
+
+## Lockup (mandatory by default)
+- Generate all 3 horizontal lockup SVGs
+  (`lockup-horizontal-light.svg`, `lockup-horizontal-dark.svg`,
+  `lockup-horizontal-mono.svg`) using pure `<path>` wordmarks
+  from `scripts/wordmark.py`, alongside the standalone mark.
+  Never raw `<text>` in a lockup.

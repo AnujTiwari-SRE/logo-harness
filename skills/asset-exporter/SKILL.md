@@ -38,3 +38,9 @@ or a `new-brand` scaffold), and the target sizes.
 - `scripts/export-icons.sh` now also calls the SVG
   optimiser where available. PNG exports still need a
   rasteriser (resvg, inkscape, rsvg-convert, or magick).
+
+## Lockup (mandatory by default)
+- Export crisp @4x (256px height, proportional width,
+  transparent background) PNGs: `lockup-horizontal-light.png`
+  and `lockup-horizontal-dark.png` into `dist/brand/`
+  whenever the lockup SVGs are present.

@@ -92,4 +92,17 @@ New-Item -ItemType Directory -Force -Path "$Out/social" | Out-Null
   <text x="340" y="290" font-family="Arial, Helvetica, sans-serif" font-size="80" font-weight="700" fill="#FAFAFA">$Name</text>
 </svg>
 "@ | Set-Content "$Out/social/store-feature-1024x500.svg"
+$lockDir = [System.IO.Path]::GetDirectoryName($Icon)
+if ((Test-Path "$lockDir\lockup-horizontal-light.svg") -or (Test-Path "$lockDir\lockup-horizontal-dark.svg")) {
+  New-Item -ItemType Directory -Force -Path "$Out/brand" | Out-Null
+  foreach ($v in @("light", "dark")) {
+    $lock = "$lockDir\lockup-horizontal-$v.svg"
+    $out = "$Out/brand/lockup-horizontal-$v.png"
+    if (Test-Path $lock) {
+      if (Get-Command resvg -ErrorAction SilentlyContinue) { & resvg -h 256 $lock $out }
+      elseif (Get-Command magick -ErrorAction SilentlyContinue) { & magick $lock -resize x256 $out }
+      else { Write-Host "package-app-icons: no rasteriser; lockup PNGs skipped (SVGs are the source of truth)" }
+    }
+  }
+}
 Write-Host "package-app-icons: $Name ($AppId) packaged in $Out (PNGs need resvg/inkscape/magick; SVGs and manifests written)"

@@ -50,21 +50,36 @@ for the mark; the wordmark may add the neutral text colour only.
   Cobalt Systems primary, for example. Hex equivalents in the
   JSON files exist only for tools that cannot read OKLCH.
 
-## 5. Mandatory 3-Variant Delivery
-Every logo / brand mark ships as three synchronised SVG files,
-same geometry, same viewBox, same safe zone:
-1. `logo-light.svg` — calibrated for light surfaces `#FAFAFA`
-   and `#FFFFFF`. Dark mark on light ground, AA contrast.
-2. `logo-dark.svg` — calibrated for dark surfaces `#0F1115`
-   and `#181B20`. Light mark on dark ground, AA contrast.
-3. `logo-mono.svg` — single-colour silhouette using only
-   `fill="currentColor"` / `stroke="currentColor"`. No hex, no
-   `rgb()`, no OKLCH literal inside the file. This is the
-   figure-ground test: if the mark does not read in one colour,
-   the geometry is wrong, and colour is hiding it.
+## 5. Mandatory 6-File Logo Deliverable
+Every logo ships as six synchronised vector files (plus PNG
+exports), same emblem geometry, same wordmark geometry:
+**Standalone Emblem (3 variants):**
+1. `mark-light.svg` — `viewBox="0 0 64 64"` (or `512 512`),
+   full-colour emblem for light surfaces.
+2. `mark-dark.svg` — same geometry, dark-calibrated emblem.
+3. `mark-mono.svg` — single-colour silhouette, only
+   `fill="currentColor"` / `stroke="currentColor"`.
+**Horizontal Lockup (3 variants, mandatory by default):**
+4. `lockup-horizontal-light.svg` — emblem left + full brand
+   wordmark right, for white/light backgrounds. Deep ink
+   wordmark `oklch(0.16 0.02 255)` / `#0F172A`, WCAG contrast
+   >= 12:1 on white, paired with the full-colour emblem.
+5. `lockup-horizontal-dark.svg` — same geometry, crisp
+   off-white wordmark `oklch(0.96 0.005 250)` / `#F8FAFC`,
+   WCAG contrast >= 12:1 on dark, paired with the
+   dark-calibrated emblem.
+6. `lockup-horizontal-mono.svg` — unified `fill="currentColor"`
+   across emblem and wordmark paths, for single-colour print,
+   headers, and watermarks.
 Geometry changes between variants are forbidden except for the
 explicit light/dark value swaps a blueprint names. A variant
-that re-draws the mark is a different logo.
+that re-draws the mark is a different logo. The horizontal
+lockup is mandatory on every logo or brand-identity prompt
+unless the user explicitly says "icon only / no wordmark".
+The legacy `logo-light.svg` / `logo-dark.svg` / `logo-mono.svg`
+240x64 files are kept for compatibility; the canonical lockup
+is `lockup-horizontal-{light,dark,mono}.svg` with a dynamic
+`viewBox="0 0 <W> 64"` (see `core/GRID-SYSTEM.md` section 4).
 
 ## 6. Anti-Slop Iconography Ban
 Ban generic AI clichés outright: glowing purple-cyan brains,

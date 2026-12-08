@@ -19,9 +19,14 @@ It mirrors the architecture of `frontend-ui-harness`.
 - Pure vector SVGs, under 15 KB for a lockup, under 6 KB for
   an app icon, under 2 KB for a 24x24 UI icon, under 28 KB
   for a scene illustration.
-- Every mark ships as `logo-light.svg`, `logo-dark.svg`, and
-  `logo-mono.svg` (`currentColor` only), same geometry, plus
-  `icon-master.svg` with G2 squircle + rim-light depth.
+- Every logo ships as 6 synchronised files: standalone
+  `mark-{light,dark,mono}.svg` plus mandatory horizontal
+  `lockup-horizontal-{light,dark,mono}.svg` — emblem left,
+  geometric `<path>` wordmark right, dynamic `viewBox`
+  (`0 0 <W> 64`, `W = 94 + wordmarkAdvanceWidth`) so any name,
+  from `Wexra` to `frontend-ui-harness`, never clips.
+  `logo-{light,dark,mono}.svg` are kept for compatibility.
+  Plus `icon-master.svg` with G2 squircle + rim-light depth.
 - Wordmarks are custom geometric `<path>` letterforms, never
   raw `<text>`, so logos never shift across OSes.
 - Illustrations adapt Light/Dark automatically via
@@ -77,7 +82,8 @@ Windows (PowerShell): use `scripts/install-kit.ps1`,
 - `starters/ui-icon-pack-starter/` — 12 clean 24x24 icons.
 - `starters/illustration-pack-starter/` — 4 theme-adaptive scenes.
 - `scripts/` — new-brand, install-kit, lint-svg, stop-gate,
-  optimize-svg, export-icons, package-app-icons.
+  optimize-svg, export-icons, package-app-icons, wordmark
+  (geometric `<path>` wordmark generator for lockups).
 - `verification/` — `verify-brand.mjs`, `playwright.config.ts`,
   `agent-matrix.md`, visual checklist.
 

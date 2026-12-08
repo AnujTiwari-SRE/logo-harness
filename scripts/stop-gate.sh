@@ -13,6 +13,20 @@ if [[ -z "${FILES//[[:space:]]/}" ]]; then
   FILES="$(find . -path ./.git -prune -o -path ./node_modules -prune -o -type f -name '*.svg' -print 2>/dev/null)"
 fi
 SEEN=""
+LOCKUP_DIRS=""
+for f in $FILES; do
+  base="$(basename "$f")"
+  if [[ "$base" == "mark-light.svg" || "$base" == "logo-light.svg" ]]; then
+    LOCKUP_DIRS="$LOCKUP_DIRS $(dirname "$f")"
+  fi
+done
+for d in $LOCKUP_DIRS; do
+  if [[ ! -f "$d/.mark-only" ]]; then
+    if [[ ! -f "$d/lockup-horizontal-light.svg" || ! -f "$d/lockup-horizontal-dark.svg" ]]; then
+      echo "FAIL: $d has a mark/logo but no companion lockup-horizontal-light.svg and lockup-horizontal-dark.svg — generate the horizontal lockups (scripts/wordmark.py) or add a .mark-only marker file" >&2; FAIL=1
+    fi
+  fi
+done
 for f in $FILES; do
   [[ -f "$f" ]] || continue
   case " $SEEN " in *" $f "*) continue;; esac

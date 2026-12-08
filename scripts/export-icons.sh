@@ -21,6 +21,16 @@ render() { # $1=size $2=out
     *) return 1;;
   esac
 }
+render_file() { # $1=src $2=height $3=out (preserves aspect ratio)
+  local src="$1" h="$2" out="$3"
+  case "$RASTER" in
+    resvg) resvg -h "$h" "$src" "$out";;
+    inkscape) inkscape -h "$h" "$src" -o "$out" >/dev/null 2>&1;;
+    rsvg-convert) rsvg-convert -h "$h" "$src" -o "$out";;
+    magick) magick "$src" -resize "x${h}" "$out";;
+    *) return 1;;
+  esac
+}
 mkdir -p "$DIR"
 if [[ -z "$RASTER" ]]; then
   echo "export-icons: no rasteriser found (resvg, inkscape, rsvg-convert, magick)."
@@ -37,6 +47,13 @@ render 512 "$DIR/icon-512.png"
 render 1024 "$DIR/icon-1024.png"
 if [[ "$RASTER" == "magick" ]]; then
   magick "$DIR/favicon-16x16.png" "$DIR/favicon-32x32.png" "$DIR/favicon.ico" 2>/dev/null || true
+fi
+# Mandatory horizontal lockups: @4x PNGs (256px height) into dist/brand/.
+if [[ -f "$DIR/lockup-horizontal-light.svg" || -f "$DIR/lockup-horizontal-dark.svg" ]]; then
+  mkdir -p "$DIR/dist/brand"
+  [[ -f "$DIR/lockup-horizontal-light.svg" ]] && render_file "$DIR/lockup-horizontal-light.svg" 256 "$DIR/dist/brand/lockup-horizontal-light.png" || true
+  [[ -f "$DIR/lockup-horizontal-dark.svg" ]] && render_file "$DIR/lockup-horizontal-dark.svg" 256 "$DIR/dist/brand/lockup-horizontal-dark.png" || true
+  echo "export-icons: lockup PNGs written to $DIR/dist/brand/"
 fi
 [[ -f "$DIR/site.webmanifest" ]] || echo '{"name":"Brand","short_name":"Brand","display":"standalone","theme_color":"#2563EB","background_color":"#FAFAFA","icons":[{"src":"/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"/icon-512.png","sizes":"512x512","type":"image/png"}]}' > "$DIR/site.webmanifest"
 echo "export-icons: wrote 16/32/180/192/512/1024 PNGs to $DIR"

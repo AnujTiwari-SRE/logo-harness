@@ -6,7 +6,7 @@
 | UI icon | `0 0 24 24` | 20x20 (`x=2 y=2 w=20 h=20`) | stroke-width 1.75 |
 | Favicon / compact emblem | `0 0 64 64` | 52x52 (`x=6 y=6 w=52 h=52`) | detail gap >= 3px |
 | Master app icon | `0 0 512 512` | glyph safe zone 320x320 | see section 2 |
-| Horizontal lockup | `0 0 240 64` | emblem 48x48 + wordmark | see section 4 |
+| Horizontal lockup | `0 0 <W> 64` | emblem 48x48 + wordmark, dynamic W | see section 4 |
 | Android adaptive | `0 0 108 108` | circular safe zone 66x66 | see section 3 |
 | Social avatar | `0 0 400 400` | circle-crop safe zone 320x320 | centre 200,200 |
 | OpenGraph card | `0 0 1200 630` | lockup safe zone 1080x510 | 60px margin all round |
@@ -41,17 +41,36 @@
 - Parallax: launcher motion shifts layers by up to 4px; keep
   the glyph 4px inside the safe circle on every side.
 
-## 4. Horizontal lockup — 240x64
-- Emblem: 48x48 at `x=8 y=8` (8px margin top and left).
-- Optical gap: 14px between emblem edge (x=56) and wordmark
-  start (x=70). The gap is measured from the emblem's visual
-  edge, not its viewBox edge; a round emblem starts at x=70,
-  a square emblem may start at x=68 after optical correction.
-- Wordmark baseline: `y=40` for a 28px cap height; cap top
-  at `y=12`, descender floor at `y=48`.
-- Wordmark letters are geometric: stroke or fill, one weight,
-  tracking +2% of cap height, kerning rhythm fixed per pair
-  in the blueprint, never auto-kerned by the renderer.
+## 4. Horizontal lockup — fixed 64px height, dynamic width
+- Reference height is fixed: `viewBox="0 0 <W> 64"`.
+- Outer padding: `padX = 16` on both sides.
+- Left emblem slot: 48x48 at `x=16 y=8` (8px top/bottom
+  breathing room inside the 64px height).
+- Optical emblem-to-wordmark gap: `gap = 14`, so the wordmark
+  always starts at `x=78` (`16 + 48 + 14`).
+- Wordmark typography: ~26px cap height (cap top `y=19`,
+  baseline `y=45`), ~20px x-height for lowercase names
+  (lowercase top `y=25`), `font-weight: 700` (Bold) geometric
+  sans proportions, tight display tracking `-0.025em`,
+  optical vertical centring on the emblem centreline `y=32`.
+- Every letterform, hyphen, and punctuation mark is pure
+  `<path>` vector geometry, stroke-width `~3.4px` on the 64px
+  height, coordinates rounded to 2 decimal places (0.01).
+  Clean circular dots on `i`/`j`, balanced `-` hyphen at the
+  x-height midline (`y=16` in glyph space), rounded or crisp
+  geometric terminals matching the emblem's corner radius.
+  Never raw `<text>` in a lockup.
+- Exact viewBox width formula: `W = 16 + 48 + 14 +
+  wordmarkAdvanceWidth + 16` (`94 + wordmarkAdvanceWidth`),
+  rounded to the nearest integer, so the right margin equals
+  the left margin (`16px`) with zero clipping or excess
+  trailing whitespace. In practice the generator
+  (`scripts/wordmark.py`) computes `W` from the rightmost
+  wordmark path coordinate plus half the stroke width plus
+  16px, which is the same formula with the advance measured
+  from real geometry instead of a font metric.
+- Total SVG file size: `< 15 KB`. A lockup wider than the
+  formula allows is a clipping bug, not a design choice.
 
 ## 5. Optical vs mathematical centring
 - Centre by mass centroid, not by bounding box. Compute the

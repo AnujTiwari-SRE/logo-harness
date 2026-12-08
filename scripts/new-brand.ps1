@@ -13,5 +13,11 @@ New-Item -ItemType Directory -Force -Path "$Dir\.agents\skills", "$Dir\.claude\s
 Copy-Item "$Harness\skills\*" -Destination "$Dir\.agents\skills" -Recurse -Force
 Copy-Item "$Harness\skills\*" -Destination "$Dir\.claude\skills" -Recurse -Force
 "# $Name — brand kit`nPalette: $Palette`nApp ID: $AppId" | Set-Content "$Dir\README.md"
+if (Get-Command python3 -ErrorAction SilentlyContinue) {
+  foreach ($v in @("light", "dark", "mono")) {
+    & python3 "$Harness\scripts\wordmark.py" --name $Name --variant $v --out "$Dir\lockup-horizontal-$v.svg"
+    & python3 "$Harness\scripts\wordmark.py" --mark --variant $v --out "$Dir\mark-$v.svg"
+  }
+} else { Write-Host "new-brand: python3 not found; keeping starter BRAND lockups" }
 powershell -NoProfile -ExecutionPolicy Bypass -File "$Harness\scripts\package-app-icons.ps1" -Icon "$Dir\icon-master.svg" -Mono "$Dir\logo-mono.svg" -Name $Name -AppId $AppId -Out "$Dir\dist"
 Write-Host "new-brand: $Name ($Palette, $AppId) scaffolded in $Dir"
