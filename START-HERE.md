@@ -37,3 +37,28 @@ go back to the blueprint and simplify.
 A mark that is one silhouette at 16px, the same silhouette
 at 512px, readable in one colour, under budget, inside the
 safe zone, and passing lint and verification with no warnings.
+
+## v2 additions
+- Illustrations: open `starters/illustration-pack-starter/illustrations-preview.html`
+  and toggle Light/Dark. The same SVGs adapt via `var(--*)` tokens.
+- App icon packaging: `bash scripts/package-app-icons.sh --icon starters/brand-kit-starter/icon-master.svg --mono starters/brand-kit-starter/logo-mono.svg --name Acme --app-id com.example.acme --out ./dist`
+- Blueprints now run `00`–`26`: illustrations are `17`–`22`,
+  app archetypes are `23`–`26` (devtools, cloud/SRE, desktop, mobile).
+
+## Parity additions (configs, hooks, integrations)
+- Hooks: copy `configs/claude-settings.json` to `.claude/settings.json`
+  for automatic SVG linting on every edit and a stop-gate at turn end.
+  `bash scripts/lint-svg.sh --hook-stdin --blocking` exits 2 to block
+  a bad edit; `bash scripts/stop-gate.sh` checks changed SVGs and
+  brand-kit symmetry.
+- Optimiser: `node scripts/optimize-svg.mjs <dir>` strips metadata,
+  comments, and empty groups and rounds decimals to 2 places. It
+  runs automatically inside `export-icons` and `package-app-icons`.
+- Integrations: `core/integrations/` wires the SVGs into web/PWA,
+  React/Vite/Next.js/TanStack, Vue/Svelte/Astro, Electron/Tauri/
+  Linux, and Expo/React Native/Android/iOS.
+- Verification: `verification/verify-brand.mjs` now writes WCAG 2.1
+  contrast scores into `.verify-artifacts/brand-report.json`
+  (>= 3.0:1 graphics, >= 4.5:1 lockups). `verification/agent-matrix.md`
+  lists setup and pass criteria for Claude Code, Codex, Cursor,
+  Gemini, Windsurf, Zed, and Muse.

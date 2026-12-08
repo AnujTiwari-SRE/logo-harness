@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "@playwright/mcp@latest"
+      ]
+    }
+  },
+  "rules": [
+    ".cursor/rules/brand-harness.mdc"
+  ],
+  "skills": "skills/"
+}

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Bento analytics spot illustration">
+  <title>Bento analytics illustration</title>
+  <rect x="16" y="16" width="208" height="148" rx="10" fill="var(--card, #181b20)" stroke="var(--border, #2e3440)" stroke-width="1.75"/>
+  <rect x="32" y="32" width="72" height="10" rx="5" fill="var(--primary, #3b82f6)"/>
+  <rect x="40" y="96" width="20" height="48" rx="4" fill="var(--primary, #3b82f6)"/>
+  <rect x="68" y="76" width="20" height="68" rx="4" fill="var(--chart-1, #38bdf8)"/>
+  <rect x="96" y="60" width="20" height="84" rx="4" fill="var(--primary, #3b82f6)"/>
+  <polyline points="140,120 164,96 188,108 208,80" fill="none" stroke="var(--chart-1, #38bdf8)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="208" cy="80" r="5" fill="var(--primary, #3b82f6)"/>
+
+</svg>

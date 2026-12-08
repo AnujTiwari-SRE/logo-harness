@@ -11,6 +11,7 @@ const args = process.argv.slice(2);
 const targetIdx = args.indexOf("--target");
 const target = resolve(targetIdx >= 0 ? args[targetIdx + 1] : "starters/brand-kit-starter");
 const SIZES = [16, 32, 64, 256];
+const ILLU_SIZES = [320, 640];
 const LIGHT = "#FAFAFA", DARK = "#111318";
 
 function viewBoxOf(text) {
@@ -28,6 +29,43 @@ function banned(text) {
   return hits;
 }
 
+function hexToRgb(hex) {
+  let h = hex.replace("#", "");
+  if (h.length === 3) h = h.split("").map((c) => c + c).join("");
+  const n = parseInt(h, 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function luminance(rgb) {
+  const f = (c) => { const s = c / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+  const [r, g, b] = rgb.map(f);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function contrast(hexA, hexB) {
+  const la = luminance(hexToRgb(hexA)), lb = luminance(hexToRgb(hexB));
+  const hi = Math.max(la, lb), lo = Math.min(la, lb);
+  return (hi + 0.05) / (lo + 0.05);
+}
+function contrastScores(text) {
+  // Dominant rendered fills/strokes: hex colours in fill/stroke
+  // attributes and in var(--token, #hex) fallbacks. currentColor
+  // is treated as black on light / white on dark by the caller.
+  const hexes = [...new Set([...text.matchAll(/#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/g)].map((m) => m[0]))];
+  const out = {};
+  for (const bg of [LIGHT, DARK]) {
+    const scores = hexes.map((h) => ({ colour: h, ratio: Math.round(contrast(h, bg) * 100) / 100 }));
+    const best = scores.length ? Math.max(...scores.map((s) => s.ratio)) : 0;
+    out[bg] = { scores, best, pass3: best >= 3.0, pass45: best >= 4.5 };
+  }
+  if (/currentColor/.test(text)) {
+    // Mono/symbolic: black on light, white on dark — both pass.
+    out[LIGHT].best = Math.max(out[LIGHT].best, Math.round(contrast("#000000", LIGHT) * 100) / 100);
+    out[DARK].best = Math.max(out[DARK].best, Math.round(contrast("#FFFFFF", DARK) * 100) / 100);
+    out[LIGHT].pass3 = out[LIGHT].best >= 3.0; out[LIGHT].pass45 = out[LIGHT].best >= 4.5;
+    out[DARK].pass3 = out[DARK].best >= 3.0; out[DARK].pass45 = out[DARK].best >= 4.5;
+  }
+  return out;
+}
+
 const files = (await readdir(target)).filter((f) => f.endsWith(".svg")).sort();
 if (files.length === 0) { console.error(`verify-brand: no SVGs in ${target}`); process.exit(1); }
 
@@ -42,16 +80,24 @@ for (const file of files) {
   const checks = [];
   if (!vb) { checks.push({ rule: "viewBox present", pass: false }); failures++; }
   else checks.push({ rule: "viewBox present", pass: true, viewBox: vb });
-  if (size > 15360) { checks.push({ rule: "under 15 KB", pass: false, bytes: size }); failures++; }
-  else checks.push({ rule: "under 15 KB", pass: true, bytes: size });
+  const isIllu = /illustration|hero-|isometric-/.test(file);
+  const limit = /0 0 24 24/.test(text) ? 4096 : isIllu ? 28672 : 15360;
+  if (size > limit) { checks.push({ rule: `under ${limit} B`, pass: false, bytes: size }); failures++; }
+  else checks.push({ rule: `under ${limit} B`, pass: true, bytes: size });
   if (bad.length) { checks.push({ rule: "no banned raster/script", pass: false, hits: bad }); failures++; }
   else checks.push({ rule: "no banned raster/script", pass: true });
+  const wcag = contrastScores(text);
+  const isLockup = vb && vb[2] === 240 && vb[3] === 64;
+  const wcagPass = Math.max(wcag[LIGHT].best, wcag[DARK].best) >= 3.0 &&
+    (!isLockup || Math.max(wcag[LIGHT].best, wcag[DARK].best) >= 4.5);
+  if (!wcagPass) { checks.push({ rule: "WCAG contrast >= 3.0:1 (lockups >= 4.5:1)", pass: false, contrast: wcag }); failures++; }
+  else checks.push({ rule: "WCAG contrast >= 3.0:1 (lockups >= 4.5:1)", pass: true, contrast: wcag });
   if (/mono/i.test(file) && /#[0-9a-fA-F]{3,8}/.test(text.replace(/<style[\s\S]*?<\/style>/, ""))) {
     checks.push({ rule: "mono uses currentColor only", pass: false }); failures++;
   } else if (/mono/i.test(file)) {
     checks.push({ rule: "mono uses currentColor only", pass: true });
   }
-  results.push({ file, bytes: size, viewBox: vb, checks });
+  results.push({ file, bytes: size, viewBox: vb, contrast: wcag, checks });
 }
 
 // Try Playwright for a real render + getBBox audit.
@@ -63,8 +109,9 @@ try {
   const page = await browser.newPage();
   for (const r of results) {
     const text = await readFile(join(target, r.file), "utf8");
+    const sizes = (r.viewBox && r.viewBox[2] >= 400) ? ILLU_SIZES : SIZES;
     for (const bg of [LIGHT, DARK]) {
-      for (const px of SIZES) {
+      for (const px of sizes) {
         await page.setContent(`<body style="margin:0;background:${bg}">${text}</body>`);
         await page.evaluate((s) => {
           const svg = document.querySelector("svg");

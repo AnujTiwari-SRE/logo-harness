@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="Brand OpenGraph card">
+  <title>Brand OpenGraph card</title>
+  <rect x="0" y="0" width="1200" height="630" fill="#FAFAFA"/>
+  <polygon points="200,140 320,490 260,490 200,330 140,490 80,490" fill="#2563EB"/>
+  <circle cx="200" cy="530" r="20" fill="#60A5FA"/>
+  <g transform="translate(400,180) scale(6)" fill="none" stroke="#111318" stroke-width="0.58" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M72 40 V12 H82 a7 7 0 0 1 0 14 H72 M82 26 a7 7 0 0 1 0 14 H72" fill="none" stroke="#111318" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M92 40 V12 H102 a7 7 0 0 1 0 14 H92 M102 26 L110 40" fill="none" stroke="#111318" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M118 40 L126 12 L134 40 M121 30 H131" fill="none" stroke="#111318" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M138 40 V12 L154 40 V12" fill="none" stroke="#111318" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M158 40 V12 H168 a14 14 0 0 1 0 28 H158" fill="none" stroke="#111318" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <rect x="400" y="470" width="360" height="8" rx="4" fill="#60A5FA"/>
+</svg>

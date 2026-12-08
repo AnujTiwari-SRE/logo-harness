@@ -6,6 +6,7 @@ set -uo pipefail
 DIR="${1:-starters/brand-kit-starter}"
 SRC="$DIR/icon.svg"; [[ -f "$SRC" ]] || SRC="$DIR/master.svg"
 if [[ ! -f "$SRC" ]]; then echo "No icon.svg or master.svg in $DIR" >&2; exit 1; fi
+if command -v node >/dev/null 2>&1 && [[ -f "$(dirname "$0")/optimize-svg.mjs" ]]; then node "$(dirname "$0")/optimize-svg.mjs" "$DIR" || true; fi
 RASTER=""
 for tool in resvg inkscape rsvg-convert magick; do
   if command -v "$tool" >/dev/null 2>&1; then RASTER="$tool"; break; fi

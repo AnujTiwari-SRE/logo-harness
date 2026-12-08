@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="Hero product scene illustration">
+  <title>Hero architecture illustration</title>
+  <defs>
+    <pattern id="hero-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="2" fill="var(--border, #2e3440)" opacity="0.12"/>
+    </pattern>
+  </defs>
+  <rect x="0" y="0" width="640" height="420" fill="url(#hero-dots)"/>
+  <rect x="48" y="64" width="544" height="292" rx="12" fill="var(--card, #181b20)" stroke="var(--border, #2e3440)" stroke-width="1.75"/>
+  <rect x="88" y="104" width="464" height="212" rx="12" fill="var(--primary-subtle, #1e293b)" stroke="var(--border, #2e3440)" stroke-width="1.75"/>
+  <rect x="180" y="120" width="280" height="180" rx="12" fill="var(--card, #181b20)" stroke="var(--border, #2e3440)" stroke-width="1.75"/>
+  <rect x="204" y="144" width="120" height="12" rx="6" fill="var(--primary, #3b82f6)"/>
+  <rect x="204" y="168" width="180" height="8" rx="4" fill="var(--border, #2e3440)"/>
+  <polyline points="204,260 244,220 284,240 324,190 364,210 404,170" fill="none" stroke="var(--chart-1, #38bdf8)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="404" cy="170" r="6" fill="var(--primary, #3b82f6)"/>
+  <rect x="440" y="240" width="20" height="40" rx="4" fill="var(--primary, #3b82f6)"/>
+  <rect x="468" y="220" width="20" height="60" rx="4" fill="var(--chart-1, #38bdf8)"/>
+
+</svg>

@@ -36,3 +36,15 @@ blueprints mirrored in `skills/svg-crafter/blueprints/`.
 ## Blueprints
 Mirrored in `skills/svg-crafter/blueprints/` (18 files:
 `ROUTER.md` + `00`–`16`), identical to `core/blueprints/`.
+
+## v2 update
+- Also write `icon-master.svg` (G2 squircle, OKLCH surface
+  gradient +4% to -3%, 1.5px rim from `oklch(1 0 0 / 0.28)`,
+  glyph `feDropShadow dy="4" stdDeviation="6"
+  flood-opacity="0.22"`) and `og-card.svg` (1200x630).
+- Negative-space counters use `fill-rule="evenodd"` or a
+  `<mask>` cutout, never a background-colour paint-over.
+- Wordmarks are custom geometric `<path>` letterforms, never
+  raw `<text>`. Multi-scale simplification: 512px allows rim
+  bevels, 64px removes hairlines under 2px, 16px is the bold
+  primary silhouette only.

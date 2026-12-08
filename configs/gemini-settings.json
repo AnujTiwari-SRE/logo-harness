@@ -1,0 +1,18 @@
+{
+  "instructions": "AGENTS.md",
+  "skills": [
+    "skills/"
+  ],
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "@playwright/mcp@latest"
+      ]
+    }
+  },
+  "hooks": {
+    "postToolUse": "bash scripts/lint-svg.sh --hook-stdin --blocking",
+    "stop": "bash scripts/stop-gate.sh"
+  }
+}

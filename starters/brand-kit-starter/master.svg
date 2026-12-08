@@ -1,5 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Brand master icon">
   <title>Brand master icon</title>
-  
-  <rect x="32" y="32" width="448" height="448" rx="100" fill="#FAFAFA"/><polygon points="256,128 384,352 320,352 256,224 192,352 128,352" fill="#2563EB"/><circle cx="256" cy="384" r="16" fill="#60A5FA"/>
+  <defs><clipPath id="brand-squircle"><path d="M 114 0 L 398 0 C 462 0 512 50 512 114 L 512 398 C 512 462 462 512 398 512 L 114 512 C 50 512 0 462 0 398 L 0 114 C 0 50 50 0 114 0 Z"/></clipPath></defs>
+  <path d="M 114 0 L 398 0 C 462 0 512 50 512 114 L 512 398 C 512 462 462 512 398 512 L 114 512 C 50 512 0 462 0 398 L 0 114 C 0 50 50 0 114 0 Z" fill="#FAFAFA"/>
+  <g clip-path="url(#brand-squircle)">
+    <polygon points="256,128 384,352 320,352 256,224 192,352 128,352" fill="#2563EB"/>
+    <circle cx="256" cy="384" r="16" fill="#60A5FA"/>
+  </g>
 </svg>

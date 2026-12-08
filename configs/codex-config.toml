@@ -1,0 +1,9 @@
+# Codex CLI config — brand-icon-harness
+# Copy into ~/.codex/config.toml (merge with your existing config).
+[skills]
+paths = ["skills/"]
+[agents]
+instructions = "AGENTS.md"
+[mcp_servers.playwright]
+command = "npx"
+args = ["@playwright/mcp@latest"]

@@ -22,6 +22,11 @@ never has to guess a coordinate or invent a rule.
   plus a verification run. No output is finished without it.
 
 ## 2. ViewBox, Grid Math & Safe-Zone Coordinates
+- v2 refinement — G2 squircle: app-icon backings use the cubic-Bezier
+  superellipse path in `core/GRID-SYSTEM.md` section 8, never an `rx`
+  arc. Full-bleed template: `M 114 0 L 398 0 C 462 0 512 50 512 114
+  L 512 398 C 512 462 462 512 398 512 L 114 512 C 50 512 0 462 0 398
+  L 0 114 C 0 50 50 0 114 0 Z`. Clip rim and glyph to it.
 - Canonical viewBox: viewBox="0 0 108 108" for each layer; foreground and background are separate files.
 - Grid: 108: circular safe zone 66x66, diameter 66, r=33, centred at 54,54. Glyph inside r=33; 21px ring (r=33 to r=54) is empty of anything essential; parallax allowance 4px inside the circle.
 - Safe-zone rule: no essential shape crosses the safe-zone edge.
@@ -38,6 +43,11 @@ never has to guess a coordinate or invent a rule.
   (22.3% corner ratio); full-bleed export `512x512 rx=114`.
 
 ## 3. Color Palette & Light / Dark / Mono Variant Rules
+- v2 refinement — rim-light (app icons only): vertical OKLCH surface
+  gradient `+4%` top lightness to `-3%` bottom, a 1.5px top-lit rim
+  from `oklch(1 0 0 / 0.28)` to `oklch(1 0 0 / 0)`, and a glyph
+  `feDropShadow dy="4" stdDeviation="6" flood-opacity="0.22"`.
+  `logo-mono.svg` and `symbolic.svg` stay 100% flat currentColor.
 - Palette: Background: flat primary or two-stop linear gradient at 135deg. Foreground glyph: neutral light on dark background, or primary on light background. Mono: foreground glyph in currentColor on transparent.
 - Tokens live in `core/palettes/*.json` and `*.css`. Use the
   OKLCH token, for example `oklch(0.55 0.18 260)`, never a
@@ -55,6 +65,12 @@ never has to guess a coordinate or invent a rule.
   is linear, 2 stops, 135deg, and must survive as 2 flats.
 
 ## 4. Geometric Construction & Path Craft
+- v2 refinement — negative-space carve: internal counters use
+  `fill-rule="evenodd"` or a `<mask>` cutout, never a background-colour
+  paint-over, so counters stay crisp at 16px and invert in mono.
+  Wordmarks use custom geometric `<path>` letterforms only, never
+  raw `<text>`; horizontal bars are ~88% of vertical stems and
+  round bowls overshoot baseline and cap-height by 1.5%.
 - Construction: Foreground layer: glyph paths centred at 54,54, max extent 66px. Background layer: full 108x108 rect or circle fill. No layer may reference the other; each is a standalone SVG.
 - Primitives allowed: `<path>`, `<rect>`, `<circle>`,
   `<ellipse>`, `<polygon>`, `<line>`, `<defs>`,
@@ -70,6 +86,10 @@ never has to guess a coordinate or invent a rule.
   3px, on 24 it is 1.75px. Strokes scale with the canvas.
 
 ## 5. Multi-Scale Legibility (16px–512px) & Optical Adjustments
+- v2 refinement — multi-scale simplification: 512px allows rim bevels
+  and secondary accents; 64px removes hairlines under 2px; 16px
+  simplifies to the bold primary silhouette only, `>= 2px` stroke
+  equivalent, no counters under 4px, no accents, no text.
 - Scale rule: 16px: launcher crops to the circle; only the safe-zone glyph survives. 32px: glyph reads inside the circle. 108px: parallax shift of 4px never exposes an edge.
 - Size table the verifier renders: 16px, 32px, 64px, 256px,
   on light `#FAFAFA` and dark `#111318` canvases.

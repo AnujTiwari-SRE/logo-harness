@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" role="img" aria-label="Empty inbox illustration">
+  <title>Empty inbox illustration</title>
+  <path d="M32 48 h96 l-12 40 a8 8 0 0 1 -8 6 h-56 a8 8 0 0 1 -8 -6 Z" fill="none" stroke="var(--border, #2e3440)" stroke-width="1.75" stroke-linejoin="round"/>
+  <path d="M32 48 L80 76 L128 48" fill="none" stroke="var(--border, #2e3440)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="80" cy="32" r="6" fill="var(--primary, #3b82f6)"/>
+  <line x1="24" y1="104" x2="136" y2="104" stroke="var(--border, #2e3440)" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+
+</svg>

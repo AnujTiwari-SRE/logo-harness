@@ -29,3 +29,12 @@ or a `new-brand` scaffold), and the target sizes.
   from the palette file, not from a guess.
 - Verify the exported PNGs exist and are non-empty before
   handing off to vector-verify.
+
+## v2 update
+- After rasterising, run `scripts/package-app-icons.sh`
+  (or `.ps1`) to build the full platform bundle: web,
+  linux, apple, android, windows, and extensions folders
+  from `icon-master.svg` and `logo-mono.svg`.
+- `scripts/export-icons.sh` now also calls the SVG
+  optimiser where available. PNG exports still need a
+  rasteriser (resvg, inkscape, rsvg-convert, or magick).

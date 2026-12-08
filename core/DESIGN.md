@@ -14,9 +14,11 @@ Hard bans, enforced by `scripts/lint-svg.sh`:
 - `<image>` in any form, `data:image/`, any base64 payload.
 - `<foreignObject>`, `<script>`, `<iframe>`, external `href` URLs.
 - Embedded fonts, embedded raster, linked raster, CSS `@import`.
-- A `<text>` element is allowed only in a wordmark lockup, with a
-  named system font stack, never as the mark itself. The emblem
-  must read without the wordmark.
+- A `<text>` element is never used in a wordmark lockup. Wordmarks
+  are custom geometric `<path>` letterforms (see section 10), so a
+  logo never shifts or breaks on an OS without the installed font.
+  `<text>` is allowed only for labels inside an isometric diagram
+  or an illustration, where the blueprint names it.
 
 ## 3. File Size & Node Discipline
 - Wordmark lockup: under 15 KB (15,360 bytes), target under 8 KB.
@@ -39,9 +41,10 @@ for the mark; the wordmark may add the neutral text colour only.
 - Never a rainbow multi-stop gradient. A gradient, when a
   blueprint explicitly allows it, is linear, two stops, one
   angle (135deg), and it must survive as two flat colours.
-- Never a glowing drop-shadow filter, blur, or outer glow.
-  Depth comes from a flat rim highlight and a flat value step,
-  never from `filter: blur()` or `feGaussianBlur`.
+- Never a glowing drop-shadow filter, blur, or outer glow on a
+  logo mark. Depth on a full-colour OS app icon comes from the
+  rim-light spec in section 11, never from `filter: blur()` or
+  `feGaussianBlur` on the mark itself.
 - Every palette in `core/palettes/` is calibrated in OKLCH.
   Use the token, not a guessed hex: `oklch(0.55 0.18 260)` for
   Cobalt Systems primary, for example. Hex equivalents in the
@@ -97,3 +100,56 @@ No mark is finished until `lint-svg` passes and
 `node verification/verify-brand.mjs` renders it at 16, 32, 64,
 and 256px on `#FAFAFA` and `#111318` without clipping or a
 centroid skew above 12%. See `verification/visual-checklist.md`.
+
+## 10. Custom Geometric Wordmarks (Zero Raw `<text>` Fallback Bugs)
+- Wordmark lockups (`viewBox="0 0 240 64"`) construct every letter
+  as a custom geometric `<path>`: stems, bowls, and diagonals on
+  the 28px cap-height grid, cap top `y=12`, baseline `y=40`.
+- Optical stroke-width compensation: horizontal bars are ~88% of
+  vertical stems (for example a 3.5px stem takes a 3.08px bar).
+- Round bowls overshoot the baseline and cap-height by 1.5%
+  (0.42px on a 28px cap), so `O`, `C`, `G`, `S` read the same
+  height as flat-topped letters.
+- Optical kerning pairs are fixed per pair in the blueprint
+  (for example `A` followed by `V` closes by 2px, `L` followed
+  by `T` closes by 1px). Never rely on a renderer's kerning.
+- The wordmark is drawn with `fill="none"` stroked paths or
+  with filled paths, never with `<text>`, never with a webfont.
+  A lockup file containing `<text>` fails the wordmark rule.
+
+## 11. Tactile Rim-Light & Depth Spec (App Icons Only)
+For full-colour OS launcher icons (`icon-master.svg`) only, layer:
+1. A subtle vertical OKLCH surface gradient: `+4%` top lightness
+   to `-3%` bottom lightness, two stops, 180deg, on the backing.
+2. A `1.5px` top-lit specular rim highlight: a `linearGradient`
+   from `oklch(1 0 0 / 0.28)` to `oklch(1 0 0 / 0)`, clipped to
+   the G2 squircle by the same `<clipPath>`.
+3. A crisp inner glyph with a subtle ambient drop shadow:
+   `<filter>` with `feDropShadow dy="4" stdDeviation="6"
+   flood-opacity="0.22"`, applied to the glyph group only.
+- `logo-mono.svg` and `symbolic.svg` stay 100% flat
+  `currentColor`: no gradient, no rim, no filter, no shadow.
+- The rim and shadow are app-icon depth only. They never appear
+  on a logo lockup, a favicon, or a UI icon.
+
+## 12. Negative-Space Carve & Figure-Ground Tension
+- Marks must use boolean path subtraction (`fill-rule="evenodd"`)
+  or `<mask>` cutouts for internal counters, so a counter stays
+  open and crisp at 16px and inverts cleanly in `logo-mono.svg`.
+- A counter that is painted over with the background colour is
+  not a cutout: it fails on a dark surface and in mono.
+- Figure-ground tension: the mark must read as one silhouette
+  at 16px, and the negative space must be at least as deliberate
+  as the positive space. If removing the colour removes the
+  mark, redraw the geometry.
+
+## 13. Multi-Scale Optical Simplification (512px -> 64px -> 16px)
+- 512px: subtle rim bevels and secondary geometric accents are
+  allowed, inside the safe zone, at the blueprint's detail budget.
+- 64px: remove every thin `< 2px` hairline and every accent under
+  3px. The mark keeps one value step and open counters.
+- 16px (`favicon-16`): simplify to the bold primary silhouette
+  only, `>= 2px` stroke equivalent, no counters under 4px, no
+  text, no secondary accent. Shapes must never blur into grey mud.
+- Each scale is a deliberate drawing, not a mechanical downscale.
+  The verifier renders 16, 32, 64, and 256px and checks all four.

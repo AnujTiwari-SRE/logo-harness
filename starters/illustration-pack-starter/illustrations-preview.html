@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><title>Illustrations — Light/Dark preview</title>
+<style>
+:root{--card:#FFFFFF;--border:#E2E8F0;--primary:#2563EB;--primary-subtle:#DBEAFE;--chart-1:#0284C7}
+[data-theme="dark"]{--card:#181B20;--border:#2E3440;--primary:#60A5FA;--primary-subtle:#1E293B;--chart-1:#38BDF8}
+body{font-family:system-ui,sans-serif;margin:32px;background:var(--card);color:var(--primary)}
+[data-theme="light"] body{color:#111318}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.card{border:1px solid var(--border);border-radius:12px;padding:16px}
+button{padding:8px 16px;border-radius:8px;border:1px solid var(--border);background:var(--primary);color:#fff;cursor:pointer}
+</style></head><body>
+<h1>Illustration pack — Light / Dark</h1>
+<button id="toggle" type="button">Switch to dark</button>
+<div class="grid">
+<div class="card"><h2>Hero</h2><img src="hero-architecture.svg" width="640" alt="Hero architecture"></div>
+<div class="card"><h2>Isometric cluster</h2><img src="isometric-cluster.svg" width="640" alt="Isometric cluster"></div>
+<div class="card"><h2>Bento analytics</h2><img src="bento-analytics.svg" width="240" alt="Bento analytics"></div>
+<div class="card"><h2>Empty inbox</h2><img src="empty-inbox.svg" width="160" alt="Empty inbox"></div>
+</div>
+<script>
+document.getElementById('toggle').addEventListener('click', function () {
+  var html = document.documentElement;
+  var dark = html.getAttribute('data-theme') !== 'dark';
+  html.setAttribute('data-theme', dark ? 'dark' : 'light');
+  this.textContent = dark ? 'Switch to light' : 'Switch to dark';
+});
+</script>
+</body></html>

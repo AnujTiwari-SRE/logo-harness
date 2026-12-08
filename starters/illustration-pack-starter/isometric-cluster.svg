@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="Isometric cluster diagram illustration">
+  <title>Isometric cluster illustration</title>
+  <g stroke="var(--border, #2e3440)" stroke-width="2" stroke-linecap="round">
+    <line x1="160" y1="200" x2="320" y2="120"/>
+    <line x1="320" y1="120" x2="480" y2="200"/>
+    <line x1="160" y1="200" x2="160" y2="280"/>
+    <line x1="480" y1="200" x2="480" y2="280"/>
+  </g>
+  <polygon points="160,144 224,112 288,144 224,176" fill="var(--primary-subtle, #1e293b)" stroke="var(--border, #2e3440)" stroke-width="1.75"/>
+  <polygon points="160,144 224,176 224,240 160,208" fill="var(--primary, #3b82f6)" stroke="var(--border, #2e3440)" stroke-width="1.75"/>
+  <polygon points="288,144 224,176 224,240 288,208" fill="var(--chart-1, #38bdf8)" stroke="var(--border, #2e3440)" stroke-width="1.75"/>
+  <polygon points="352,200 416,168 480,200 416,232" fill="var(--primary-subtle, #1e293b)" stroke="var(--border, #2e3440)" stroke-width="1.75"/>
+  <polygon points="352,200 416,232 416,296 352,264" fill="var(--primary, #3b82f6)" stroke="var(--border, #2e3440)" stroke-width="1.75"/>
+  <polygon points="480,200 416,232 416,296 480,264" fill="var(--chart-1, #38bdf8)" stroke="var(--border, #2e3440)" stroke-width="1.75"/>
+  <circle cx="240" cy="160" r="6" fill="var(--primary, #3b82f6)"/>
+  <circle cx="400" cy="160" r="6" fill="var(--primary, #3b82f6)"/>
+  <text x="224" y="280" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="var(--border, #2e3440)">cluster-a</text>
+  <text x="416" y="336" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="var(--border, #2e3440)">cluster-b</text>
+
+</svg>

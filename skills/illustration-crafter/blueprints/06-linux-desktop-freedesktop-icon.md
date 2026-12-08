@@ -1,0 +1,129 @@
+# 06 — Linux Desktop Freedesktop Icon
+
+This blueprint is a complete master prompt for one kind of mark.
+Load it through `core/blueprints/ROUTER.md` and follow it in
+order. It is self-contained: viewBox, grid, palette, construction,
+scale, accessibility, and bans are all specified here, so an agent
+never has to guess a coordinate or invent a rule.
+
+## 1. Scope & Auto-Trigger Conditions
+- Trigger: User asks for a Linux icon, a desktop icon, a Freedesktop icon, or a GNOME/KDE icon.
+- This blueprint applies whenever the trigger matches, even if
+  the user did not name the blueprint or the geometry.
+- It applies to the master SVG, the favicon, the lockup, and
+  every export derived from them, unless a later blueprint
+  for the same mark explicitly narrows it.
+- It does not apply to a different kind of mark. If the user
+  asks for two kinds (for example a monogram and an app icon),
+  load both blueprints and keep their viewBoxes separate.
+- When in doubt, load this blueprint and `00-vector-craft-baseline.md`
+  together. The baseline always wins on a conflict.
+- Output of this blueprint: the SVG files named in section 6,
+  plus a verification run. No output is finished without it.
+
+## 2. ViewBox, Grid Math & Safe-Zone Coordinates
+- v2 refinement — G2 squircle: app-icon backings use the cubic-Bezier
+  superellipse path in `core/GRID-SYSTEM.md` section 8, never an `rx`
+  arc. Full-bleed template: `M 114 0 L 398 0 C 462 0 512 50 512 114
+  L 512 398 C 512 462 462 512 398 512 L 114 512 C 50 512 0 462 0 398
+  L 0 114 C 0 50 50 0 114 0 Z`. Clip rim and glyph to it.
+- Canonical viewBox: viewBox="0 0 512 512" scalable master; symbolic viewBox="0 0 24 24".
+- Grid: 512: safe zone 320x320 at x=96 y=96, same as blueprint 04, so the same glyph works on macOS and Linux. Symbolic 24: 2px trim, 20x20 live area, stroke 1.75.
+- Safe-zone rule: no essential shape crosses the safe-zone edge.
+  Measure with `getBBox()` in `verification/verify-brand.mjs`;
+  a shape whose bounding box leaves the safe zone is clipped
+  by an OS mask and must be moved, not argued with.
+- Centroid rule: centre by mass centroid (see `core/GRID-SYSTEM.md`
+  section 5). Right-pointing forms shift +4% to +6% on X;
+  round forms shift +1% up; asymmetric forms shift by mass.
+- Coordinate precision: round every coordinate to 2 decimal
+  places. Snap to the grid named above (8px on 512, 2px on 64,
+  0.5px on 24). A coordinate off the grid is a defect.
+- Squircle math (512): backing `x=32 y=32 w=448 h=448 rx=100`
+  (22.3% corner ratio); full-bleed export `512x512 rx=114`.
+
+## 3. Color Palette & Light / Dark / Mono Variant Rules
+- v2 refinement — rim-light (app icons only): vertical OKLCH surface
+  gradient `+4%` top lightness to `-3%` bottom, a 1.5px top-lit rim
+  from `oklch(1 0 0 / 0.28)` to `oklch(1 0 0 / 0)`, and a glyph
+  `feDropShadow dy="4" stdDeviation="6" flood-opacity="0.22"`.
+  `logo-mono.svg` and `symbolic.svg` stay 100% flat currentColor.
+- Palette: Scalable: full palette, primary + accent + neutral. Symbolic: currentColor only, one colour, stroke 1.75, no fill except where the HIG says so. Light/dark: the theme supplies the surface; the symbolic icon adapts automatically.
+- Tokens live in `core/palettes/*.json` and `*.css`. Use the
+  OKLCH token, for example `oklch(0.55 0.18 260)`, never a
+  guessed hex. Hex equivalents in the JSON are for tools
+  that cannot read OKLCH.
+- Light variant (`logo-light.svg`): mark calibrated for
+  `#FAFAFA` / `#FFFFFF`, AA contrast (4.5:1 text, 3:1 mark).
+- Dark variant (`logo-dark.svg`): mark calibrated for
+  `#0F1115` / `#181B20`, AA contrast on the dark surface.
+- Mono variant (`logo-mono.svg`): `fill="currentColor"` /
+  `stroke="currentColor"` only. No hex, no `rgb()`, no OKLCH
+  literal. The mono file must pass the lint mono rule.
+- Maximum 3 colours per mark: 1 primary + 1 accent + 1
+  neutral / backing surface. A gradient, where allowed,
+  is linear, 2 stops, 135deg, and must survive as 2 flats.
+
+## 4. Geometric Construction & Path Craft
+- v2 refinement — negative-space carve: internal counters use
+  `fill-rule="evenodd"` or a `<mask>` cutout, never a background-colour
+  paint-over, so counters stay crisp at 16px and invert in mono.
+  Wordmarks use custom geometric `<path>` letterforms only, never
+  raw `<text>`; horizontal bars are ~88% of vertical stems and
+  round bowls overshoot baseline and cap-height by 1.5%.
+- Construction: Scalable icon: the 512 glyph, flat, no OS backing unless the app ships one. Symbolic icon: the same glyph redrawn as a 24x24 stroke icon, same silhouette, simplified to 3–5 paths. Install paths: hicolor/scalable/apps and hicolor/symbolic/apps.
+- Primitives allowed: `<path>`, `<rect>`, `<circle>`,
+  `<ellipse>`, `<polygon>`, `<line>`, `<defs>`,
+  `<linearGradient>` (2 stops), `<clipPath>`, `<mask>`.
+- One `<path>` per continuous shape. Merge shapes that
+  share a fill and touch. Delete empty groups, invisible
+  nodes, and zero-area paths before export.
+- `<defs>` hygiene: every `id` is referenced, prefixed by
+  the file stem, and defined once. No duplicate ids across
+  files that will be inlined together.
+- Stroke rules: linecap and linejoin as the blueprint
+  states; on 512 the minimum stroke is 28px, on 64 it is
+  3px, on 24 it is 1.75px. Strokes scale with the canvas.
+
+## 5. Multi-Scale Legibility (16px–512px) & Optical Adjustments
+- v2 refinement — multi-scale simplification: 512px allows rim bevels
+  and secondary accents; 64px removes hairlines under 2px; 16px
+  simplifies to the bold primary silhouette only, `>= 2px` stroke
+  equivalent, no counters under 4px, no accents, no text.
+- Scale rule: 16px: symbolic icon only, scalable icon is not used below 32px. 32px: scalable glyph reads. 512px: full scalable detail.
+- Size table the verifier renders: 16px, 32px, 64px, 256px,
+  on light `#FAFAFA` and dark `#111318` canvases.
+- At 16px the mark is a silhouette. If it needs colour or
+  a label to read at 16px, simplify the geometry.
+- At 32px one value step must separate the forms.
+- At 64px counters are open and gaps are visible.
+- At 256px and 512px the full detail is crisp, with no
+  faceting, no hairline, and no fused shapes.
+- Optical adjustments are re-checked at 32px and 256px.
+  A shift that helps at 256px and hurts at 32px is removed.
+
+## 6. Accessibility, SVG Attributes & Export Targets
+- Accessibility: role="img", <title> with the app name, aria-label on the scalable file. Ship icon-theme.cache entries and a .desktop file pointing at the icon name, not a path.
+- Root attributes on every standalone SVG: `xmlns`,
+  `viewBox`, `role="img"`, a first-child `<title>`.
+- Decorative UI icons use `aria-hidden="true"` instead
+  of a title. Standalone logos always carry a title.
+- Export targets: SVG masters first; PNG at 16, 32, 48,
+  64, 128, 180, 192, 512, 1024 via `scripts/export-icons.sh`
+  (or `.ps1` on Windows); `favicon.ico` (16+32);
+  `site.webmanifest` for the PWA bundle where applicable.
+- File budgets: lockup under 15 KB, app icon under 6 KB,
+  UI icon under 2 KB, favicon under 4 KB.
+
+## 7. Explicit Anti-Patterns & Linter Verification
+- Bans: Never a PNG as the scalable icon, never a symbolic icon with a fill colour, never a glyph that differs between scalable and symbolic.
+- Linter: `bash scripts/lint-svg.sh <dir>` must pass with
+  exit 0. It bans `<image>`, `data:image/`, base64,
+  `<foreignObject>`, `<script>`, files over budget, a
+  missing viewBox, and hardcoded colours in mono files.
+- Verifier: `node verification/verify-brand.mjs --target <dir>`
+  must pass: no clipping, centroid skew at or under 12%,
+  and a readable 16px render on both canvases.
+- If lint or verification fails, fix the geometry. Do not
+  widen a budget, shrink a safe zone, or edit the linter
+  to make a bad mark pass.

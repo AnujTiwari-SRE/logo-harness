@@ -29,3 +29,14 @@ The brief (<= 15 lines), `core/blueprints/ROUTER.md`,
   have skipped ahead. Fix the geometry on paper first.
 - Every shape must fit its safe zone on paper. A shape
   outside the safe zone is redrawn here, not later.
+
+## v2 update
+- Fix the G2 squircle path for app-icon backings (never `rx`),
+  the 320x320 safe zone, and rim-light layering for
+  `icon-master.svg`. Mono and symbolic stay 100% flat.
+- Wordmarks are custom geometric `<path>` letterforms only:
+  horizontal bars ~88% of vertical stems, round bowls
+  overshoot 1.5%, kerning fixed per pair. Never raw `<text>`.
+- Illustrations: fix the canvas (640x420 hero, 240x180 bento,
+  160x120 empty-state, 640x400 isometric) and the `var(--*)`
+  token wiring before any SVG XML.

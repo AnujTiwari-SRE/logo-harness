@@ -22,6 +22,11 @@ never has to guess a coordinate or invent a rule.
   plus a verification run. No output is finished without it.
 
 ## 2. ViewBox, Grid Math & Safe-Zone Coordinates
+- v2 refinement — G2 squircle: app-icon backings use the cubic-Bezier
+  superellipse path in `core/GRID-SYSTEM.md` section 8, never an `rx`
+  arc. Full-bleed template: `M 114 0 L 398 0 C 462 0 512 50 512 114
+  L 512 398 C 512 462 462 512 398 512 L 114 512 C 50 512 0 462 0 398
+  L 0 114 C 0 50 50 0 114 0 Z`. Clip rim and glyph to it.
 - Canonical viewBox: viewBox="0 0 400 400" avatar; viewBox="0 0 1200 630" OG card.
 - Grid: 400 avatar: circle-crop safe zone 320x320 centred at 200,200 (r=160); glyph inside r=160, nothing essential outside it. OG 1200x630: 60px margin, lockup safe zone 1080x510, emblem 256x256 at x=96 y=187.
 - Safe-zone rule: no essential shape crosses the safe-zone edge.
@@ -38,6 +43,11 @@ never has to guess a coordinate or invent a rule.
   (22.3% corner ratio); full-bleed export `512x512 rx=114`.
 
 ## 3. Color Palette & Light / Dark / Mono Variant Rules
+- v2 refinement — rim-light (app icons only): vertical OKLCH surface
+  gradient `+4%` top lightness to `-3%` bottom, a 1.5px top-lit rim
+  from `oklch(1 0 0 / 0.28)` to `oklch(1 0 0 / 0)`, and a glyph
+  `feDropShadow dy="4" stdDeviation="6" flood-opacity="0.22"`.
+  `logo-mono.svg` and `symbolic.svg` stay 100% flat currentColor.
 - Palette: Avatar: primary backing, neutral glyph, or the reverse. OG: primary emblem, neutral wordmark, surface #FAFAFA light / #111318 dark. Mono: avatar stamp in currentColor on transparent.
 - Tokens live in `core/palettes/*.json` and `*.css`. Use the
   OKLCH token, for example `oklch(0.55 0.18 260)`, never a
@@ -55,6 +65,12 @@ never has to guess a coordinate or invent a rule.
   is linear, 2 stops, 135deg, and must survive as 2 flats.
 
 ## 4. Geometric Construction & Path Craft
+- v2 refinement — negative-space carve: internal counters use
+  `fill-rule="evenodd"` or a `<mask>` cutout, never a background-colour
+  paint-over, so counters stay crisp at 16px and invert in mono.
+  Wordmarks use custom geometric `<path>` letterforms only, never
+  raw `<text>`; horizontal bars are ~88% of vertical stems and
+  round bowls overshoot baseline and cap-height by 1.5%.
 - Construction: Avatar: the 512 glyph scaled into the 320 circle, centred by centroid. OG: emblem left, wordmark right, one tagline line at 32px cap height, baseline y=420, no more than 2 lines of text.
 - Primitives allowed: `<path>`, `<rect>`, `<circle>`,
   `<ellipse>`, `<polygon>`, `<line>`, `<defs>`,
@@ -70,6 +86,10 @@ never has to guess a coordinate or invent a rule.
   3px, on 24 it is 1.75px. Strokes scale with the canvas.
 
 ## 5. Multi-Scale Legibility (16px–512px) & Optical Adjustments
+- v2 refinement — multi-scale simplification: 512px allows rim bevels
+  and secondary accents; 64px removes hairlines under 2px; 16px
+  simplifies to the bold primary silhouette only, `>= 2px` stroke
+  equivalent, no counters under 4px, no accents, no text.
 - Scale rule: 16px: avatar is not used; the favicon is. 64px: avatar reads as a circle stamp. 400px: full avatar detail. 1200x630: OG card reads in a timeline at 600px wide.
 - Size table the verifier renders: 16px, 32px, 64px, 256px,
   on light `#FAFAFA` and dark `#111318` canvases.

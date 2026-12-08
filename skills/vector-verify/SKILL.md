@@ -28,3 +28,12 @@ A directory of SVGs, usually after asset-exporter.
   pass is not a render pass — say which one it was.
 - Report the exact command, the exit code, and the
   artifact paths. Never claim a mark is done without them.
+
+## v2 update
+- Verify logos/icons at 16/32/64/256px AND illustrations
+  at 320/640px, on both `#FAFAFA` and `#111318`.
+- Check the G2 squircle, rim-light (app icons only),
+  evenodd counters, custom wordmark paths (no `<text>`),
+  and `var(--*)` token fallbacks in illustrations.
+- A fallback (non-Playwright) pass is not a render pass.
+  Say which one it was in the report.

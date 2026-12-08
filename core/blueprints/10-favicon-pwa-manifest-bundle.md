@@ -22,6 +22,11 @@ never has to guess a coordinate or invent a rule.
   plus a verification run. No output is finished without it.
 
 ## 2. ViewBox, Grid Math & Safe-Zone Coordinates
+- v2 refinement — G2 squircle: app-icon backings use the cubic-Bezier
+  superellipse path in `core/GRID-SYSTEM.md` section 8, never an `rx`
+  arc. Full-bleed template: `M 114 0 L 398 0 C 462 0 512 50 512 114
+  L 512 398 C 512 462 462 512 398 512 L 114 512 C 50 512 0 462 0 398
+  L 0 114 C 0 50 50 0 114 0 Z`. Clip rim and glyph to it.
 - Canonical viewBox: viewBox="0 0 64 64" favicon.svg; PNG exports 16, 32, 48, 180, 192, 512; manifest icons 192 and 512.
 - Grid: 64: 6px margin, 52x52 live area, detail gap >= 3px, minimum stroke 3px, minimum counter 4x4px. The 16px render is the real test: the 64 drawing must survive a 4x downscale.
 - Safe-zone rule: no essential shape crosses the safe-zone edge.
@@ -38,6 +43,11 @@ never has to guess a coordinate or invent a rule.
   (22.3% corner ratio); full-bleed export `512x512 rx=114`.
 
 ## 3. Color Palette & Light / Dark / Mono Variant Rules
+- v2 refinement — rim-light (app icons only): vertical OKLCH surface
+  gradient `+4%` top lightness to `-3%` bottom, a 1.5px top-lit rim
+  from `oklch(1 0 0 / 0.28)` to `oklch(1 0 0 / 0)`, and a glyph
+  `feDropShadow dy="4" stdDeviation="6" flood-opacity="0.22"`.
+  `logo-mono.svg` and `symbolic.svg` stay 100% flat currentColor.
 - Palette: Adaptive favicon: <style> with @media (prefers-color-scheme: dark) swapping the mark fill from dark to light; light fill oklch(0.25 0 0), dark fill oklch(0.95 0 0). Mono rule applies to the favicon mark, not the style block.
 - Tokens live in `core/palettes/*.json` and `*.css`. Use the
   OKLCH token, for example `oklch(0.55 0.18 260)`, never a
@@ -55,6 +65,12 @@ never has to guess a coordinate or invent a rule.
   is linear, 2 stops, 135deg, and must survive as 2 flats.
 
 ## 4. Geometric Construction & Path Craft
+- v2 refinement — negative-space carve: internal counters use
+  `fill-rule="evenodd"` or a `<mask>` cutout, never a background-colour
+  paint-over, so counters stay crisp at 16px and invert in mono.
+  Wordmarks use custom geometric `<path>` letterforms only, never
+  raw `<text>`; horizontal bars are ~88% of vertical stems and
+  round bowls overshoot baseline and cap-height by 1.5%.
 - Construction: One <style> block, two rules (light default, dark media query), classed shapes (.mark, .bg), no <script>, no external CSS. Manifest: name, short_name, icons 192/512 maskable + any, theme_color, background_color, display standalone.
 - Primitives allowed: `<path>`, `<rect>`, `<circle>`,
   `<ellipse>`, `<polygon>`, `<line>`, `<defs>`,
@@ -70,6 +86,10 @@ never has to guess a coordinate or invent a rule.
   3px, on 24 it is 1.75px. Strokes scale with the canvas.
 
 ## 5. Multi-Scale Legibility (16px–512px) & Optical Adjustments
+- v2 refinement — multi-scale simplification: 512px allows rim bevels
+  and secondary accents; 64px removes hairlines under 2px; 16px
+  simplifies to the bold primary silhouette only, `>= 2px` stroke
+  equivalent, no counters under 4px, no accents, no text.
 - Scale rule: 16px: the mark is one silhouette, no counters, no text. 32px: one value step. 180px (apple-touch): full mark on a solid backing, no transparency at the corners. 512px: manifest icon reads as an app icon.
 - Size table the verifier renders: 16px, 32px, 64px, 256px,
   on light `#FAFAFA` and dark `#111318` canvases.

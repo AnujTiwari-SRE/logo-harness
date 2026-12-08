@@ -26,3 +26,12 @@ places the mark must live (web, iOS, Android, Linux, print).
   `core/palettes/`. Never promise a 4th colour.
 - Never promise a raster, a photo, or a gradient with more
   than 2 stops. Write the brief, hand it to vector-architect.
+
+## v2 update
+- The brief now also covers illustrations (hero, bento, empty-state,
+  isometric, editorial, animated) and platform bundles (web, linux,
+  apple, android, windows, extensions) via `package-app-icons`.
+- Ask the app archetype too: devtools/CLI, cloud/SRE, desktop
+  productivity, or mobile consumer SaaS (blueprints 23–26).
+- Default palette is still `cobalt-systems`; default deliverables
+  are the 3-variant bundle plus `icon-master.svg` and `og-card.svg`.

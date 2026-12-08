@@ -86,3 +86,34 @@
   512 canvas edge, 2px of the 24 canvas edge.
 - [ ] Squircle corners never clip a glyph corner: glyph
   corners stay 24px inside the squircle corner arc.
+
+## 8. G2 Continuous-Curvature Squircle (v2, replaces `rx` arcs)
+- An `rx` rounded rectangle uses circular arcs, which meet the
+  straight edge with a visible curvature jump. A G2 squircle
+  uses cubic-Bezier superellipse segments, so curvature changes
+  continuously and the icon renders with authentic smooth
+  continuous curvature at ~22.3% optical corner radius.
+- Full-bleed G2 squircle path template, `viewBox="0 0 512 512"`:
+  `M 114 0 L 398 0 C 462 0 512 50 512 114 L 512 398 C 512 462 462 512
+  398 512 L 114 512 C 50 512 0 462 0 398 L 0 114 C 0 50 50 0 114 0 Z`
+  Control points sit 64px in from each corner on the straight
+  edge and 50px out on the curve, which is the superellipse
+  approximation that reads as a squircle, not a rounded square.
+- Inset backing squircle, `x=32 y=32 w=448 h=448`, same ratio:
+  `M 132 32 L 380 32 C 436 32 480 76 480 132 L 480 380 C 480 436
+  436 480 380 480 L 132 480 C 76 480 32 436 32 380 L 32 132
+  C 32 76 76 32 132 32 Z`
+- Use the G2 path for every OS app icon backing. `rx` is kept
+  only for small UI elements (cards, chips) inside illustrations,
+  never for the icon backing itself.
+- Clip the rim highlight and the glyph to the G2 squircle with
+  one `<clipPath>` that references the same path data.
+
+## 9. Detail budgets per scale (v2)
+| Scale | Allowed detail | Removed at this scale |
+| --- | --- | --- |
+| 512px | rim bevel, secondary accent, 28px min stroke | nothing |
+| 256px | full detail, rim highlight visible | hairlines under 4px |
+| 64px | one value step, open counters | hairlines under 2px, secondary accents under 3px |
+| 32px | silhouette + one cut | counters under 4px |
+| 16px | bold primary silhouette only, >= 2px stroke equivalent | all counters under 4px, all accents, all text |
