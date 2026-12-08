@@ -1,0 +1,19 @@
+/* Cobalt Systems — OKLCH brand palette. Tokens only; no raw hex in SVGs. */
+:root {
+  --brand-primary: oklch(0.55 0.18 260);
+  --brand-primary-hex: #2563EB;
+  --brand-secondary: oklch(0.72 0.12 260);
+  --brand-secondary-hex: #60A5FA;
+  --brand-neutral: oklch(0.85 0.08 260);
+  --brand-neutral-hex: #BFDBFE;
+  --brand-surface-light: #FAFAFA;
+  --brand-surface-dark: #111318;
+  --brand-highlight: oklch(0.92 0.03 260);
+}
+[data-theme="dark"] {
+  --brand-primary: oklch(0.55 0.18 260);
+  --brand-surface: var(--brand-surface-dark);
+}
+.brand-mark { fill: var(--brand-primary); }
+.brand-accent { fill: var(--brand-secondary); }
+.brand-mono { fill: currentColor; stroke: currentColor; }

@@ -1,0 +1,19 @@
+/* Amber Industrial — OKLCH brand palette. Tokens only; no raw hex in SVGs. */
+:root {
+  --brand-primary: oklch(0.65 0.16 75);
+  --brand-primary-hex: #D97706;
+  --brand-secondary: oklch(0.78 0.12 80);
+  --brand-secondary-hex: #FBBF24;
+  --brand-neutral: oklch(0.90 0.08 80);
+  --brand-neutral-hex: #FDE68A;
+  --brand-surface-light: #FAFAFA;
+  --brand-surface-dark: #111318;
+  --brand-highlight: oklch(0.92 0.03 260);
+}
+[data-theme="dark"] {
+  --brand-primary: oklch(0.65 0.16 75);
+  --brand-surface: var(--brand-surface-dark);
+}
+.brand-mark { fill: var(--brand-primary); }
+.brand-accent { fill: var(--brand-secondary); }
+.brand-mono { fill: currentColor; stroke: currentColor; }

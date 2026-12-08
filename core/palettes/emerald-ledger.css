@@ -1,0 +1,19 @@
+/* Emerald Ledger — OKLCH brand palette. Tokens only; no raw hex in SVGs. */
+:root {
+  --brand-primary: oklch(0.55 0.14 165);
+  --brand-primary-hex: #059669;
+  --brand-secondary: oklch(0.72 0.10 165);
+  --brand-secondary-hex: #34D399;
+  --brand-neutral: oklch(0.30 0.08 165);
+  --brand-neutral-hex: #064E3B;
+  --brand-surface-light: #FAFAFA;
+  --brand-surface-dark: #111318;
+  --brand-highlight: oklch(0.92 0.03 260);
+}
+[data-theme="dark"] {
+  --brand-primary: oklch(0.55 0.14 165);
+  --brand-surface: var(--brand-surface-dark);
+}
+.brand-mark { fill: var(--brand-primary); }
+.brand-accent { fill: var(--brand-secondary); }
+.brand-mono { fill: currentColor; stroke: currentColor; }

@@ -1,0 +1,19 @@
+/* Crimson Commerce — OKLCH brand palette. Tokens only; no raw hex in SVGs. */
+:root {
+  --brand-primary: oklch(0.55 0.18 20);
+  --brand-primary-hex: #DC2626;
+  --brand-secondary: oklch(0.70 0.12 22);
+  --brand-secondary-hex: #F87171;
+  --brand-neutral: oklch(0.88 0.06 20);
+  --brand-neutral-hex: #FECACA;
+  --brand-surface-light: #FAFAFA;
+  --brand-surface-dark: #111318;
+  --brand-highlight: oklch(0.92 0.03 260);
+}
+[data-theme="dark"] {
+  --brand-primary: oklch(0.55 0.18 20);
+  --brand-surface: var(--brand-surface-dark);
+}
+.brand-mark { fill: var(--brand-primary); }
+.brand-accent { fill: var(--brand-secondary); }
+.brand-mono { fill: currentColor; stroke: currentColor; }

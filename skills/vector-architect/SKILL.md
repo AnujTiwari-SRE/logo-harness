@@ -1,0 +1,31 @@
+---
+name: vector-architect
+description: Select blueprints from ROUTER.md and define exact viewBox, safe-zone coordinates, primitive shapes, and optical offsets before writing SVG XML.
+---
+
+# vector-architect
+
+## When to use
+Second, after brand-brief, before any SVG is written.
+## Inputs
+The brief (<= 15 lines), `core/blueprints/ROUTER.md`,
+`core/GRID-SYSTEM.md`, and the chosen palette file.
+## Output (a <= 20-line blueprint)
+1. Blueprints loaded: `00` plus each matched blueprint.
+2. viewBox per file: 512 master, 64 favicon, 24 UI icon,
+   240x64 lockup, 108 Android layers where needed.
+3. Safe zone per canvas: 320x320 at x=96 y=96 on 512;
+   66x66 circle on Android 108; 52x52 on 64; 20x20 on 24.
+4. Primitives: the exact `<path>` / `<rect>` / `<circle>`
+   shapes, with coordinates, before XML is written.
+5. Optical offsets: centroid shift, triangle shift
+   (+4% to +6% on X), round-form shift (+1% up).
+6. Colour assignment: primary / accent / neutral per shape.
+## Rules
+- Read ROUTER.md first. Default-unless-overridden: a logo,
+  icon, favicon, or brand-kit request always routes to `00`
+  plus the matched blueprint(s).
+- No SVG XML in this step. If you are writing `<svg>`, you
+  have skipped ahead. Fix the geometry on paper first.
+- Every shape must fit its safe zone on paper. A shape
+  outside the safe zone is redrawn here, not later.

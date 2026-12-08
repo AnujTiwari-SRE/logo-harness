@@ -1,0 +1,28 @@
+---
+name: brand-brief
+description: Extract a brand brief for a logo, icon, favicon, or brand kit: archetype, palette, OS/web deliverables, and 3-variant requirements.
+---
+
+# brand-brief
+
+## When to use
+First, on every brand task, before any geometry or SVG.
+## Inputs
+The user's words, any existing logo, the brand name, and the
+places the mark must live (web, iOS, Android, Linux, print).
+## Output (<= 15 lines)
+1. Brand name and one-line archetype (for example: fintech vault).
+2. Palette: one file from `core/palettes/`, with its OKLCH primary.
+3. Deliverables: light / dark / mono, icon, favicon, lockup, sizes.
+4. OS targets: web, macOS/iOS, Android, Linux, or a subset.
+5. Constraints: max 3 colours, size budgets, safe zones.
+6. What the mark must read as at 16px, in one line.
+## Rules
+- Ask at most one question, and only if the palette or the
+  deliverable list is genuinely undecided. Default palette
+  is `cobalt-systems`; default deliverables are the full
+  3-variant bundle plus icon and favicon.
+- Never invent a palette. Pick one of the 10 in
+  `core/palettes/`. Never promise a 4th colour.
+- Never promise a raster, a photo, or a gradient with more
+  than 2 stops. Write the brief, hand it to vector-architect.

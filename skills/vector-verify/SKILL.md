@@ -1,0 +1,30 @@
+---
+name: vector-verify
+description: Run lint-svg and node verification/verify-brand.mjs, inspecting rendered 16px–256px previews on light and dark backgrounds.
+---
+
+# vector-verify
+
+## When to use
+Last, on every brand task, and again after every fix.
+## Inputs
+A directory of SVGs, usually after asset-exporter.
+## Steps
+1. `bash scripts/lint-svg.sh <dir>` — must exit 0.
+   Windows: `powershell -File scripts/lint-svg.ps1 -Target <dir>`.
+2. `node verification/verify-brand.mjs --target <dir>` —
+   renders 16, 32, 64, 256px on `#FAFAFA` and `#111318`,
+   checks `getBBox()` safe-zone bounds and centroid skew
+   (limit 12%), writes `.verify-artifacts/brand-sheet.html`
+   and `.verify-artifacts/brand-report.json`.
+3. Open the brand sheet. Inspect 16px first, then 256px.
+4. Walk `verification/visual-checklist.md` by eye.
+## Rules
+- A lint failure or a verification failure is a failed
+  task, not a note. Fix the geometry; do not widen a
+  budget, shrink a safe zone, or edit the linter.
+- When Playwright is absent, the verifier falls back to
+  a static audit and says so in the report. A fallback
+  pass is not a render pass — say which one it was.
+- Report the exact command, the exit code, and the
+  artifact paths. Never claim a mark is done without them.

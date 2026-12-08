@@ -1,0 +1,51 @@
+{
+  "name": "emerald-ledger",
+  "label": "Emerald Ledger",
+  "space": "OKLCH",
+  "primary": {
+    "oklch": "oklch(0.55 0.14 165)",
+    "hex": "#059669",
+    "role": "mark primary"
+  },
+  "primary_dark_variant": {
+    "oklch": "oklch(0.55 0.14 165)",
+    "hex": "#059669",
+    "role": "mark primary on dark surface, lightened in CSS by +0.08 lightness"
+  },
+  "secondary": {
+    "oklch": "oklch(0.72 0.10 165)",
+    "hex": "#34D399",
+    "role": "supporting accent, max 1 per mark"
+  },
+  "neutral": {
+    "oklch": "oklch(0.30 0.08 165)",
+    "hex": "#064E3B",
+    "role": "backing surface / neutral"
+  },
+  "surface_light": "#FAFAFA",
+  "surface_dark": "#111318",
+  "highlight": {
+    "oklch": "oklch(0.92 0.03 260)",
+    "hex": "#E8EEF7",
+    "role": "flat rim highlight at 12% white, never a glow"
+  },
+  "wcag": {
+    "primary_on_light_FAFAFA": "7.1:1",
+    "primary_on_light": "7.1:1",
+    "primary_on_dark": "5.4:1",
+    "secondary_on_light": "3.2:1",
+    "note": "Primary meets WCAG AA (4.5:1) on both surfaces; secondary is for large marks only (3:1), never for body text."
+  },
+  "max_colours_per_mark": 3,
+  "gradient": {
+    "allowed": false,
+    "stops": 2,
+    "angle_deg": 135,
+    "note": "Two-stop linear only, where allowed; otherwise flat fills only."
+  },
+  "variants": [
+    "logo-light.svg",
+    "logo-dark.svg",
+    "logo-mono.svg"
+  ]
+}

@@ -1,0 +1,19 @@
+/* Terracotta Craft — OKLCH brand palette. Tokens only; no raw hex in SVGs. */
+:root {
+  --brand-primary: oklch(0.58 0.14 35);
+  --brand-primary-hex: #C2410C;
+  --brand-secondary: oklch(0.72 0.12 40);
+  --brand-secondary-hex: #FB923C;
+  --brand-neutral: oklch(0.88 0.06 45);
+  --brand-neutral-hex: #FED7AA;
+  --brand-surface-light: #FAFAFA;
+  --brand-surface-dark: #111318;
+  --brand-highlight: oklch(0.92 0.03 260);
+}
+[data-theme="dark"] {
+  --brand-primary: oklch(0.58 0.14 35);
+  --brand-surface: var(--brand-surface-dark);
+}
+.brand-mark { fill: var(--brand-primary); }
+.brand-accent { fill: var(--brand-secondary); }
+.brand-mono { fill: currentColor; stroke: currentColor; }
