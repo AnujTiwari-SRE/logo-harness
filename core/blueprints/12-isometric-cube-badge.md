@@ -45,7 +45,7 @@ never has to guess a coordinate or invent a rule.
 ## 3. Color Palette & Light / Dark / Mono Variant Rules
 - v2 refinement — rim-light (app icons only): vertical OKLCH surface
   gradient `+4%` top lightness to `-3%` bottom, a 1.5px top-lit rim
-  from `oklch(1 0 0 / 0.28)` to `oklch(1 0 0 / 0)`, and a glyph
+  from `#FFFFFF` (opacity `0.28`) to `#FFFFFF` (opacity `0`), and a glyph
   `feDropShadow dy="4" stdDeviation="6" flood-opacity="0.22"`.
   `logo-mono.svg` and `symbolic.svg` stay 100% flat currentColor.
 - Palette: Three tones only: top face lightest (oklch +0.12), left face primary, right face darker (oklch -0.10). That is the 3-tone value separation; it counts as the 3-colour budget. Mono: all three faces in currentColor with 4px gaps.

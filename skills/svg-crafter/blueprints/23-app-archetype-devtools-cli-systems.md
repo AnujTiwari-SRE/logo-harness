@@ -60,8 +60,8 @@ wordmarks, and multi-scale simplification.
   `stroke="currentColor"` only. No hex, no `rgb()`, no OKLCH
   literal. The mono file must pass the lint mono rule.
 - Rim-light (app icons only): vertical OKLCH gradient `+4%`
-  top to `-3%` bottom, 1.5px rim from `oklch(1 0 0 / 0.28)`
-  to `oklch(1 0 0 / 0)`, glyph `feDropShadow dy="4"
+  top to `-3%` bottom, 1.5px rim from `#FFFFFF` (opacity `0.28`)
+  to `#FFFFFF` (opacity `0`), glyph `feDropShadow dy="4"
   stdDeviation="6" flood-opacity="0.22"`. Mono and symbolic
   stay 100% flat.
 - Maximum 3 colours per mark: 1 primary + 1 accent + 1

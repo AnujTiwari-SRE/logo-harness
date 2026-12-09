@@ -2,12 +2,12 @@
   <title>Brand master app icon</title>
   <defs>
     <linearGradient id="brand-surface" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="512">
-      <stop offset="0" stop-color="oklch(0.59 0.18 260)"/>
-      <stop offset="1" stop-color="oklch(0.48 0.18 260)"/>
+      <stop offset="0" stop-color="#3678E6"/>
+      <stop offset="1" stop-color="#1156C1"/>
     </linearGradient>
     <linearGradient id="brand-rim" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="48">
-      <stop offset="0" stop-color="oklch(1 0 0 / 0.28)"/>
-      <stop offset="1" stop-color="oklch(1 0 0 / 0)"/>
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
     </linearGradient>
     <clipPath id="brand-squircle"><path d="M 114 0 L 398 0 C 462 0 512 50 512 114 L 512 398 C 512 462 462 512 398 512 L 114 512 C 50 512 0 462 0 398 L 0 114 C 0 50 50 0 114 0 Z"/></clipPath>
     <filter id="brand-shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F1115" flood-opacity="0.22"/></filter>

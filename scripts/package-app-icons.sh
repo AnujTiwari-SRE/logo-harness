@@ -32,6 +32,12 @@ RASTER=""
 for tool in resvg inkscape rsvg-convert magick; do
   if command -v "$tool" >/dev/null 2>&1; then RASTER="$tool"; break; fi
 done
+# resvg installed by scripts/install-resvg.sh lives in ~/.local/bin,
+# which is not on PATH in non-interactive shells; pick it up here.
+if [[ -z "$RASTER" && -x "$HOME/.local/bin/resvg" ]]; then
+  export PATH="$HOME/.local/bin:$PATH"
+  RASTER="resvg"
+fi
 render_h() { # $1=src $2=height $3=out (preserves aspect ratio)
   local src="$1" h="$2" out="$3"
   case "$RASTER" in

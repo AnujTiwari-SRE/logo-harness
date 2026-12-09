@@ -45,7 +45,7 @@ never has to guess a coordinate or invent a rule.
 ## 3. Color Palette & Light / Dark / Mono Variant Rules
 - v2 refinement — rim-light (app icons only): vertical OKLCH surface
   gradient `+4%` top lightness to `-3%` bottom, a 1.5px top-lit rim
-  from `oklch(1 0 0 / 0.28)` to `oklch(1 0 0 / 0)`, and a glyph
+  from `#FFFFFF` (opacity `0.28`) to `#FFFFFF` (opacity `0`), and a glyph
   `feDropShadow dy="4" stdDeviation="6" flood-opacity="0.22"`.
   `logo-mono.svg` and `symbolic.svg` stay 100% flat currentColor.
 - Palette: Primary for the main form, accent for one secondary form only, neutral for backing. Max 3 colours. Mono: the whole symbol in currentColor, negative space does the separating.
@@ -72,7 +72,11 @@ never has to guess a coordinate or invent a rule.
   raw `<text>`; terminal bars carry the full stem, crossbars are
   ~88% of vertical stems, and round bowls overshoot baseline and
   cap-height by ~2%.
-- Construction: Build from tangent circles and straight cuts: two circles overlapping at a tangent point, one diagonal cut at 45 degrees, one negative-space triangle. Every curve is a circle arc or a cubic with control points on the grid.
+- Construction: Pick ONE pattern from `core/CONSTRUCTIONS.md` —
+  echo, container+action, stacked echoes, negative-space carve,
+  diagonal slice, or tangent circles. One pattern per mark,
+  never two. Every curve is a circle arc or a cubic with
+  control points on the grid.
 - Primitives allowed: `<path>`, `<rect>`, `<circle>`,
   `<ellipse>`, `<polygon>`, `<line>`, `<defs>`,
   `<linearGradient>` (2 stops), `<clipPath>`, `<mask>`.
@@ -96,6 +100,10 @@ never has to guess a coordinate or invent a rule.
   on light `#FAFAFA` and dark `#111318` canvases.
 - At 16px the mark is a silhouette. If it needs colour or
   a label to read at 16px, simplify the geometry.
+- 16px first: design the 16px silhouette before adding any
+  detail. The filled mass at 16px must read without colour;
+  detail is added only for 32px and up. A mark whose 16px
+  silhouette needs colour or a label is redrawn, not patched.
 - At 32px one value step must separate the forms.
 - At 64px counters are open and gaps are visible.
 - At 256px and 512px the full detail is crisp, with no

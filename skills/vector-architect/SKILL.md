@@ -29,6 +29,14 @@ The brief (<= 15 lines), `core/blueprints/ROUTER.md`,
   have skipped ahead. Fix the geometry on paper first.
 - Every shape must fit its safe zone on paper. A shape
   outside the safe zone is redrawn here, not later.
+- The plan covers all 3 concepts: each must fill the safe
+  zone, pass mono, and read at 16px. The picked concept
+  alone goes to craft; the other two stay as concepts.
+- Pick ONE construction pattern per concept from
+  `core/CONSTRUCTIONS.md`; the 3 concepts use 3 different
+  patterns. Design the 16px silhouette first — the filled
+  mass must read at 16px without colour — then add detail
+  for larger sizes.
 
 ## v2 update
 - Fix the G2 squircle path for app-icon backings (never `rx`),

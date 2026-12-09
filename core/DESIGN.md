@@ -153,8 +153,11 @@ For full-colour OS launcher icons (`icon-master.svg`) only, layer:
 1. A subtle vertical OKLCH surface gradient: `+4%` top lightness
    to `-3%` bottom lightness, two stops, 180deg, on the backing.
 2. A `1.5px` top-lit specular rim highlight: a `linearGradient`
-   from `oklch(1 0 0 / 0.28)` to `oklch(1 0 0 / 0)`, clipped to
+   from `#FFFFFF` (opacity `0.28`) to `#FFFFFF` (opacity `0`), clipped to
    the G2 squircle by the same `<clipPath>`.
+   SVG paint attributes use hex, never `oklch()`: resvg and most
+   rasterisers cannot parse it, so an `oklch()` stop renders
+   as nothing. OKLCH lives in `core/palettes/*.json` only.
 3. A crisp inner glyph with a subtle ambient drop shadow:
    `<filter>` with `feDropShadow dy="4" stdDeviation="6"
    flood-opacity="0.22"`, applied to the glyph group only.

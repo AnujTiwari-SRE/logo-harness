@@ -17,6 +17,10 @@ A directory of SVGs, usually after asset-exporter.
    checks `getBBox()` safe-zone bounds and centroid skew
    (limit 12%), writes `.verify-artifacts/brand-sheet.html`
    and `.verify-artifacts/brand-report.json`.
+2b. `bash scripts/render-brand.sh <dir>` — renders every
+   SVG to PNGs at 16/32/64/256 (resvg) and builds
+   `.renders/review.html`. Open it and LOOK: the 16px
+   silhouette first, then 256px detail, on light and dark.
 3. Open the brand sheet. Inspect 16px first, then 256px.
 4. Walk `verification/visual-checklist.md` by eye.
 ## Rules
@@ -25,9 +29,16 @@ A directory of SVGs, usually after asset-exporter.
   budget, shrink a safe zone, or edit the linter.
 - When Playwright is absent, the verifier falls back to
   a static audit and says so in the report. A fallback
-  pass is not a render pass — say which one it was.
+  pass is not a render pass — say which one it was. The
+  render pass is `scripts/render-brand.sh` (resvg); a
+  static-fallback pass without renders is not a visual
+  pass, and no mark ships on numbers alone.
 - Report the exact command, the exit code, and the
   artifact paths. Never claim a mark is done without them.
+- Score every concept on the `verification/visual-checklist.md`
+  scorecard before the kit is built. Drop any concept under
+  6; report the five numbers per concept. No mark ships on
+  a bare "looks good".
 
 ## v2 update
 - Verify logos/icons at 16/32/64/256px AND illustrations

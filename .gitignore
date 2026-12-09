@@ -1,2 +1,3 @@
 .verify-artifacts/
 __pycache__/
+.renders/

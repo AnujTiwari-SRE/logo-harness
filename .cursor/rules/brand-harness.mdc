@@ -61,6 +61,7 @@ rules:
    new brand, `skills/brand-harness-init` scaffolds it.
 1. BRIEF: `skills/brand-brief` — archetype, palette, OS/web
    deliverables, 3-variant requirement, in <= 15 lines.
+1b. CONCEPTS: propose 3 mark concepts (different constructions); user picks one first.
 2. ARCHITECT: `skills/vector-architect` — pick blueprints
    from ROUTER.md, fix viewBox, safe zone, primitives,
    optical offsets before any SVG XML.
@@ -72,9 +73,9 @@ rules:
 4. EXPORT: `skills/asset-exporter` — PNG sizes, favicon.ico,
    `site.webmanifest`, Linux `.desktop` paths, and
    `scripts/package-app-icons.sh` for all platforms.
-5. VERIFY: `skills/vector-verify` — lint + render
-   16/32/64/256px logos and 320/640px illustrations,
-   light and dark, fix, repeat.
+5. VERIFY: `skills/vector-verify` — lint + look at
+   `scripts/render-brand.sh` renders (16/32/64/256px,
+   light and dark), fix, repeat.
 
 ## Exact commands (macOS / Linux, then Windows)
 - Lint one project:  `bash scripts/lint-svg.sh <dir>`

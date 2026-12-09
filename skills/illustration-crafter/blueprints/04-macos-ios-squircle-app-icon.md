@@ -45,7 +45,7 @@ never has to guess a coordinate or invent a rule.
 ## 3. Color Palette & Light / Dark / Mono Variant Rules
 - v2 refinement — rim-light (app icons only): vertical OKLCH surface
   gradient `+4%` top lightness to `-3%` bottom, a 1.5px top-lit rim
-  from `oklch(1 0 0 / 0.28)` to `oklch(1 0 0 / 0)`, and a glyph
+  from `#FFFFFF` (opacity `0.28`) to `#FFFFFF` (opacity `0`), and a glyph
   `feDropShadow dy="4" stdDeviation="6" flood-opacity="0.22"`.
   `logo-mono.svg` and `symbolic.svg` stay 100% flat currentColor.
 - Palette: Primary for the backing or the glyph (not both at full strength), accent for one glyph detail, neutral for the rim. Light/dark variants are the same icon; the OS supplies the surface. Mono: glyph alone in currentColor, no backing.

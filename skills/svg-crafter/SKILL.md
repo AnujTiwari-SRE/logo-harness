@@ -39,9 +39,11 @@ Mirrored in `skills/svg-crafter/blueprints/` (18 files:
 
 ## v2 update
 - Also write `icon-master.svg` (G2 squircle, OKLCH surface
-  gradient +4% to -3%, 1.5px rim from `oklch(1 0 0 / 0.28)`,
-  glyph `feDropShadow dy="4" stdDeviation="6"
-  flood-opacity="0.22"`) and `og-card.svg` (1200x630).
+  gradient +4% to -3%, 1.5px rim from `#FFFFFF` (opacity
+  `0.28`) to `#FFFFFF` (opacity `0`), glyph `feDropShadow
+  dy="4" stdDeviation="6" flood-opacity="0.22"`) and
+  `og-card.svg` (1200x630). Paint attributes use hex,
+  never `oklch()`: resvg cannot parse it.
 - Negative-space counters use `fill-rule="evenodd"` or a
   `<mask>` cutout, never a background-colour paint-over.
 - Wordmarks are custom geometric `<path>` letterforms, never

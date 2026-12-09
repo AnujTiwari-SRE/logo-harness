@@ -22,6 +22,10 @@ places the mark must live (web, iOS, Android, Linux, print).
   deliverable list is genuinely undecided. Default palette
   is `cobalt-systems`; default deliverables are the full
   3-variant bundle plus icon and favicon.
+- After the brief, always propose 3 mark concepts (different
+  constructions, not colour tweaks); the user picks one
+  before any kit is built. One concept per construction
+  idea — never the same mark in 3 colours.
 - Never invent a palette. Pick one of the 10 in
   `core/palettes/`. Never promise a 4th colour.
 - Never promise a raster, a photo, or a gradient with more

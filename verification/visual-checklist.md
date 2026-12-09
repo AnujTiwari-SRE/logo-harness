@@ -3,6 +3,17 @@
 Run `node verification/verify-brand.mjs --target <dir>` first,
 then open `.verify-artifacts/brand-sheet.html` and walk this list.
 
+## Concept scorecard — score each concept before the kit is built
+Score 0 (fails), 1 (works), 2 (strong) on each:
+- Distinctive: could you pick it out of a row of ten devtool marks?
+- Simple: could you draw it from memory after seeing it once?
+- 16px silhouette: does the filled mass read at 16px, no colour?
+- Mono integrity: does it read as the same mark in currentColor only?
+- Story: does the construction say what the product does?
+Keep: total 6 or higher. Drop or redraw: total 5 or lower.
+Pick: the highest total; on a tie, the highest 16px score wins.
+Report the five numbers per concept — never a bare "looks good".
+
 ## 16px (the real test)
 - [ ] The mark is one recognisable silhouette, no colour needed.
 - [ ] No fused shapes, no vanished strokes, no closed counters.
