@@ -32,10 +32,25 @@ blueprints mirrored in `skills/svg-crafter/blueprints/`.
 - `logo-light.svg` — dark mark on `#FAFAFA`, AA contrast.
 - `logo-dark.svg` — light mark on `#111318`, AA contrast.
 - `logo-mono.svg` — `currentColor` only, no hex, no rgb().
-- `icon.svg` — 512x512 master, squircle, safe zone.
+- `icon-master.svg` — full-bleed `1024x1024` opaque square,
+  `<rect>` with NO `rx`/`ry`, zero `<filter>`, mark inside
+  the 62% safe zone. iOS/Android apply their own masks.
 - `favicon.svg` — 64x64, adaptive `<style>` with
   `@media (prefers-color-scheme: dark)`.
 - `master.svg` where a starter kit needs one.
+## Anti-clip-art rules (mandatory, enforced by verify-logo gate 1)
+- Every mark fuses two domain concepts into ONE unified,
+  interlocking silhouette with 2–4 facets. Study
+  `references/gold-standard-marks/` before drawing.
+- Banned: `>= 3` identical repeated shapes; a plain
+  single-stroke / single-hole rounded rectangle or circle
+  with no cut, notch, overlap, or secondary facet; a stroked
+  loop attached to a rounded square; white shapes faking
+  holes (true booleans or interlocking facets only).
+- App icons: NO pre-baked rounded corners, NO `<filter>`,
+  NO `<feDropShadow>`, NO `<feGaussianBlur>` inside marks
+  or app icons — crisp tonal facets or subtle linear
+  gradients instead.
 ## Rules
 - Pure vector only: `<path>`, `<rect>`, `<circle>`,
   `<ellipse>`, `<polygon>`, `<line>`, `<defs>`,
@@ -56,28 +71,32 @@ Mirrored in `skills/svg-crafter/blueprints/` (18 files:
 `ROUTER.md` + `00`–`16`), identical to `core/blueprints/`.
 
 ## v2 update
-- Also write `icon-master.svg` (G2 squircle, OKLCH surface
-  gradient +4% to -3%, 1.5px rim from `#FFFFFF` (opacity
-  `0.28`) to `#FFFFFF` (opacity `0`), glyph `feDropShadow
-  dy="4" stdDeviation="6" flood-opacity="0.22"`) and
-  `og-card.svg` (1200x630). Paint attributes use hex,
-  never `oklch()`: resvg cannot parse it.
+- Also write `icon-master.svg` (full-bleed `1024x1024`,
+  opaque, NO `rx`, NO `<filter>`, NO drop shadow — the
+  store masks it) and `og-card.svg` (1200x630). Paint
+  attributes use hex, never `oklch()`: resvg cannot parse it.
 - Negative-space counters use `fill-rule="evenodd"` or a
   `<mask>` cutout, never a background-colour paint-over.
-- Wordmarks are custom geometric `<path>` letterforms, never
-  raw `<text>`. Multi-scale simplification: 512px allows rim
-  bevels, 64px removes hairlines under 2px, 16px is the bold
+  Evenodd subtraction must not protrude past the outer form:
+  the crescent is drawn as ONE closed path (outer arc +
+  inner arc), because an inner circle that sticks out past
+  the outer circle renders a solid tab.
+- Multi-scale simplification: 512px allows fine facets,
+  64px removes hairlines under 2px, 16px is the bold
   primary silhouette only.
 
 ## Lockup (mandatory by default)
-- Generate all 3 horizontal lockup SVGs
-  (`lockup-horizontal-light.svg`, `lockup-horizontal-dark.svg`,
-  `lockup-horizontal-mono.svg`) using pure `<path>` wordmarks
-  from `scripts/wordmark.py`, alongside the standalone mark.
-  Never raw `<text>` in a lockup.
+- Lockups are built by `scripts/export-icon-bundle.mjs`,
+  which shells out to `scripts/outline-text.mjs` for real
+  font-derived wordmark outlines (horizontal + stacked,
+  light + dark). Never raw `<text>` in a lockup, never
+  hand-drawn letter paths. `scripts/wordmark.py` is
+  deprecated and must not be used for new lockups.
 
-## Wordmark (research-grounded)
-- Generate the small master lockups too
-  (`lockup-horizontal-{light,dark}-small.svg`) via
-  `wordmark.py --small` whenever the lockup will appear
-  under ~120px wide (navbar, mobile header).
+## Wordmark (real font outlines)
+- Font: `Plus Jakarta Sans` 600 (bundled) or
+  `Space Grotesk` 700, tracking `-0.025em`, cap
+  `29.67px` on the 64px horizontal lockup (`1.618:1`),
+  `24px` stacked (`2.0:1`). `outline-text.mjs` fails
+  loudly if no font outliner is available — it never
+  falls back to hand-drawn paths.

@@ -2,23 +2,28 @@
 // export-icon-bundle.mjs — build the complete 2026 deliverable bundle
 // from a master mark.svg + brand background token.
 //
-// Outputs (into --out):
-//   mark.svg, mark-mono.svg, lockup-horizontal.svg (+ -dark),
-//   lockup-stacked.svg (+ -dark), favicon.svg, favicon-16.png,
-//   favicon-32.png, android-foreground.svg, android-background.svg,
-//   android-monochrome.svg, ios-appstore-1024.png, proof-sheet.html,
-//   bundle.json
+// Outputs (20 files into --out):
+//   mark.svg, mark-mono.svg, mark-dark.svg, lockup-horizontal.svg
+//   (+ -dark, -mono), lockup-stacked.svg (+ -dark, -mono),
+//   favicon.svg, favicon-16.png, favicon-32.png,
+//   android-foreground.svg, android-background.svg,
+//   android-monochrome.svg, icon-master.svg (full-bleed 1024, no rx,
+//   no <filter>), ios-appstore-1024.png, mark-64.png, mark-256.png,
+//   proof-sheet.html, bundle.json
 // Lockup ratios follow references/vector-geometry-and-optical-rules.md:
 // horizontal mark : cap-height = 1.618 : 1, stacked = 2.0 : 1.
-// Wordmark paths come from scripts/wordmark.py (pure-<path> letterforms).
+// Wordmarks are outlined from a real font by scripts/outline-text.mjs
+// (Plus Jakarta Sans SemiBold) — NEVER hand-drawn stick paths.
+// icon-master.svg is a full-bleed 1024x1024 opaque square (rx="0",
+// zero <filter>); ios-appstore-1024.png is rendered FROM it.
 // PNGs need resvg (PATH or ~/.local/bin/resvg, see scripts/install-resvg.sh);
 // without it the SVGs are still written and the proof sheet falls back to
 // inline SVG with a warning banner.
 //
 // Usage: node scripts/export-icon-bundle.mjs --mark <mark.svg>
 //        --name <Brand> --bg <hex|oklch(...)> --out <dir>
-//        [--mono <mark-mono.svg>] [--variant light|dark|mono]
-//        [--primary-dark <hex>]
+//        [--mono <mark-mono.svg>] [--mark-dark <mark-dark.svg>]
+//        [--variant light|dark|mono] [--primary-dark <hex>] [--font <ttf>]
 import { readFile, writeFile, mkdir, copyFile } from "node:fs/promises";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
@@ -35,9 +40,10 @@ const opt = (name, def = null) => {
   return i >= 0 && i + 1 < args.length ? args[i + 1] : def;
 };
 const markPath = opt("--mark"), name = opt("--name"), bgRaw = opt("--bg");
-const outDir = opt("--out"), monoPath = opt("--mono");
+const outDir = opt("--out"), monoPath = opt("--mono"), markDarkPath = opt("--mark-dark");
 const variant = opt("--variant", "light");
 const primaryDarkRaw = opt("--primary-dark");
+const fontPath = opt("--font", join(ROOT, "references/fonts/PlusJakartaSans-SemiBold.ttf"));
 if (!markPath || !name || !bgRaw || !outDir) {
   console.error("usage: node scripts/export-icon-bundle.mjs --mark <mark.svg> --name <Brand> --bg <hex|oklch(...)> --out <dir> [--mono <mark-mono.svg>] [--variant light|dark|mono] [--primary-dark <hex>]");
   process.exit(1);
@@ -83,34 +89,16 @@ async function resvg(resvgBin, src, out, extra = []) {
 // --- path helpers ---
 function innerContent(svg) {
   const m = svg.match(/<svg\b[^>]*>([\s\S]*)<\/svg>/i);
-  return m ? m[1].trim() : svg;
+  let inner = m ? m[1].trim() : svg;
+  // Strip the source file's <title>/<desc>: the embedding document
+  // supplies its own, and a nested second <title> is invalid.
+  inner = inner.replace(/<title\b[^>]*>[\s\S]*?<\/title>/gi, "").replace(/<desc\b[^>]*>[\s\S]*?<\/desc>/gi, "").trim();
+  return inner;
 }
 function viewBoxOf(svg) {
   const m = svg.match(/viewBox="([^"]+)"/);
   if (!m) return null;
   return m[1].split(/[\s,]+/).map(Number);
-}
-// Max endpoint-x over all path data (tokeniser tracks the current point).
-function maxPathX(d) {
-  const tokens = d.match(/[A-Za-z]|-?\d*\.?\d+(?:e[-+]?\d+)?/g) || [];
-  const arity = { M: 2, L: 2, T: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, A: 7, Z: 0 };
-  let cmd = null, cx = 0, cy = 0, i = 0, best = 0;
-  while (i < tokens.length) {
-    const t = tokens[i];
-    if (/[A-Za-z]/.test(t)) { cmd = t; i++; continue; }
-    const up = cmd ? cmd.toUpperCase() : "L";
-    const a = arity[up] || 2, rel = cmd && cmd === cmd.toLowerCase();
-    const nums = [];
-    for (let k = 0; k < a && i < tokens.length && !/[A-Za-z]/.test(tokens[i]); k++) nums.push(Number(tokens[i++]));
-    if (nums.length < a) break;
-    if (up === "H") { cx = rel ? cx + nums[0] : nums[0]; }
-    else if (up === "V") { /* x unchanged */ }
-    else if (up === "A") { cx = rel ? cx + nums[5] : nums[5]; cy = rel ? cy + nums[6] : nums[6]; }
-    else { cx = rel ? cx + nums[nums.length - 2] : nums[nums.length - 2]; cy = rel ? cy + nums[nums.length - 1] : nums[nums.length - 1]; }
-    if (cx > best) best = cx;
-    if (up === "M" && nums.length >= 2 && i < tokens.length && !/[A-Za-z]/.test(tokens[i])) cmd = rel ? "l" : "L";
-  }
-  return best;
 }
 function mostFrequentFill(svg) {
   // Mask logic (white rect / black cutout) is not paint — strip <mask>
@@ -164,44 +152,60 @@ await mkdir(outDir, { recursive: true });
 const resvgBin = await findResvg();
 if (!resvgBin) console.log("export-icon-bundle: resvg not found — SVGs will be written, PNGs skipped (install with bash scripts/install-resvg.sh)");
 
-// 1. mark + mono
+// 1. mark + mono (+ dark when supplied — gate 6 checks the dark
+// variant's primary on the dark surface, so a proper bundle carries it)
 await writeFile(join(outDir, "mark.svg"), markSvg);
 await writeFile(join(outDir, "mark-mono.svg"), monoSvg);
+if (markDarkPath) await writeFile(join(outDir, "mark-dark.svg"), await readFile(markDarkPath, "utf-8"));
 
-// 2. wordmark paths via scripts/wordmark.py (light variant; dark differs only in stroke colour)
-const tmpWm = join(outDir, ".wordmark-tmp.svg");
-await run("python3", [join(ROOT, "scripts/wordmark.py"), "--name", name, "--variant", "light", "--out", tmpWm]).catch((e) => { throw new Error("wordmark.py failed: " + e.message); });
-const wmSvg = await readFile(tmpWm, "utf-8");
-const wmPaths = [...wmSvg.matchAll(/<path\b[^>]*\/>/g)].map((m) => m[0]);
-let wmMaxX = 0;
-for (const p of wmPaths) { const d = p.match(/d="([^"]*)"/); if (d) wmMaxX = Math.max(wmMaxX, maxPathX(d[1])); }
-const WM_STROKE = 3.4, WM_CAP = 26, WM_X0 = 78;
-const wmStrokeFor = (v) => (v === "dark" ? "#F8FAFC" : v === "mono" ? "currentColor" : "#0F172A");
-const wmPathsFor = (v) => wmPaths.map((p) => p.replace(/stroke="[^"]*"/, `stroke="${wmStrokeFor(v)}"`)).join("\n  ");
-await import("node:fs/promises").then((m) => m.rm(tmpWm, { force: true }).catch(() => {}));
-
-// 3. horizontal lockup — mark 48 high, cap = 48/1.618
-const H_CAP = 48 / 1.618, H_SCALE = H_CAP / WM_CAP;
-const hMaxX = WM_X0 + (wmMaxX - WM_X0) * H_SCALE;
-const hW = Math.round(hMaxX + (WM_STROKE * H_SCALE) / 2 + 16);
-const markPlace = (x, y, size) =>
-  `<g transform="translate(${x} ${y}) scale(${(size / SAFE).toFixed(4)}) translate(${-OFF} ${-OFF})">${inner}</g>`;
-for (const v of ["light", "dark"]) {
-  const lockup = svgDoc(`0 0 ${hW} 64`, `${name} horizontal lockup, ${v} variant`,
-    `${markPlace(16, 8, 48)}\n  <g transform="translate(78 32) scale(${H_SCALE.toFixed(4)}) translate(-78 -32)">\n  ${wmPathsFor(v)}\n  </g>`);
-  await writeFile(join(outDir, v === "light" ? "lockup-horizontal.svg" : "lockup-horizontal-dark.svg"), lockup);
+// 2. lockups via scripts/outline-text.mjs — real font outlines, never
+// hand-drawn stick paths. Dark lockups use the dark mark when supplied.
+const darkMarkPath = markDarkPath || markPath;
+const monoMarkPath = monoPath || markPath;
+// The mono lockup uses the mono mark (currentColor) so it stays a
+// single-colour variant. outline-text writes the mono mark to a temp
+// file when --mono was not given as a path (monoVersion above).
+if (!monoPath) {
+  const tmpMono = join(outDir, "mark-mono.svg");
+  await writeFile(tmpMono, monoSvg);
 }
-// 4. stacked lockup — mark 48 high, cap = 48/2.0
-const S_CAP = 48 / 2.0, S_SCALE = S_CAP / WM_CAP;
-const sWmW = (wmMaxX - WM_X0) * S_SCALE + WM_STROKE * S_SCALE;
-const sW = Math.round(Math.max(48, sWmW) + 32);
-const sH = 116; // 16 pad + 48 mark + 12 gap + 24 cap + 16 pad
-const sX0 = (sW - sWmW) / 2;
-for (const v of ["light", "dark"]) {
-  const lockup = svgDoc(`0 0 ${sW} ${sH}`, `${name} stacked lockup, ${v} variant`,
-    `${markPlace((sW - 48) / 2, 16, 48)}\n  <g transform="translate(${sX0.toFixed(2)} 100) scale(${S_SCALE.toFixed(4)}) translate(-78 -45)">\n  ${wmPathsFor(v)}\n  </g>`);
-  await writeFile(join(outDir, v === "light" ? "lockup-stacked.svg" : "lockup-stacked-dark.svg"), lockup);
+for (const [v, mPath, hName, sName] of [
+  ["light", markPath, "lockup-horizontal.svg", "lockup-stacked.svg"],
+  ["dark", darkMarkPath, "lockup-horizontal-dark.svg", "lockup-stacked-dark.svg"],
+  ["mono", monoPath || join(outDir, "mark-mono.svg"), "lockup-horizontal-mono.svg", "lockup-stacked-mono.svg"],
+]) {
+  await run("node", [join(ROOT, "scripts/outline-text.mjs"), "--lockup", "--mark", mPath, "--name", name, "--variant", v, "--font", fontPath, "--out", join(outDir, hName)])
+    .catch((e) => { throw new Error("outline-text horizontal lockup failed: " + (e.stderr || e.message)); });
+  await run("node", [join(ROOT, "scripts/outline-text.mjs"), "--lockup", "--stacked", "--mark", mPath, "--name", name, "--variant", v, "--font", fontPath, "--out", join(outDir, sName)])
+    .catch((e) => { throw new Error("outline-text stacked lockup failed: " + (e.stderr || e.message)); });
 }
+// 3. icon-master — full-bleed 1024x1024 opaque square, rx="0", zero
+// <filter>. The mark's safe zone maps onto the 62% optical safe zone
+// (634x634 at 195,195); iOS/Android apply their own masks. The mark
+// variant is chosen by CONTRAST against the background: whichever
+// variant's primary contrasts more with the bg wins. A luminance
+// threshold is wrong here — a medium-teal bg (#0D9488, L 0.23)
+// is "light" by threshold but identical to the light mark's primary,
+// so the light mark vanishes into it and only the accent shows.
+function relLum(hex) {
+  const n = (i) => parseInt(hex.slice(i, i + 2), 16) / 255;
+  const lin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * lin(n(1)) + 0.7152 * lin(n(3)) + 0.0722 * lin(n(5));
+}
+function contrastRatio(a, b) {
+  const la = relLum(a), lb = relLum(b);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+const darkPrimary = markDarkPath
+  ? (mostFrequentFill(await readFile(markDarkPath, "utf-8")) || primaryDark)
+  : primaryDark;
+const useDarkMark = markDarkPath && contrastRatio(darkPrimary, bg) > contrastRatio(primaryHex, bg);
+const iconInner = useDarkMark
+  ? innerContent(await readFile(markDarkPath, "utf-8"))
+  : inner;
+const ICON = 1024, SAFE_PX = 634, SAFE_OFF = (ICON - SAFE_PX) / 2;
+const iconMaster = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="${name} app icon master">\n  <title>${name} app icon master</title>\n  <rect x="0" y="0" width="1024" height="1024" fill="${bg}"/>\n  <g transform="translate(${SAFE_OFF} ${SAFE_OFF}) scale(${(SAFE_PX / SAFE).toFixed(4)}) translate(${-OFF} ${-OFF})">${iconInner}</g>\n</svg>\n`;
+await writeFile(join(outDir, "icon-master.svg"), iconMaster);
 
 // 5. favicon — square integer viewBox, <style> dark-mode, <= 8 paths
 const favInner = inner.replace(/fill\s*=\s*"([^"]*)"/gi, (m, f) => f.trim() === "none" ? m : 'class="f"')
@@ -220,7 +224,8 @@ await writeFile(join(outDir, "android-background.svg"),
   svgDoc("0 0 108 108", `${name} android adaptive background`, `<rect x="0" y="0" width="108" height="108" fill="${bg}"/>`));
 await writeFile(join(outDir, "android-monochrome.svg"), androidPlace(monoInner));
 
-// 7. PNGs via resvg
+// 7. PNGs via resvg. The iOS master is rendered FROM icon-master.svg
+// (full-bleed opaque square), never from the bare mark + a background flag.
 let pngs = 0;
 if (resvgBin) {
   const lightFav = favicon.replace(/class="f"/g, `fill="${primaryHex}"`).replace(/<style>[\s\S]*?<\/style>\n  /, "");
@@ -229,7 +234,7 @@ if (resvgBin) {
   await resvg(resvgBin, join(outDir, ".favicon-light-tmp.svg"), join(outDir, "favicon-32.png"), ["-w", "32", "-h", "32"]);
   await resvg(resvgBin, markPath, join(outDir, "mark-64.png"), ["-w", "64", "-h", "64"]);
   await resvg(resvgBin, markPath, join(outDir, "mark-256.png"), ["-w", "256", "-h", "256"]);
-  await resvg(resvgBin, markPath, join(outDir, "ios-appstore-1024.png"), ["-w", "1024", "-h", "1024", "--background", bg]);
+  await resvg(resvgBin, join(outDir, "icon-master.svg"), join(outDir, "ios-appstore-1024.png"), ["-w", "1024", "-h", "1024"]);
   await import("node:fs/promises").then((m) => m.rm(join(outDir, ".favicon-light-tmp.svg"), { force: true }).catch(() => {}));
   pngs = 5;
 }
@@ -248,12 +253,12 @@ ${pngs === 0 ? "<p><b>Warning: resvg missing — PNGs not rendered; sizes shown 
 <h2>Horizontal flip (catches visual tilt)</h2><div class="row light flip">${img("mark-256.png", 256)}</div>
 <h2>Android adaptive — 66x66 safe zone in 108</h2><div class="row light"><div class="maskbox"><img src="android-foreground.svg" width="108" height="108" alt=""><div class="ring"></div><div class="safe"></div></div><img src="android-background.svg" width="108" height="108" alt=""><img src="android-monochrome.svg" width="108" height="108" alt=""></div>
 <h2>Lockups</h2><div class="row light"><img src="lockup-horizontal.svg" height="64" alt=""><img src="lockup-stacked.svg" height="116" alt=""></div>
-<h2>iOS App Store master (1024, opaque)</h2><div class="row light"><img src="ios-appstore-1024.png" width="256" height="256" alt=""></div>
+<h2>iOS App Store master (1024, full-bleed opaque)</h2><div class="row light"><img src="ios-appstore-1024.png" width="256" height="256" alt=""><img src="icon-master.svg" width="256" height="256" alt=""></div>
 </body></html>
 `;
 await writeFile(join(outDir, "proof-sheet.html"), sheet);
 
-const files = ["mark.svg", "mark-mono.svg", "lockup-horizontal.svg", "lockup-horizontal-dark.svg", "lockup-stacked.svg", "lockup-stacked-dark.svg", "favicon.svg", "favicon-16.png", "favicon-32.png", "android-foreground.svg", "android-background.svg", "android-monochrome.svg", "ios-appstore-1024.png", "mark-64.png", "mark-256.png", "proof-sheet.html"];
+const files = ["mark.svg", "mark-mono.svg", ...(markDarkPath ? ["mark-dark.svg"] : []), "lockup-horizontal.svg", "lockup-horizontal-dark.svg", "lockup-horizontal-mono.svg", "lockup-stacked.svg", "lockup-stacked-dark.svg", "lockup-stacked-mono.svg", "favicon.svg", "favicon-16.png", "favicon-32.png", "android-foreground.svg", "android-background.svg", "android-monochrome.svg", "icon-master.svg", "ios-appstore-1024.png", "mark-64.png", "mark-256.png", "proof-sheet.html"];
 await writeFile(join(outDir, "bundle.json"), JSON.stringify({ name, bg, primary: primaryHex, primaryDark, resvg: !!resvgBin, files }, null, 2) + "\n");
 console.log(`export-icon-bundle: ${name} -> ${outDir} (${files.length} files, ${pngs} PNGs via ${resvgBin || "no rasteriser"})`);
-console.log(`  horizontal lockup: mark 48 : cap ${H_CAP.toFixed(2)} = 1.618:1, W=${hW}; stacked: mark 48 : cap ${S_CAP} = 2.0:1, ${sW}x${sH}`);
+console.log(`  lockups: real font outlines (Plus Jakarta Sans SemiBold), horizontal cap 29.67 = 1.618:1, stacked cap 24 = 2.0:1; icon-master full-bleed 1024, no rx, no filter`);

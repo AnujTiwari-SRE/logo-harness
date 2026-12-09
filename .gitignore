@@ -1,3 +1,4 @@
 .verify-artifacts/
 __pycache__/
 .renders/
+node_modules/

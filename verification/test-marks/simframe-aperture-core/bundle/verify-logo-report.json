@@ -1,0 +1,46 @@
+{
+  "target": "/home/hatch/workspace/brand-icon-harness/verification/test-marks/simframe-aperture-core/bundle",
+  "pass": true,
+  "results": [
+    {
+      "gate": "1-topology",
+      "pass": true,
+      "detail": "integer viewBoxes, no <image>/<text>, mark nodes=28, mono nodes=28, no clip-art repetition, no single-ring O"
+    },
+    {
+      "gate": "2-no-fake-white",
+      "pass": true,
+      "detail": "no white fills outside <mask>/background"
+    },
+    {
+      "gate": "3-ink-density",
+      "pass": true,
+      "detail": "32px: 43.0% (bbox 20x20); 16px: 60.0% (bbox 10x10) (must be 18%-68%)"
+    },
+    {
+      "gate": "4-adaptive-safe-zone",
+      "pass": true,
+      "detail": "ink bbox x 21..86, y 21..86 (must fit 21..86, the central 66/108 box)"
+    },
+    {
+      "gate": "5-ios-opaque",
+      "pass": true,
+      "detail": "1024x1024, 0 transparent pixels, corners alpha 255/255/255/255"
+    },
+    {
+      "gate": "6-contrast",
+      "pass": true,
+      "detail": "light primary #0D5C56 (#0D5C56): 7.50:1 on #FAFAFA; dark primary #14B8A6 (#14B8A6): 7.46:1 on #111318 (need >= 3:1 each)"
+    },
+    {
+      "gate": "7-full-bleed-icon",
+      "pass": true,
+      "detail": "icon-master.svg is a full-bleed 1024x1024 opaque square, rx=0, zero <filter>"
+    },
+    {
+      "gate": "8-font-outlines",
+      "pass": true,
+      "detail": "lockup wordmarks are filled font outlines, 2.0 counter holes/lockup (expected >= 2 for \"SimFrame\")"
+    }
+  ]
+}

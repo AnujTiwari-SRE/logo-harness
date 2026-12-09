@@ -1,9 +1,19 @@
 #!/usr/bin/env python3
-"""wordmark.py — geometric <path> wordmark generator for logo-harness.
+"""wordmark.py — DEPRECATED. Do not use for new lockups.
 
 Builds crisp stroked geometric letterforms (no <text>, no fonts) for a
 brand name and emits a horizontal lockup SVG with a dynamically
 calculated viewBox width, so names of any length never clip.
+
+DEPRECATED by the anti-clip-art upgrade: hand-drawn stick-figure
+letter paths fail `verification/verify-logo.mjs` gate 8 (no counter
+holes in closed letters). Use `scripts/outline-text.mjs` instead,
+which renders the name in a real geometric font (Plus Jakarta Sans
+600 / Space Grotesk 700, bundled in `references/fonts/`) and
+outlines the glyphs to true cubic Bezier paths. This file is kept
+only so existing lockups can be regenerated for comparison; it must
+not be used for new brands. `scripts/new-brand.sh` and
+`scripts/export-icon-bundle.mjs` no longer call it.
 
 How big brands do it (research, see core/WORDMARK-SYSTEM.md):
   - A wordmark is drawn or heavily modified lettering, never a typed

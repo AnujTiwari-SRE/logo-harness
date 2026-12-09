@@ -29,7 +29,7 @@ foreach ($f in $files) {
   }
   if ($text -match '(?i)<image|data:image|base64') { Write-Error "FAIL: $($f.FullName) embeds a raster image or base64 payload"; $fail = $true }
   if ($text -match '(?i)<foreignObject|<script') { Write-Error "FAIL: $($f.FullName) contains <foreignObject> or <script>"; $fail = $true }
-  if (($f.Name -like '*mono*.svg' -or $f.Name -like '*symbolic*.svg') -and $text -match '(?i)fill="#[0-9a-f]{3,8}"|fill="rgb\(|stroke="#[0-9a-f]{3,8}"|stroke="rgb\(') {
+  if (($f.Name -like '*-mono.svg' -or $f.Name -like '*-mono-*.svg' -or $f.Name -like '*symbolic*.svg') -and $text -match '(?i)fill="#[0-9a-f]{3,8}"|fill="rgb\(|stroke="#[0-9a-f]{3,8}"|stroke="rgb\(') {
     Write-Error "FAIL: $($f.FullName) is a mono/symbolic variant but contains a hardcoded colour"; $fail = $true
   }
 }

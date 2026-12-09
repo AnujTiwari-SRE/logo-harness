@@ -15,19 +15,34 @@ Fourth, after svg-crafter passes lint.
 ## Inputs
 A lint-passing directory of SVGs (usually a starter kit
 or a `new-brand` scaffold), and the target sizes.
-## 2026 bundle (mandatory)
+## 2026 bundle (mandatory, 20 files)
 - Build the full bundle with `node scripts/export-icon-bundle.mjs
-  --mark <mark.svg> --name <Brand> --bg <token> --out <dir>`:
-  `mark.svg`, `mark-mono.svg`, `lockup-horizontal.svg`,
-  `lockup-stacked.svg`, `favicon.svg` (+ 16/32 PNGs),
-  `android-foreground.svg`, `android-background.svg`,
-  `android-monochrome.svg`, `ios-appstore-1024.png`, and
-  `proof-sheet.html`.
+  --mark <mark.svg> --mono <mark-mono.svg> --mark-dark <mark-dark.svg>
+  --name <Brand> --bg <token> --out <dir>`:
+  `mark.svg`, `mark-mono.svg`, `mark-dark.svg`,
+  `lockup-horizontal.svg`, `lockup-horizontal-dark.svg`,
+  `lockup-horizontal-mono.svg`, `lockup-stacked.svg`,
+  `lockup-stacked-dark.svg`, `lockup-stacked-mono.svg`,
+  `favicon.svg` (+ 16/32 PNGs), `android-foreground.svg`,
+  `android-background.svg`, `android-monochrome.svg`,
+  `icon-master.svg`, `ios-appstore-1024.png`, `mark-64.png`,
+  `mark-256.png`, and `proof-sheet.html`.
+- Lockups are built by shelling out to
+  `scripts/outline-text.mjs` (real font outlines, never
+  hand-drawn paths). `icon-master.svg` is a full-bleed
+  `1024x1024` opaque square (`rx="0"`, zero `<filter>`),
+  with the mark in the 62% safe zone; the mark variant is
+  chosen by CONTRAST against the background (whichever
+  variant's primary contrasts more wins — a luminance
+  threshold fails on medium-teal backgrounds). The
+  `ios-appstore-1024.png` is rendered FROM
+  `icon-master.svg`, never from the bare mark.
 - The proof sheet shows the mark at `16x16`, `32x32`,
   `64x64`, `256x256` on light, dark, and 1-bit monochrome
   surfaces, horizontally flipped, inside the Android
   adaptive circle/squircle mask (`66x66dp` safe zone
-  overlay), and in horizontal + stacked lockups.
+  overlay), in horizontal + stacked lockups, and the iOS
+  app-store PNG.
 ## Output
 - `favicon-16x16.png`, `favicon-32x32.png`
 - `apple-touch-icon.png` (180x180, solid backing)

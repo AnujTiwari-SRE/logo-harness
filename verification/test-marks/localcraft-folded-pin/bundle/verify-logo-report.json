@@ -1,0 +1,46 @@
+{
+  "target": "/home/hatch/workspace/brand-icon-harness/verification/test-marks/localcraft-folded-pin/bundle",
+  "pass": true,
+  "results": [
+    {
+      "gate": "1-topology",
+      "pass": true,
+      "detail": "integer viewBoxes, no <image>/<text>, mark nodes=13, mono nodes=13, no clip-art repetition, no single-ring O"
+    },
+    {
+      "gate": "2-no-fake-white",
+      "pass": true,
+      "detail": "no white fills outside <mask>/background"
+    },
+    {
+      "gate": "3-ink-density",
+      "pass": true,
+      "detail": "32px: 63.2% (bbox 19x19); 16px: 64.0% (bbox 10x10) (must be 18%-68%)"
+    },
+    {
+      "gate": "4-adaptive-safe-zone",
+      "pass": true,
+      "detail": "ink bbox x 21..83, y 21..83 (must fit 21..86, the central 66/108 box)"
+    },
+    {
+      "gate": "5-ios-opaque",
+      "pass": true,
+      "detail": "1024x1024, 0 transparent pixels, corners alpha 255/255/255/255"
+    },
+    {
+      "gate": "6-contrast",
+      "pass": true,
+      "detail": "light primary #44403C (#44403C): 9.84:1 on #FAFAFA; dark primary #F97316 (#F97316): 6.63:1 on #111318 (need >= 3:1 each)"
+    },
+    {
+      "gate": "7-full-bleed-icon",
+      "pass": true,
+      "detail": "icon-master.svg is a full-bleed 1024x1024 opaque square, rx=0, zero <filter>"
+    },
+    {
+      "gate": "8-font-outlines",
+      "pass": true,
+      "detail": "lockup wordmarks are filled font outlines, 3.0 counter holes/lockup (expected >= 3 for \"LocalCraft\")"
+    }
+  ]
+}

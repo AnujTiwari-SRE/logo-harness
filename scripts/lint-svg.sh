@@ -72,7 +72,7 @@ while IFS= read -r -d '' f; do
         fi
       fi
       ;;
-    *mono*.svg|*symbolic*.svg)
+    *-mono.svg|*-mono-*.svg|*symbolic*.svg)
       if grep -qiE 'fill="#[0-9a-f]{3,8}"|fill="rgb\(|stroke="#[0-9a-f]{3,8}"|stroke="rgb\(|fill="oklch|stroke="oklch' "$f"; then
         fail "$f is a mono/symbolic variant but contains a hardcoded colour (use currentColor only)"
       fi

@@ -1,13 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 185 64" role="img" aria-label="BRAND horizontal lockup, mono variant, standard master">
-  <title>BRAND horizontal lockup, mono variant, standard master</title>
-  <polygon points="40,8 64,56 52,56 40,28 28,56 16,56" fill="currentColor"/>
-  <circle cx="40" cy="58" r="2.5" fill="currentColor"/>
-  <path d="M 80 45 V 19 H 89 a 6.5 6.5 0 0 1 0 13 H 80" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M 89 32 a 6.5 6.5 0 0 1 0 13 H 80" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M 99.35 45 V 19 H 108.35 a 6.5 6.5 0 0 1 0 13 H 99.35" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M 108.35 32 L 115.35 45" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M 119.7 45 L 127.7 18.2 L 135.7 45" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M 123.2 36 H 132.2" fill="none" stroke="currentColor" stroke-width="2.99" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M 140.05 45 V 19 L 156.05 45 V 19" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M 160.4 45 V 19 H 167.4 a 13 13 0 0 1 0 26 H 160.4" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 234 64" role="img" aria-label="BRAND horizontal lockup, mono variant">
+  <title>BRAND horizontal lockup, mono variant</title>
+<polygon points="40 8.19 61.73 51.66 50.91 51.66 40 26.32 29.17 51.66 18.27 51.66" fill="currentColor"/>
+  <circle cx="32.32" cy="34.69" r="2.3" fill="currentColor"/>
+  <path d="M 96.41 46.83 L 83.87 46.83 L 83.87 17.16 L 96.37 17.16 Q 99.16 17.16 101.19 18.14 Q 103.22 19.11 104.29 20.93 Q 105.37 22.74 105.37 25.21 L 105.37 25.21 Q 105.37 27.36 104.27 29.13 Q 103.18 30.9 100.87 31.94 L 100.87 31.94 L 100.87 29.95 Q 102.9 30.74 104.17 31.96 Q 105.45 33.17 106.03 34.68 Q 106.6 36.2 106.6 37.87 L 106.6 37.87 Q 106.6 42.05 103.88 44.44 Q 101.15 46.83 96.41 46.83 L 96.41 46.83 M 88.56 33.13 L 88.56 42.65 L 96.77 42.65 Q 99.12 42.65 100.51 41.35 Q 101.9 40.06 101.9 37.91 L 101.9 37.91 Q 101.9 35.72 100.51 34.43 Q 99.12 33.13 96.77 33.13 L 96.77 33.13 L 88.56 33.13 M 88.56 21.23 L 88.56 28.99 L 96.49 28.99 Q 98.4 28.99 99.56 27.9 Q 100.71 26.8 100.71 25.01 L 100.71 25.01 Q 100.71 23.22 99.56 22.22 Q 98.4 21.23 96.49 21.23 L 96.49 21.23 L 88.56 21.23" fill="currentColor" fill-rule="evenodd"/>
+  <path d="M 115.13 46.83 L 110.43 46.83 L 110.43 17.16 L 121.22 17.16 Q 124.2 17.16 126.47 18.26 Q 128.74 19.35 130.04 21.44 Q 131.33 23.54 131.33 26.44 L 131.33 26.44 Q 131.33 29.51 129.8 31.7 Q 128.27 33.89 125.68 34.88 L 125.68 34.88 L 132.53 46.83 L 127.19 46.83 L 119.9 33.89 L 122.97 35.68 L 115.13 35.68 L 115.13 46.83 M 115.13 21.34 L 115.13 31.5 L 121.3 31.5 Q 122.93 31.5 124.12 30.86 Q 125.32 30.22 125.98 29.09 Q 126.63 27.96 126.63 26.4 L 126.63 26.4 Q 126.63 24.85 125.98 23.71 Q 125.32 22.58 124.12 21.96 Q 122.93 21.34 121.3 21.34 L 121.3 21.34 L 115.13 21.34" fill="currentColor" fill-rule="evenodd"/>
+  <path d="M 137.86 46.83 L 132.85 46.83 L 143.28 17.16 L 149.09 17.16 L 159.53 46.83 L 154.51 46.83 L 152.24 40.18 L 140.17 40.18 L 137.86 46.83 M 146.86 20.47 L 141.53 36 L 150.8 36 L 145.55 20.47 L 146.86 20.47" fill="currentColor" fill-rule="evenodd"/>
+  <path d="M 166.73 46.83 L 162.03 46.83 L 162.03 17.16 L 165.82 17.16 L 182.46 40.14 L 180.67 40.42 L 180.67 17.16 L 185.33 17.16 L 185.33 46.83 L 181.55 46.83 L 165.02 23.69 L 166.73 23.38 L 166.73 46.83" fill="currentColor" fill-rule="evenodd"/>
+  <path d="M 200.18 46.83 L 190.47 46.83 L 190.47 17.16 L 200.18 17.16 Q 204.8 17.16 208.21 19.02 Q 211.61 20.87 213.48 24.21 Q 215.35 27.56 215.35 31.98 L 215.35 31.98 Q 215.35 36.36 213.48 39.72 Q 211.61 43.09 208.21 44.96 Q 204.8 46.83 200.18 46.83 L 200.18 46.83 M 195.16 21.34 L 195.16 42.65 L 200.26 42.65 Q 203.41 42.65 205.74 41.33 Q 208.07 40.02 209.34 37.63 Q 210.61 35.24 210.61 31.98 L 210.61 31.98 Q 210.61 28.71 209.32 26.34 Q 208.03 23.97 205.72 22.66 Q 203.41 21.34 200.26 21.34 L 200.26 21.34 L 195.16 21.34" fill="currentColor" fill-rule="evenodd"/>
 </svg>

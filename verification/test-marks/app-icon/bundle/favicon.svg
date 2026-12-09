@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Bolt favicon">
-  <title>Bolt favicon</title>
-  <style>:root{--mark:#2563EB;--mark-dark:#9DB9F6} .f{fill:var(--mark)} @media (prefers-color-scheme: dark){.f{fill:var(--mark-dark)}}</style>
-  <g transform="translate(0 0) scale(0.2000) translate(-96 -96)"><title>Bolt app icon mark</title>
-  <polygon points="288,96 192,288 256,288 224,416 320,224 256,224" class="f"/></g>
-</svg>

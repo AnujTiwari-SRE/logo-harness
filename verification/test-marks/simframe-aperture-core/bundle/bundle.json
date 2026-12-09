@@ -1,0 +1,29 @@
+{
+  "name": "SimFrame",
+  "bg": "#0D5C56",
+  "primary": "#0D5C56",
+  "primaryDark": "#92B6B3",
+  "resvg": true,
+  "files": [
+    "mark.svg",
+    "mark-mono.svg",
+    "mark-dark.svg",
+    "lockup-horizontal.svg",
+    "lockup-horizontal-dark.svg",
+    "lockup-horizontal-mono.svg",
+    "lockup-stacked.svg",
+    "lockup-stacked-dark.svg",
+    "lockup-stacked-mono.svg",
+    "favicon.svg",
+    "favicon-16.png",
+    "favicon-32.png",
+    "android-foreground.svg",
+    "android-background.svg",
+    "android-monochrome.svg",
+    "icon-master.svg",
+    "ios-appstore-1024.png",
+    "mark-64.png",
+    "mark-256.png",
+    "proof-sheet.html"
+  ]
+}

@@ -28,13 +28,16 @@ never has to guess a coordinate or invent a rule.
   plus a verification run. No output is finished without it.
 
 ## 2. ViewBox, Grid Math & Safe-Zone Coordinates
-- v2 refinement — G2 squircle: app-icon backings use the cubic-Bezier
-  superellipse path in `core/GRID-SYSTEM.md` section 8, never an `rx`
-  arc. Full-bleed template: `M 114 0 L 398 0 C 462 0 512 50 512 114
-  L 512 398 C 512 462 462 512 398 512 L 114 512 C 50 512 0 462 0 398
-  L 0 114 C 0 50 50 0 114 0 Z`. Clip rim and glyph to it.
+- App icon master (`icon-master.svg`): a full-bleed `1024x1024`
+  opaque square — `<rect x="0" y="0" width="1024" height="1024">`
+  with NO `rx`/`ry` and zero `<filter>`. iOS and Android apply
+  their own masks; pre-rounded corners double-mask. The G2
+  squircle backing path below is RETIRED for app masters and
+  kept only as a historical reference — do not use it in new
+  marks. The mark sits inside the 62% safe zone (`634x634` at
+  `195,195` on the 1024 canvas).
 - Canonical viewBox: viewBox="0 0 512 512" for marks, "0 0 24 24" for UI icons, "0 0 64 64" for favicons, "0 0 240 64" for lockups
-- Grid: 512 canvas: squircle x=32 y=32 w=448 h=448 rx=100; glyph safe zone 320x320 at x=96 y=96; 24 canvas: 2px trim, 20x20 live area; 64 canvas: 6px margin, 52x52 live area.
+- Grid: 512 canvas: glyph safe zone 320x320 at x=96 y=96; 24 canvas: 2px trim, 20x20 live area; 64 canvas: 6px margin, 52x52 live area.
 - Safe-zone rule: no essential shape crosses the safe-zone edge.
   Measure with `getBBox()` in `verification/verify-brand.mjs`;
   a shape whose bounding box leaves the safe zone is clipped
@@ -45,14 +48,15 @@ never has to guess a coordinate or invent a rule.
 - Coordinate precision: round every coordinate to 2 decimal
   places. Snap to the grid named above (8px on 512, 2px on 64,
   0.5px on 24). A coordinate off the grid is a defect.
-- Squircle math (512): backing `x=32 y=32 w=448 h=448 rx=100`
-  (22.3% corner ratio); full-bleed export `512x512 rx=114`.
+- Full-bleed math (1024): background `<rect>` covers `0,0` to
+  `1024,1024` with `rx="0"`; mark safe zone `634x634` at `195,195`.
 
 ## 3. Color Palette & Light / Dark / Mono Variant Rules
-- v2 refinement — rim-light (app icons only): vertical OKLCH surface
-  gradient `+4%` top lightness to `-3%` bottom, a 1.5px top-lit rim
-  from `#FFFFFF` (opacity `0.28`) to `#FFFFFF` (opacity `0`), and a glyph
-  `feDropShadow dy="4" stdDeviation="6" flood-opacity="0.22"`.
+- App icon depth (2026): crisp tonal facets or a subtle 2-stop
+  linear gradient instead of a drop shadow. NO `<filter>`, NO
+  `<feDropShadow>`, NO `<feGaussianBlur>` inside marks or app
+  icons (`verify-logo.mjs` gate 7). The v2 rim-light + drop
+  shadow spec is RETIRED.
   `logo-mono.svg` and `symbolic.svg` stay 100% flat currentColor.
 - Palette: Any of the 10 palettes in core/palettes/. Primary oklch(0.55 0.18 260) Cobalt as the default example; max 3 colours; mono variant currentColor only.
 - Tokens live in `core/palettes/*.json` and `*.css`. Use the

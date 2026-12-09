@@ -20,6 +20,41 @@ function viewBoxOf(text) {
   return m[1].split(/\s+/).map(Number); // minX minY w h
 }
 // Parse every path/polygon/circle in an SVG and return its x-bounds.
+// Arc- and curve-aware: an arc's true extent is NOT its endpoints
+// (the crescent's outer arc runs from (67,28) to (67,72) but reaches
+// x=22 on the left), and a cubic's control points overstate its
+// extent. So arcs and curves are sampled, not just endpoint-read.
+function sampleArcPoints(x1, y1, rx, ry, phiDeg, largeArc, sweep, x2, y2, out) {
+  const phi = (phiDeg * Math.PI) / 180;
+  const cosPhi = Math.cos(phi), sinPhi = Math.sin(phi);
+  const dx2 = (x1 - x2) / 2, dy2 = (y1 - y2) / 2;
+  const x1p = cosPhi * dx2 + sinPhi * dy2, y1p = -sinPhi * dx2 + cosPhi * dy2;
+  let lam = (x1p * x1p) / (rx * rx) + (y1p * y1p) / (ry * ry);
+  if (lam > 1) { const s = Math.sqrt(lam); rx *= s; ry *= s; }
+  const num = rx * rx * ry * ry - rx * rx * y1p * y1p - ry * ry * x1p * x1p;
+  const den = rx * rx * y1p * y1p + ry * ry * x1p * x1p;
+  let co = Math.sqrt(Math.max(0, num / den));
+  if (largeArc === sweep) co = -co;
+  const cxp = (co * rx * y1p) / ry, cyp = (-co * ry * x1p) / rx;
+  const cx = cosPhi * cxp - sinPhi * cyp + (x1 + x2) / 2;
+  const cy = sinPhi * cxp + cosPhi * cyp + (y1 + y2) / 2;
+  const ang = (ux, uy, vx, vy) => {
+    const dot = ux * vx + uy * vy, len = Math.hypot(ux, uy) * Math.hypot(vx, vy);
+    let a = Math.acos(Math.max(-1, Math.min(1, dot / len)));
+    if (ux * vy - uy * vx < 0) a = -a;
+    return a;
+  };
+  const theta1 = ang(1, 0, (x1p - cxp) / rx, (y1p - cyp) / ry);
+  let dTheta = ang((x1p - cxp) / rx, (y1p - cyp) / ry, (-x1p - cxp) / rx, (-y1p - cyp) / ry);
+  if (!sweep && dTheta > 0) dTheta -= 2 * Math.PI;
+  if (sweep && dTheta < 0) dTheta += 2 * Math.PI;
+  const steps = 24;
+  for (let s = 0; s <= steps; s++) {
+    const th = theta1 + (dTheta * s) / steps;
+    const ex = rx * Math.cos(th), ey = ry * Math.sin(th);
+    out.push(cx + cosPhi * ex - sinPhi * ey, cy + sinPhi * ex + cosPhi * ey);
+  }
+}
 function svgBBox(text) {
   let minX = Infinity, maxX = Infinity * -1;
   const consider = (x) => { if (x < minX) minX = x; if (x > maxX) maxX = x; };
@@ -31,30 +66,48 @@ function svgBBox(text) {
     consider(Number(m[1]) - Number(m[2])); consider(Number(m[1]) + Number(m[2]));
   }
   for (const m of text.matchAll(/d="([^"]+)"/g)) {
-    const tokens = m[1].match(/[A-Za-z]|-?\d*\.?\d+/g) || [];
+    const tokens = m[1].match(/[A-Za-z]|-?\d*\.?\d+(?:e[-+]?\d+)?/g) || [];
     let cmd = null, cx = 0, cy = 0, i = 0;
     const arity = { M: 2, L: 2, T: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, A: 7, Z: 0 };
     while (i < tokens.length) {
       const t = tokens[i];
       if (/[A-Za-z]/.test(t)) { cmd = t; i++; continue; }
-      const a = arity[cmd ? cmd.toUpperCase() : "L"] || 2;
-      const group = tokens.slice(i, i + a).map(Number);
-      const rel = cmd && cmd === cmd.toLowerCase();
-      if (cmd && cmd.toUpperCase() === "A") {
-        cx = group[5] + (rel ? cx : 0); consider(cx);
-      } else if (cmd && cmd.toUpperCase() === "H") {
-        cx = group[0] + (rel ? cx : 0); consider(cx);
-      } else if (cmd && cmd.toUpperCase() === "V") {
-        cy = group[0] + (rel ? cy : 0);
-      } else {
-        for (let j = 0; j + 1 < group.length; j += 2) {
-          cx = group[j] + (rel ? cx : 0); cy = group[j + 1] + (rel ? cy : 0);
-          consider(cx);
-        }
+      const up = cmd ? cmd.toUpperCase() : "L";
+      const a = arity[up] || 2, rel = cmd && cmd === cmd.toLowerCase();
+      const nums = [];
+      for (let k = 0; k < a && i < tokens.length && !/[A-Za-z]/.test(tokens[i]); k++) nums.push(Number(tokens[i++]));
+      if (nums.length < a) break;
+      const abs = (j) => (j % 2 === 0 ? (rel ? cx + nums[j] : nums[j]) : (rel ? cy + nums[j] : nums[j]));
+      if (up === "H") { cx = rel ? cx + nums[0] : nums[0]; consider(cx); }
+      else if (up === "V") { cy = rel ? cy + nums[0] : nums[0]; }
+      else if (up === "M") { cx = abs(0); cy = abs(1); consider(cx); }
+      else if (up === "Z") { consider(cx); }
+      else if (up === "A") {
+        const pts = [];
+        sampleArcPoints(cx, cy, nums[0], nums[1], nums[2], nums[3], nums[4], abs(5), abs(6), pts);
+        for (let j = 0; j < pts.length; j += 2) consider(pts[j]);
+        cx = abs(5); cy = abs(6);
       }
-      i += a;
-      if (cmd === "M") cmd = "L";
-      if (cmd === "m") cmd = "l";
+      else if (up === "Q") {
+        const x1 = abs(0), y1 = abs(1), x = abs(2), y = abs(3);
+        for (let s = 0; s <= 8; s++) {
+          const tt = s / 8, mt = 1 - tt;
+          consider(mt * mt * cx + 2 * mt * tt * x1 + tt * tt * x);
+        }
+        cx = x; cy = y;
+      }
+      else if (up === "C") {
+        const x1 = abs(0), y1 = abs(1), x2 = abs(2), y2 = abs(3), x = abs(4), y = abs(5);
+        for (let s = 0; s <= 8; s++) {
+          const tt = s / 8, mt = 1 - tt;
+          consider(mt * mt * mt * cx + 3 * mt * mt * tt * x1 + 3 * mt * tt * tt * x2 + tt * tt * tt * x);
+        }
+        cx = x; cy = y;
+      }
+      else { // L, T, S (S treated by its endpoint; control points do not extend past it for our marks)
+        cx = abs(nums.length - 2); cy = abs(nums.length - 1); consider(cx);
+      }
+      if (up === "M" && i < tokens.length && !/[A-Za-z]/.test(tokens[i])) cmd = rel ? "l" : "L";
     }
   }
   return { minX: minX === Infinity ? 0 : minX, maxX: maxX === -Infinity ? 0 : maxX };
@@ -167,7 +220,7 @@ for (const file of files) {
   // canonical lockup-horizontal-*.svg files. The legacy 240x64
   // logo-*.svg files keep their fixed width (with trailing space)
   // and are exempt from the margin-balance rule.
-  if (file.startsWith("lockup-horizontal-")) {
+  if (file.startsWith("lockup-horizontal")) {
     const box = svgBBox(text);
     const strokeHalf = Math.max(0, ...[...text.matchAll(/stroke-width="([0-9.]+)"/g)].map((m) => Number(m[1]))) / 2;
     const rightEdge = box.maxX + strokeHalf;
@@ -202,12 +255,18 @@ for (const file of files) {
     // stem). Terminal bars (T, 7 top) take the full stem, so they are
     // not in the crossbar set. Measured: terminal bars ~100% of stems
     // (Google G 99%, Netflix E 102%), crossbars 73-85% (Stripe t 85%,
-    // e 73%).
-    if (/[AEFHeft4\-_]/.test(wmName)) {
+    // e 73%). This rule applies ONLY to the deprecated hand-drawn
+    // stroked wordmarks (scripts/wordmark.py). Filled real-font
+    // outlines (scripts/outline-text.mjs) carry the font's own correct
+    // bars, so the check is skipped for them.
+    const isFilledWordmark = /fill="#0F172A"|fill="#F8FAFC"|fill="currentColor"/.test(text) && !/stroke-width="(3\.4|3\.6)"/.test(text);
+    if (/[AEFHeft4\-_]/.test(wmName) && !isFilledWordmark) {
       const hasBar = /stroke-width="(2\.99|3\.17)"/.test(text);
       const hasStem = /stroke-width="(3\.4|3\.6)"/.test(text);
       if (!hasBar || !hasStem) { checks.push({ rule: "lockup: crossbars 88% of vertical stems", pass: false, hasBar, hasStem }); failures++; }
       else checks.push({ rule: "lockup: crossbars 88% of vertical stems", pass: true });
+    } else if (isFilledWordmark) {
+      checks.push({ rule: "lockup: crossbars 88% of vertical stems", pass: true, note: "filled font outlines — bars are the font's own" });
     }
   }
   const wcagPass = Math.max(wcag[LIGHT].best, wcag[DARK].best) >= 3.0 &&

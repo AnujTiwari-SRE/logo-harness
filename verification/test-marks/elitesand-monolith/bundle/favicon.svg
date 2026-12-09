@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="EliteSand favicon">
+  <title>EliteSand favicon</title>
+  <style>:root{--mark:#292524;--mark-dark:#9F9D9C} .f{fill:var(--mark)} @media (prefers-color-scheme: dark){.f{fill:var(--mark-dark)}}</style>
+  <g transform="translate(0 0) scale(1.0240) translate(-18.75 -18.75)"><path fill-rule="evenodd" class="f" d="M36 19 H64 L80 50 L64 81 H36 L20 50 Z M44 31 H56 L68 50 L56 69 H44 L32 50 Z M62 37 H81 V47 H62 Z M62 53 H81 V63 H62 Z"/></g>
+</svg>

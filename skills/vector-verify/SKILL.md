@@ -1,6 +1,6 @@
 ---
 name: vector-verify
-description: Run lint-svg and node verification/verify-logo.mjs (6-gate bundle check) plus verify-brand.mjs, inspecting rendered 16px–256px previews on light and dark backgrounds.
+description: Run lint-svg and node verification/verify-logo.mjs (8-gate bundle check) plus verify-brand.mjs, inspecting rendered 16px–256px previews on light and dark backgrounds.
 ---
 
 # vector-verify
@@ -18,12 +18,23 @@ A directory of SVGs, usually after asset-exporter.
 1. `bash scripts/lint-svg.sh <dir>` — must exit 0.
    Windows: `powershell -File scripts/lint-svg.ps1 -Target <dir>`.
 2. `node verification/verify-logo.mjs --target <bundle-dir>` —
-   the 6-gate deterministic check: (1) valid SVG & clean
-   topology, (2) no fake white cutouts, (3) 16px ink
-   density 16%–72%, (4) Android adaptive safe zone,
-   (5) iOS 1024 opaque master, (6) WCAG contrast >= 3:1
-   on light and dark. Repair any failing gate before
-   finishing; never widen a budget or edit a checker.
+   the 8-gate deterministic check: (1) valid SVG & clean
+   topology + anti-clip-art (no >= 3 identical shapes, no
+   blank single-ring "O", < 40 nodes), (2) no fake white
+   cutouts, (3) ink density 18%–68% at 32/16px, (4) Android
+   adaptive safe zone 21..86, (5) iOS 1024 opaque master
+   (corners alpha 255), (6) per-variant WCAG contrast
+   >= 3:1 (light primary on #FAFAFA, dark primary on
+   #111318), (7) full-bleed icon-master (1024, rx=0, zero
+   `<filter>`), (8) real font outlines in lockups (filled
+   glyphs with counter holes, no `<text>`, no stick letters).
+   Repair any failing gate before finishing; never widen a
+   budget or edit a checker to pass a weak mark. Three
+   gates encode deliberate decisions: the node cap is 40
+   (the 4-bracket aperture needs 28); contrast is checked
+   per variant because a deep primary cannot reach 3:1 on
+   dark; counter holes are found by raster flood-fill,
+   because Plus Jakarta Sans `a`/`e` are single contours.
 3. `node verification/verify-brand.mjs --target <dir>` —
    renders 16, 32, 64, 256px on `#FAFAFA` and `#111318`,
    checks `getBBox()` safe-zone bounds and centroid skew
@@ -56,9 +67,11 @@ A directory of SVGs, usually after asset-exporter.
 ## v2 update
 - Verify logos/icons at 16/32/64/256px AND illustrations
   at 320/640px, on both `#FAFAFA` and `#111318`.
-- Check the G2 squircle, rim-light (app icons only),
-  evenodd counters, custom wordmark paths (no `<text>`),
-  and `var(--*)` token fallbacks in illustrations.
+- Check the full-bleed icon-master (rx=0, zero `<filter>`),
+  evenodd counters, real font outlines (no `<text>`), and
+  `var(--*)` token fallbacks in illustrations. The G2
+  squircle backing, rim-light, and `feDropShadow` are
+  retired — they are banned in app masters by gate 7.
 - A fallback (non-Playwright) pass is not a render pass.
   Say which one it was in the report.
 
@@ -66,11 +79,16 @@ A directory of SVGs, usually after asset-exporter.
 - Audit the horizontal lockup in `verify-brand.mjs` on both
   light and dark canvases at 32px and 64px height: the
   rightmost wordmark path must not exceed `viewBox.width - 8`
-  and left/right margins must balance within 10%.
+  and left/right margins must balance within 10%. The
+  lockup canvas width is set from the wordmark's INK width
+  by `outline-text.mjs`, so the margins balance by
+  construction; a failure means the outline step was skipped.
 
-## Wordmark (research-grounded)
-- Verify the overshoot and stroke-contrast checks in
-  `verify-brand.mjs`: round/pointed letters must extend
-  past cap/baseline, crossbars must be 88% of vertical
-  stems (2.99px on a 3.4px stem, 3.17px on 3.6px), and
-  terminal bars must take the full stem.
+## Wordmark (real font outlines)
+- Verify gate 8 in `verify-logo.mjs`: lockup wordmarks are
+  filled font outlines with true counter holes (found by
+  raster flood-fill). The old crossbar-88% / terminal-bar
+  checks in `verify-brand.mjs` apply only to deprecated
+  stroked wordmarks and are skipped for filled font outlines.
+  `scripts/wordmark.py` output fails gate 8 and must not
+  ship.

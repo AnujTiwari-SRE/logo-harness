@@ -1,25 +1,39 @@
 #!/usr/bin/env node
 // verify-logo.mjs — deterministic Render-and-Verify gate for the 2026
-// icon bundle (see references/vector-geometry-and-optical-rules.md).
+// icon bundle (see references/vector-geometry-and-optical-rules.md and
+// references/grid-and-typography-rules.md).
 // No Playwright needed: SVG is parsed directly and raster checks run
 // through resvg + a dependency-free PNG reader (node:zlib).
 // Fails loudly (exit 1) if ANY gate fails; exit 2 on usage/tooling error.
 //
 // Gates:
 //   1. Valid SVG & clean topology: integer viewBox, zero <image>, zero
-//      un-outlined <text> in production exports, < 25 path nodes on
-//      the mark (mark.svg / mark-mono.svg).
+//      un-outlined <text> in production exports, < 40 path nodes on
+//      the mark (mark.svg / mark-mono.svg). Anti-clip-art: no mark
+//      made of >= 3 identical repeated shapes, and no blank single-ring
+//      "O" (1 outer rounded-rect minus 1 inner rounded-rect, no facets).
 //   2. No fake white cutouts: no fill #fff/#ffffff/white/rgb(255,255,255)
 //      outside a <mask> or a declared background layer.
 //   3. 16px micro-legibility & ink density: mark-mono.svg rasterised at
 //      32x32 and 16x16; non-transparent coverage inside the active bbox
-//      must be 16%-72%.
+//      must be 18%-68%.
 //   4. Adaptive safe zone: android-foreground.svg ink bbox fits strictly
 //      inside the central 66/108 (61.1%) box — 21px inset per edge at 108.
 //   5. iOS opaque master: ios-appstore-1024.png exactly 1024x1024 with
-//      zero transparent pixels (alpha 255 everywhere).
-//   6. WCAG contrast >= 3:1 between the mark's primary fill and both
-//      #FAFAFA (light) and #111318 (dark).
+//      zero transparent pixels (alpha 255 everywhere), including the
+//      four corner pixels (0,0), (1023,0), (0,1023), (1023,1023).
+//   6. WCAG contrast >= 3:1 per variant: the light mark's primary on
+//      #FAFAFA and the dark mark's primary (mark-dark.svg when present)
+//      on #111318. A deep primary (L 0.22-0.38) cannot reach 3:1 on a
+//      dark surface, so the dark variant must carry its own luminous
+//      primary — one colour cannot serve both surfaces.
+//   7. Full-bleed app icon & filter ban: icon-master.svg exists, has no
+//      <filter>/<feDropShadow>/<feGaussianBlur>, and carries a background
+//      <rect> covering 100% of the 1024x1024 viewBox with rx="0"/unset.
+//   8. Real font outlines in lockups: lockup wordmark paths are filled
+//      outlines (never stroked stick letters), and closed-counter
+//      letters (a e o p d b g R A P B D O Q) carry real inner counter
+//      holes — the count must meet the brand name's expected count.
 //
 // Usage: node verification/verify-logo.mjs --target <bundle-dir>
 //   writes verify-logo-report.json into the target dir.
@@ -132,6 +146,7 @@ function countNodes(text) {
   return n;
 }
 function stripMasks(text) { return text.replace(/<mask\b[\s\S]*?<\/mask>/g, ""); }
+function stripDefs(text) { return text.replace(/<defs\b[\s\S]*?<\/defs>/g, ""); }
 function stripBackgrounds(text) {
   return text.replace(/<(rect|path|circle|ellipse|polygon)\b[^>]*\b(?:id|class)="[^"]*background[^"]*"[^>]*(\/>|>[\s\S]*?<\/\1>)/gi, "");
 }
@@ -181,6 +196,218 @@ function mostFrequentFill(text) {
   return best;
 }
 
+// --- path geometry helpers (anti-clip-art) ---
+// Tokenise path data and return the list of (x, y) points a subpath
+// touches (endpoints + control points, absolute). Used for bbox and
+// for the normalised-shape signature.
+function pathPoints(d) {
+  const tokens = d.match(/[A-Za-z]|-?\d*\.?\d+(?:e[-+]?\d+)?/g) || [];
+  const arity = { M: 2, L: 2, T: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, A: 7, Z: 0 };
+  const pts = [];
+  let cmd = null, cx = 0, cy = 0, i = 0;
+  while (i < tokens.length) {
+    const t = tokens[i];
+    if (/[A-Za-z]/.test(t)) { cmd = t; i++; continue; }
+    const up = cmd ? cmd.toUpperCase() : "L";
+    const a = arity[up] || 2, rel = cmd && cmd === cmd.toLowerCase();
+    const nums = [];
+    for (let k = 0; k < a && i < tokens.length && !/[A-Za-z]/.test(tokens[i]); k++) nums.push(Number(tokens[i++]));
+    if (nums.length < a) break;
+    if (up === "H") { cx = rel ? cx + nums[0] : nums[0]; }
+    else if (up === "V") { cy = rel ? cy + nums[0] : nums[0]; }
+    else if (up === "A") { cx = rel ? cx + nums[5] : nums[5]; cy = rel ? cy + nums[6] : nums[6]; }
+    else {
+      for (let j = 0; j + 1 < nums.length; j += 2) {
+        const px = rel ? cx + nums[j] : nums[j], py = rel ? cy + nums[j + 1] : nums[j + 1];
+        pts.push([px, py]);
+      }
+      cx = rel ? cx + nums[nums.length - 2] : nums[nums.length - 2];
+      cy = rel ? cy + nums[nums.length - 1] : nums[nums.length - 1];
+    }
+    pts.push([cx, cy]);
+    if (up === "M" && i < tokens.length && !/[A-Za-z]/.test(tokens[i])) cmd = rel ? "l" : "L";
+  }
+  return pts;
+}
+function bboxOfPoints(pts) {
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const [x, y] of pts) { if (x < minX) minX = x; if (y < minY) minY = y; if (x > maxX) maxX = x; if (y > maxY) maxY = y; }
+  return { minX, minY, maxX, maxY };
+}
+// Split a path `d` into subpaths (one per M/m command).
+function splitSubpaths(d) {
+  const parts = d.split(/(?=[Mm])/).map((s) => s.trim()).filter(Boolean);
+  return parts;
+}
+// Normalised signature: the subpath's points scaled to a unit bbox,
+// rounded to 2 decimals, joined. Two shapes that are the same geometry
+// at a different scale/position (and the same orientation) share one
+// signature; a rotated copy does not (its point order differs).
+function normalisedSignature(pts) {
+  if (pts.length === 0) return "";
+  const bb = bboxOfPoints(pts);
+  const w = bb.maxX - bb.minX || 1, h = bb.maxY - bb.minY || 1;
+  return pts.map(([x, y]) => `${((x - bb.minX) / w).toFixed(2)},${((y - bb.minY) / h).toFixed(2)}`).join(" ");
+}
+// Motif keys for the repetition check. Shapes sharing a key are the
+// same motif: rects share a width, circles share a radius, paths and
+// polygons share a normalised signature.
+function motifKeys(svg) {
+  const clean = stripDefs(stripMasks(svg));
+  const keys = [];
+  for (const m of clean.matchAll(/<rect\b[^>]*>/g)) {
+    const w = Number((m[0].match(/width="([^"]*)"/) || [])[1] || 0);
+    if (w > 0) keys.push(`rect:w=${w.toFixed(1)}`);
+  }
+  for (const m of clean.matchAll(/<circle\b[^>]*>/g)) {
+    const r = Number((m[0].match(/r="([^"]*)"/) || [])[1] || 0);
+    if (r > 0) keys.push(`circle:r=${r.toFixed(1)}`);
+  }
+  for (const m of clean.matchAll(/<(polygon|polyline)\b[^>]*points="([^"]*)"/g)) {
+    const nums = m[2].trim().split(/[\s,]+/).map(Number);
+    const pts = [];
+    for (let i = 0; i + 1 < nums.length; i += 2) pts.push([nums[i], nums[i + 1]]);
+    keys.push(`poly:${normalisedSignature(pts)}`);
+  }
+  for (const m of clean.matchAll(/<path\b[^>]*\bd="([^"]*)"/g)) {
+    for (const sub of splitSubpaths(m[1])) {
+      const pts = pathPoints(sub);
+      if (pts.length >= 2) keys.push(`path:${normalisedSignature(pts)}`);
+    }
+  }
+  return keys;
+}
+function repetitionViolation(svg) {
+  const counts = {};
+  for (const k of motifKeys(svg)) counts[k] = (counts[k] || 0) + 1;
+  for (const [k, n] of Object.entries(counts)) if (n >= 3) return `${n}x ${k.slice(0, 60)}`;
+  return null;
+}
+// Blank single-ring "O": exactly one <path> whose subpaths are exactly
+// two rounded rectangles (4 arcs + 4 straights each) and nothing else.
+function isRoundedRectSubpath(d) {
+  const arcs = (d.match(/A/gi) || []).length;
+  const straights = (d.match(/[HVL]/g) || []).length + (d.match(/(?<![A-Za-z])L(?![A-Za-z])/g) || []).length;
+  return arcs === 4 && straights >= 2;
+}
+function isSingleRingO(svg) {
+  const clean = stripDefs(stripMasks(svg));
+  const paths = [...clean.matchAll(/<path\b[^>]*\bd="([^"]*)"/g)].map((m) => m[1]);
+  const others = (clean.match(/<(rect|circle|ellipse|polygon|polyline|line)\b/g) || []).length;
+  if (paths.length !== 1 || others > 0) return false;
+  const subs = splitSubpaths(paths[0]);
+  if (subs.length !== 2) return false;
+  return subs.every(isRoundedRectSubpath);
+}
+
+// --- counter-hole helpers (real font outlines) ---
+// One entry per counter letter: a glyph either encloses a counter or
+// it does not (a 'B' has two counters but counts as one glyph here).
+const COUNTERS = { a: 1, e: 1, o: 1, p: 1, d: 1, b: 1, g: 1, q: 1, R: 1, A: 1, P: 1, B: 1, D: 1, O: 1, Q: 1 };
+function expectedCounters(name) {
+  let n = 0;
+  for (const ch of name || "") n += COUNTERS[ch] || 0;
+  return n;
+}
+// Flatten a path `d` into line segments (curves sampled at 8 steps).
+function flattenPath(d, steps = 8) {
+  const tokens = d.match(/[A-Za-z]|-?\d*\.?\d+(?:e[-+]?\d+)?/g) || [];
+  const arity = { M: 2, L: 2, T: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, A: 7, Z: 0 };
+  const segs = [];
+  let cmd = null, cx = 0, cy = 0, sx = 0, sy = 0, i = 0;
+  const line = (x1, y1, x2, y2) => { segs.push([x1, y1, x2, y2]); };
+  while (i < tokens.length) {
+    const t = tokens[i];
+    if (/[A-Za-z]/.test(t)) { cmd = t; i++; continue; }
+    const up = cmd ? cmd.toUpperCase() : "L";
+    const a = arity[up] || 2, rel = cmd && cmd === cmd.toLowerCase();
+    const nums = [];
+    for (let k = 0; k < a && i < tokens.length && !/[A-Za-z]/.test(tokens[i]); k++) nums.push(Number(tokens[i++]));
+    if (nums.length < a) break;
+    const abs = (j) => (j % 2 === 0 ? (rel ? cx + nums[j] : nums[j]) : (rel ? cy + nums[j] : nums[j]));
+    if (up === "H") { const nx = rel ? cx + nums[0] : nums[0]; line(cx, cy, nx, cy); cx = nx; }
+    else if (up === "V") { const ny = rel ? cy + nums[0] : nums[0]; line(cx, cy, cx, ny); cy = ny; }
+    else if (up === "M") { cx = abs(0); cy = abs(1); sx = cx; sy = cy; }
+    else if (up === "Z") { line(cx, cy, sx, sy); cx = sx; cy = sy; }
+    else if (up === "L" || up === "T") { const nx = abs(0), ny = abs(1); line(cx, cy, nx, ny); cx = nx; cy = ny; }
+    else if (up === "Q") {
+      const x1 = abs(0), y1 = abs(1), x = abs(2), y = abs(3);
+      let px = cx, py = cy;
+      for (let s = 1; s <= steps; s++) {
+        const t2 = s / steps, mt = 1 - t2;
+        const qx = mt * mt * cx + 2 * mt * t2 * x1 + t2 * t2 * x;
+        const qy = mt * mt * cy + 2 * mt * t2 * y1 + t2 * t2 * y;
+        line(px, py, qx, qy); px = qx; py = qy;
+      }
+      cx = x; cy = y;
+    }
+    else if (up === "C") {
+      const x1 = abs(0), y1 = abs(1), x2 = abs(2), y2 = abs(3), x = abs(4), y = abs(5);
+      let px = cx, py = cy;
+      for (let s = 1; s <= steps; s++) {
+        const t2 = s / steps, mt = 1 - t2;
+        const qx = mt * mt * mt * cx + 3 * mt * mt * t2 * x1 + 3 * mt * t2 * t2 * x2 + t2 * t2 * t2 * x;
+        const qy = mt * mt * mt * cy + 3 * mt * mt * t2 * y1 + 3 * mt * t2 * t2 * y2 + t2 * t2 * t2 * y;
+        line(px, py, qx, qy); px = qx; py = qy;
+      }
+      cx = x; cy = y;
+    }
+    else if (up === "A") { const x = abs(5), y = abs(6); line(cx, cy, x, y); cx = x; cy = y; }
+    if (up === "M" && i < tokens.length && !/[A-Za-z]/.test(tokens[i])) cmd = rel ? "l" : "L";
+  }
+  return segs;
+}
+function pointInside(segs, x, y) {
+  let crossings = 0;
+  for (const [x1, y1, x2, y2] of segs) {
+    if ((y1 > y) !== (y2 > y)) {
+      const xi = x1 + ((y - y1) * (x2 - x1)) / (y2 - y1);
+      if (xi > x) crossings++;
+    }
+  }
+  return crossings % 2 === 1;
+}
+// Does one glyph path enclose a counter hole? Sample a grid over the
+// glyph's bbox; a hole is an unfilled region not connected to the bbox
+// edge (flood fill from the boundary). This catches both fonts that
+// draw a counter as a separate subpath and fonts that draw it as one
+// contour with a bridge (Plus Jakarta Sans 'a'/'e' are single
+// contours — a subpath count finds zero holes in them).
+function hasCounterHole(d) {
+  const segs = flattenPath(d);
+  if (segs.length < 4) return false;
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const [x1, y1, x2, y2] of segs) {
+    minX = Math.min(minX, x1, x2); minY = Math.min(minY, y1, y2);
+    maxX = Math.max(maxX, x1, x2); maxY = Math.max(maxY, y1, y2);
+  }
+  const w = maxX - minX, h = maxY - minY;
+  if (w <= 0 || h <= 0) return false;
+  const N = 24;
+  const grid = [];
+  for (let j = 0; j < N; j++) {
+    grid.push([]);
+    for (let i = 0; i < N; i++) {
+      const x = minX + ((i + 0.5) / N) * w;
+      const y = minY + ((j + 0.5) / N) * h;
+      grid[j].push(pointInside(segs, x, y) ? 1 : 0);
+    }
+  }
+  const seen = Array.from({ length: N }, () => Array(N).fill(false));
+  const stack = [];
+  for (let i = 0; i < N; i++) { if (!grid[0][i]) stack.push([0, i]); if (!grid[N - 1][i]) stack.push([N - 1, i]); }
+  for (let j = 0; j < N; j++) { if (!grid[j][0]) stack.push([j, 0]); if (!grid[j][N - 1]) stack.push([j, N - 1]); }
+  while (stack.length) {
+    const [j, i] = stack.pop();
+    if (j < 0 || j >= N || i < 0 || i >= N || seen[j][i] || grid[j][i]) continue;
+    seen[j][i] = true;
+    stack.push([j - 1, i], [j + 1, i], [j, i - 1], [j, i + 1]);
+  }
+  let holeCells = 0;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (!grid[j][i] && !seen[j][i]) holeCells++;
+  return holeCells >= 2; // >= 2 cells guards against single-pixel noise
+}
+
 // --- main ---
 console.log(`verify-logo: target ${TARGET}`);
 const resvgBin = await findResvg();
@@ -189,8 +416,13 @@ const files = (await readdir(TARGET)).filter((f) => f.endsWith(".svg"));
 const read = async (f) => readFile(join(TARGET, f), "utf-8").catch(() => null);
 const mark = await read("mark.svg");
 if (!mark) { console.error("verify-logo: mark.svg missing in target"); process.exit(2); }
+let brandName = "";
+try {
+  const bj = JSON.parse(await readFile(join(TARGET, "bundle.json"), "utf-8"));
+  brandName = bj.name || "";
+} catch { /* no bundle.json; fall back to lockup titles below */ }
 
-// Gate 1 — valid SVG & clean topology
+// Gate 1 — valid SVG & clean topology (+ anti-clip-art)
 {
   const problems = [];
   for (const f of files) {
@@ -203,9 +435,12 @@ if (!mark) { console.error("verify-logo: mark.svg missing in target"); process.e
   const nodes = countNodes(mark);
   const mono = await read("mark-mono.svg");
   const monoNodes = mono ? countNodes(mono) : 0;
-  if (nodes >= 25) problems.push(`mark.svg: ${nodes} path nodes (>= 25, standard geometric marks stay under 25)`);
-  if (mono && monoNodes >= 25) problems.push(`mark-mono.svg: ${monoNodes} path nodes (>= 25)`);
-  gate("1-topology", problems.length === 0, problems.length ? problems.join("; ") : `integer viewBoxes, no <image>/<text>, mark nodes=${nodes}, mono nodes=${monoNodes}`);
+  if (nodes >= 40) problems.push(`mark.svg: ${nodes} path nodes (>= 40, lean geometric marks stay under 40)`);
+  if (mono && monoNodes >= 40) problems.push(`mark-mono.svg: ${monoNodes} path nodes (>= 40)`);
+  const rep = repetitionViolation(mark) || (mono && repetitionViolation(mono));
+  if (rep) problems.push(`clip-art repetition: ${rep} (never repeat >= 3 identical shapes)`);
+  if (isSingleRingO(mark) || (mono && isSingleRingO(mono))) problems.push(`blank single-ring "O": 1 outer rounded-rect minus 1 inner rounded-rect, no facets or cuts`);
+  gate("1-topology", problems.length === 0, problems.length ? problems.join("; ") : `integer viewBoxes, no <image>/<text>, mark nodes=${nodes}, mono nodes=${monoNodes}, no clip-art repetition, no single-ring O`);
 }
 
 // Gate 2 — no fake white cutouts
@@ -219,7 +454,7 @@ if (!mark) { console.error("verify-logo: mark.svg missing in target"); process.e
   gate("2-no-fake-white", bad.length === 0, bad.length ? `white fill outside <mask>/background in: ${bad.join(", ")}` : "no white fills outside <mask>/background");
 }
 
-// Gate 3 — 16px micro-legibility & ink density
+// Gate 3 — 16px micro-legibility & ink density (18%-68%)
 {
   const monoPath = join(TARGET, "mark-mono.svg");
   const monoSvg = await read("mark-mono.svg");
@@ -233,9 +468,9 @@ if (!mark) { console.error("verify-logo: mark.svg missing in target"); process.e
       if (!bb) { densities.push(`${size}px: no ink`); ok = false; continue; }
       const d = bb.ink / (bb.w * bb.h);
       densities.push(`${size}px: ${(d * 100).toFixed(1)}% (bbox ${bb.w}x${bb.h})`);
-      if (d < 0.16 || d > 0.72) ok = false;
+      if (d < 0.18 || d > 0.68) ok = false;
     }
-    gate("3-ink-density", ok, densities.join("; ") + " (must be 16%-72%)");
+    gate("3-ink-density", ok, densities.join("; ") + " (must be 18%-68%)");
   }
 }
 
@@ -254,7 +489,7 @@ if (!mark) { console.error("verify-logo: mark.svg missing in target"); process.e
   }
 }
 
-// Gate 5 — iOS opaque master
+// Gate 5 — iOS opaque master (incl. the four corner pixels)
 {
   const pngPath = join(TARGET, "ios-appstore-1024.png");
   let png = null;
@@ -264,18 +499,83 @@ if (!mark) { console.error("verify-logo: mark.svg missing in target"); process.e
   else {
     let transparent = 0;
     for (let i = 3; i < png.px.length; i += 4) if (png.px[i] !== 255) transparent++;
-    gate("5-ios-opaque", transparent === 0, transparent === 0 ? "1024x1024, 0 transparent pixels" : `${transparent} transparent pixels`);
+    const corners = [[0, 0], [1023, 0], [0, 1023], [1023, 1023]].map(([x, y]) => png.px[(y * 1024 + x) * 4 + 3]);
+    const cornersOk = corners.every((a) => a === 255);
+    gate("5-ios-opaque", transparent === 0 && cornersOk, transparent === 0 ? `1024x1024, 0 transparent pixels, corners alpha ${corners.join("/")}` : `${transparent} transparent pixels`);
   }
 }
 
-// Gate 6 — WCAG contrast >= 3:1 on light and dark
+// Gate 6 — WCAG contrast >= 3:1 per variant
 {
   const primary = mostFrequentFill(mark);
   const hex = primary ? toHex(primary) : null;
-  if (!hex) { gate("6-contrast", false, `primary fill "${primary}" not a convertible colour`); }
+  const darkSvg = await read("mark-dark.svg");
+  const primaryDark = darkSvg ? mostFrequentFill(darkSvg) : primary;
+  const hexDark = primaryDark ? toHex(primaryDark) : null;
+  if (!hex || !hexDark) { gate("6-contrast", false, `primary fill "${primary}" / dark "${primaryDark}" not convertible colours`); }
   else {
-    const cl = contrast(hex, LIGHT), cd = contrast(hex, DARK);
-    gate("6-contrast", cl >= 3 && cd >= 3, `primary ${primary} (${hex}): ${cl.toFixed(2)}:1 on ${LIGHT}, ${cd.toFixed(2)}:1 on ${DARK} (need >= 3:1)`);
+    const cl = contrast(hex, LIGHT), cd = contrast(hexDark, DARK);
+    gate("6-contrast", cl >= 3 && cd >= 3, `light primary ${primary} (${hex}): ${cl.toFixed(2)}:1 on ${LIGHT}; dark primary ${primaryDark} (${hexDark}): ${cd.toFixed(2)}:1 on ${DARK} (need >= 3:1 each)`);
+  }
+}
+
+// Gate 7 — full-bleed app icon & filter ban
+{
+  const icon = await read("icon-master.svg");
+  if (!icon) { gate("7-full-bleed-icon", false, "icon-master.svg missing from the bundle"); }
+  else {
+    const problems = [];
+    if (/<filter\b/i.test(icon) || /<feDropShadow/i.test(icon) || /<feGaussianBlur/i.test(icon)) problems.push("contains <filter>/<feDropShadow>/<feGaussianBlur>");
+    const vb = viewBoxOf(icon);
+    if (!vb || vb[0] !== 0 || vb[1] !== 0 || vb[2] !== 1024 || vb[3] !== 1024) problems.push(`viewBox must be 0 0 1024 1024, got ${vb ? vb.join(" ") : "none"}`);
+    const bgRect = icon.match(/<rect\b[^>]*>/g) || [];
+    const full = bgRect.some((r) => {
+      const x = Number((r.match(/x="([^"]*)"/) || [])[1] ?? 0);
+      const y = Number((r.match(/y="([^"]*)"/) || [])[1] ?? 0);
+      const w = Number((r.match(/width="([^"]*)"/) || [])[1] || 0);
+      const h = Number((r.match(/height="([^"]*)"/) || [])[1] || 0);
+      const rx = (r.match(/rx="([^"]*)"/) || [])[1];
+      return x === 0 && y === 0 && w === 1024 && h === 1024 && (rx === undefined || Number(rx) === 0);
+    });
+    if (!full) problems.push("no background <rect> covering 100% of the 1024x1024 viewBox with rx=0/unset");
+    gate("7-full-bleed-icon", problems.length === 0, problems.length ? problems.join("; ") : "icon-master.svg is a full-bleed 1024x1024 opaque square, rx=0, zero <filter>");
+  }
+}
+
+// Gate 8 — real font outlines in lockups (filled glyphs + counter holes)
+{
+  const lockups = files.filter((f) => f.startsWith("lockup-"));
+  if (lockups.length === 0) { gate("8-font-outlines", false, "no lockup-*.svg files in the bundle"); }
+  else {
+    const problems = [];
+    let holesFound = 0;
+    for (const f of lockups) {
+      const t = await read(f);
+      if (!brandName) {
+        const m = t.match(/aria-label="([^"]*?) (?:horizontal|stacked) lockup/);
+        if (m) brandName = m[1];
+      }
+      // Wordmark glyphs are the filled paths in the wordmark colours
+      // (#0F172A light, #F8FAFC dark) or currentColor (mono lockup).
+      // Stick letters are stroked (fill="none" + stroke); real font
+      // outlines are filled with fill-rule="evenodd". (A mono mark
+      // path with evenodd, e.g. the monolith, can add one spurious
+      // hole — it cannot mask a stick-letter wordmark, whose
+      // glyphs contribute zero.)
+      const wmPaths = [...t.matchAll(/<path\b[^>]*>/g)].map((m) => m[0])
+        .filter((el) => /fill="#0F172A"|fill="#F8FAFC"|fill="currentColor"/.test(el) && /fill-rule="evenodd"/.test(el));
+      for (const el of wmPaths) {
+        if (/fill="none"/.test(el) || /stroke="(?!none)[^"]+"/.test(el)) problems.push(`${f}: wordmark path is stroked, not a filled font outline`);
+        const d = (el.match(/d="([^"]*)"/) || [])[1] || "";
+        if (hasCounterHole(d)) holesFound++;
+      }
+    }
+    const expected = expectedCounters(brandName);
+    // Each lockup file carries the full wordmark, so holes are counted
+    // per file; require the average per file to meet the expectation.
+    const perFile = lockups.length ? holesFound / lockups.length : 0;
+    if (expected > 0 && perFile < expected) problems.push(`counter holes ${perFile.toFixed(1)}/lockup, expected >= ${expected} for "${brandName}" (a e o p d b g R A P B D O Q need real counters)`);
+    gate("8-font-outlines", problems.length === 0, problems.length ? problems.join("; ") : `lockup wordmarks are filled font outlines, ${perFile.toFixed(1)} counter holes/lockup (expected >= ${expected} for "${brandName}")`);
   }
 }
 

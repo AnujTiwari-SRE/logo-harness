@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Ciago favicon">
+  <title>Ciago favicon</title>
+  <style>:root{--mark:#334155;--mark-dark:#A3AAB3} .f{fill:var(--mark)} @media (prefers-color-scheme: dark){.f{fill:var(--mark-dark)}}</style>
+  <g transform="translate(0 0) scale(1.0240) translate(-18.75 -18.75)"><path fill-rule="evenodd" class="f" d="M67 28 A28 28 0 1 0 67 72 A24 24 0 1 1 67 28 Z"/>
+  <circle cx="74" cy="50" r="3.5" class="f"/></g>
+</svg>

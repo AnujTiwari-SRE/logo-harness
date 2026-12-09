@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Brand mark, mono variant">
-  <title>Brand mark, mono variant</title>
-  <polygon points="32,8 56,56 44,56 32,28 20,56 8,56" fill="currentColor"/>
-  <circle cx="32" cy="58" r="2.5" fill="currentColor"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Brand mark, monochrome variant">
+  <title>Brand mark, monochrome variant</title>
+  <polygon points="50,19 78.3,75.6 64.2,75.6 50,42.6 35.9,75.6 21.7,75.6" fill="currentColor"/>
+  <circle cx="50" cy="78" r="3" fill="currentColor"/>
 </svg>

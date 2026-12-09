@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="SimFrame favicon">
+  <title>SimFrame favicon</title>
+  <style>:root{--mark:#0D5C56;--mark-dark:#92B6B3} .f{fill:var(--mark)} @media (prefers-color-scheme: dark){.f{fill:var(--mark-dark)}}</style>
+  <g transform="translate(0 0) scale(1.0240) translate(-18.75 -18.75)"><polygon points="19,41 19,19 41,19 41,27 27,27 27,41" class="f"/>
+  <polygon points="59,19 81,19 81,41 73,41 73,27 59,27" class="f"/>
+  <polygon points="81,59 81,81 59,81 59,73 73,73 73,59" class="f"/>
+  <polygon points="41,81 19,81 19,59 27,59 27,73 41,73" class="f"/>
+  <polygon points="50,37 63,50 50,63 37,50" class="f"/></g>
+</svg>

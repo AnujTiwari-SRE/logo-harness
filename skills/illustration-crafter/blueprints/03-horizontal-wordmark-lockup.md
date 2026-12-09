@@ -4,10 +4,10 @@ This blueprint is a complete master prompt for one kind of mark.
 Load it through `core/blueprints/ROUTER.md` and follow it in
 order. It is self-contained: viewBox, grid, palette, construction,
 scale, accessibility, and bans are all specified here, so an agent
-never has to guess a coordinate or invent a rule. It also carries
-the v2 refinements: G2 squircle geometry, rim-light depth where
-allowed, negative-space carving, custom geometric wordmarks, and
-multi-scale simplification.
+never has to guess a coordinate or invent a rule. Wordmarks are
+real font outlines (never hand-drawn paths) via
+`scripts/outline-text.mjs`; the hand-drawn geometric wordmark
+generator (`scripts/wordmark.py`) is deprecated.
 
 ## 1. Scope & Auto-Trigger Conditions
 - Trigger: user asks for a logo with a wordmark, a horizontal
@@ -34,15 +34,17 @@ multi-scale simplification.
 - Canonical viewBox: `viewBox="0 0 <W> 64"` — fixed 64px height,
   dynamic width. Never a fixed 240px width for a long name.
 - Geometry: `padX = 16` both sides; emblem 48x48 at `x=16 y=8`;
-  optical gap `14px`; wordmark starts at `x=78`.
-- Exact width formula: `W = 16 + 48 + 14 + wordmarkAdvanceWidth
-  + 16` (`94 + wordmarkAdvanceWidth`), rounded to the nearest
-  integer. `scripts/wordmark.py` computes `W` from the rightmost
-  wordmark path coordinate plus half the stroke width plus 16px.
-- Wordmark typography: ~26px cap height (cap top `y=19`,
-  baseline `y=45`), ~20px x-height (lowercase top `y=25`),
-  Bold geometric sans proportions, tight display tracking
-  `-0.025em`, optically centred on the emblem centreline `y=32`.
+  optical gap `16.8px` (`0.35 x 48`); wordmark starts at `x=80.8`.
+- Exact width formula: `W = ceil(80.8 + wordmarkInkWidth + 16)`,
+  where `wordmarkInkWidth` is the wordmark's INK right edge
+  (not its advance — the last glyph's right side bearing is dead
+  space). `scripts/outline-text.mjs` computes `W` from the ink
+  width so left/right margins balance within 10% by construction.
+- Wordmark typography: `29.67px` cap height (`48 / 1.618`,
+  cap top `y=17.2`, baseline `y=46.8`), real geometric font
+  (`Plus Jakarta Sans` 600 or `Space Grotesk` 700), tight
+  display tracking `-0.025em`, GPOS kerning from the font,
+  optically centred on the emblem centreline `y=32`.
 - Safe-zone rule: no essential shape crosses the safe-zone edge.
   Measure with `getBBox()` in `verification/verify-brand.mjs`;
   a shape whose bounding box leaves the safe zone is clipped
@@ -54,10 +56,8 @@ multi-scale simplification.
   places. Snap to the grid named above (8px on 512, 2px on 64,
   0.5px on 24, 24px dot grid on hero scenes). A coordinate off
   the grid is a defect.
-- G2 squircle (app icons): backing uses the cubic-Bezier
-  superellipse path in `core/GRID-SYSTEM.md` section 8, never
-  an `rx` arc. Full-bleed template starts `M 114 0 L 398 0
-  C 462 0 512 50 512 114 ...` and closes at `114 0`.
+- App icon master: full-bleed `1024x1024` opaque square, NO
+  `rx`/`ry`, NO `<filter>`. The G2 squircle backing is retired.
 
 ## 3. Color Palette & Light / Dark / Mono Variant Rules
 - Palette: cobalt-systems by default; any palette in
@@ -82,50 +82,37 @@ multi-scale simplification.
   in the mono variant.
 
 ## 4. Construction & Letterform Guide
-- Every letterform, hyphen, and punctuation mark is pure
-  `<path>` vector geometry. Never raw `<text>` in a lockup:
-  fonts fail or shift across machines without local font files.
-- Build wordmarks with `scripts/wordmark.py`, which holds the
-  geometric letterform table (a-z, A-Z, 0-9, `-`, `.`, `_`,
-  `/`, `:`, space) and computes the dynamic `viewBox` width.
-  A name with an unsupported character fails loudly there;
-  add the glyph to the table, never fall back to `<text>`.
-- Why drawn, not typed: the big brands draw their wordmarks.
-  Google drew Product Sans in-house (2015); Coca-Cola is
-  Spencerian hand lettering; IBM redrew City Medium; Airbnb
-  built Cereal and Netflix built Netflix Sans. An unmodified
-  retail font is generic, hard to protect, and easy to imitate.
-- Stem thickness `~3.4px` on the 64px height, stroke-linecap
-  and linejoin round, fill none on wordmark paths. Terminal
-  bars carry the full stem; crossbars are 88% of vertical
-  stems (2.99px on a 3.4px stem; 3.17px on a 3.6px
-  small-master stem).
-- Overshoot: round letters (`O`, `C`, `G`, `S`, `o`, `e`, `a`)
-  overshoot cap height and baseline by ~2% (0.5 units on the
-  26px cap, measured — see `core/research/wordmarks/
-  MEASUREMENTS.md`); pointed letters (`A`, `V`, `W`, `X`,
-  `Y`) by ~3% (0.8 units). Flat letters sit exactly on the
-  lines.
-- Kerning: track first (`-0.025em`), then the fixed pairs in
-  `scripts/wordmark.py` (`KERN`): `AV`/`VA` close by 2.0,
-  `To`/`Ta` by 2.0, `Wa`/`We`/`Wo`/`Yo`/`Fo` by 1.5, `AT`/`VT`/
-  `LT` by 1.0, `fi` by 1.5. Space by equal area, not equal gaps.
-- Clean circular dots on `i`/`j` (2px radius circles, centred
-  on the stem axis). Balanced `-` hyphen at the x-height
-  midline. Rounded or crisp geometric terminals matching the
-  emblem's corner radius — never a mix of both in one wordmark.
-- One signature detail: add one ownable custom move (a cut, a
-  ligature, a terminal shape) once, repeat it at most twice.
-  The best tricks are felt, not seen.
+- Every letterform is a real font outline: pure `<path>`
+  vector geometry converted from a real geometric font by
+  `scripts/outline-text.mjs`. Never raw `<text>` in a lockup
+  (fonts fail or shift across machines) and NEVER hand-written
+  `<path>` coordinates for a brand name — hand-drawn stick
+  letters are banned by `verify-logo.mjs` gate 8.
+- Build wordmarks with `scripts/outline-text.mjs`, which
+  renders the name in `Plus Jakarta Sans` 600 (bundled in
+  `references/fonts/`) or `Space Grotesk` 700, `Outfit`, or
+  `Inter`, then converts the glyphs to cubic Bezier outlines
+  (one filled `evenodd` `<path>` per glyph, GPOS kerning kept,
+  tracking `-0.025em`). Final lockups need zero installed
+  fonts. If no font outliner is available, the script fails
+  loudly — it never falls back to hand-drawn paths.
+- Why outlined, not typed or drawn: a real font gives true
+  typographic craft (true counters, optical overshoot, kerned
+  pairs) that no hand-coded path table can match, and an
+  outlined font needs no installed font at render time. The
+  big brands draw their wordmarks in-house; this harness
+  uses a real geometric font as the closest honest equivalent.
+  `core/WORDMARK-SYSTEM.md` and `core/research/wordmarks/
+  MEASUREMENTS.md` record the measured overshoot (~2% round,
+  ~3% pointed) that the font already carries.
+- Kerning comes from the font's GPOS table, not hand-set
+  pairs. Tracking `-0.025em`. Space by equal area, not
+  equal gaps.
 - Case is a brand decision: lowercase reads approachable
   (Google, Stripe, Airbnb), all caps reads authoritative
   (IBM, NASA). Choose it in the brief; the generator renders
   the name exactly as given.
-- Two masters: standard above ~120px wide; small
-  (`wordmark.py --small`, tracking `0`, stem 3.6px) below it.
-  Small sizes get looser spacing and heavier hairlines, never
-  a scaled copy of the big drawing.
-- Multi-scale simplification (v2): at 512px the lockup keeps
+- Multi-scale simplification: at 512px the lockup keeps
   full detail; at 64px hairlines under 2px are removed; at
   16px the lockup is not used — the standalone mark is.
 
@@ -168,6 +155,9 @@ multi-scale simplification.
   fixed width. Recompute the width instead.
 - Never a wordmark in a different weight, tracking, or
   geometry than the one in section 4 for the same brand.
+- Never hand-drawn `<path>` letterforms for a brand name.
+  `scripts/wordmark.py` output fails `verify-logo.mjs`
+  gate 8 (no counter holes) and must not ship.
 - Never an emblem in the lockup that differs from the
   standalone mark. One emblem, six files.
 - Never claim the lockup is done without the `getBBox()`

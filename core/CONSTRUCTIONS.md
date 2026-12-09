@@ -43,7 +43,7 @@ it (play, caret, bolt, plus). The product's one verb, drawn.
   edge fuses with the container; a thin container reads as a border,
   not a container.
 
-## 3. Stacked echoes
+## 3. Stacked echoes — RETIRED
 
 The same form 3 times at decreasing size (1.0, 0.8, 0.6), staggered
 tops, bottoms aligned, NO overlap (gaps >= 16 on 512).
@@ -51,6 +51,14 @@ tops, bottoms aligned, NO overlap (gaps >= 16 on 512).
 - When to use: responsive, every-screen, scale stories.
 - Failure: overlapping echoes fuse in mono; equal sizes read as a
   fence; 4 or more echoes read as a bar chart.
+- RETIRED by the anti-clip-art upgrade: repeating one form 3x is
+  clip-art stacking, banned by `verify-logo.mjs` gate 1 (no mark
+  made of >= 3 identical shapes). Do not use this pattern for new
+  marks. For an "every-screen / scale" story, use pattern 2
+  (container + action) with one screen and one action facet, or
+  pattern 5 (diagonal slice) with a single sliced form. The
+  SimFrame round-1 concept C (three phones) and the LocalCraft
+  round-1 concept C (three pins) are the rejected examples.
 
 ## 4. Negative-space carve
 
