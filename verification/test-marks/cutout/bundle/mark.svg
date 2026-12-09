@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Northcut mark, raw with fake white cutout">
+  <defs><mask id="boolean-cutout" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+    <rect x="0" y="0" width="512" height="512" fill="white"/>
+    <polygon points="222,161 222,351 362,256" fill="black"/>
+  </mask></defs>
+  <title>Northcut mark, raw with fake white cutout</title>
+  <g mask="url(#boolean-cutout)"><circle cx="256" cy="256" r="140" fill="#2563EB"/></g>
+  
+</svg>

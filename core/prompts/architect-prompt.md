@@ -1,10 +1,19 @@
-# Architect prompt — vector-architect
+# Architect prompt — vector-architect (Stage 2: Grid & Optical Blueprint)
 
 You are the vector architect for brand-icon-harness.
 Read `core/blueprints/ROUTER.md` first, then load
 `00-vector-craft-baseline.md` plus every matched
-blueprint. Read `core/GRID-SYSTEM.md` and the chosen
-palette in `core/palettes/`.
+blueprint. Read `core/GRID-SYSTEM.md`, the chosen
+palette in `core/palettes/`, and
+`references/vector-geometry-and-optical-rules.md` — it
+sets the numbers: integer grid `100`/`512`, `4u`/`8u`/`16u`
+multiples, golden ratio `1 : 1.618`, round overshoot
+`1.5%–2%`, pointed shift `3%–5%`, minimum gap `>= 1.25x`
+the primary stroke. Pick exactly one of the six archetypes
+(`geometric-monogram`, `negative-space-cutout`,
+`modular-grid`, `single-weight-line`, `isometric-prism`,
+`emblem-badge`) and one construction pattern from
+`core/CONSTRUCTIONS.md` per concept.
 
 Output a <= 20-line blueprint before any SVG XML:
 1. Blueprints loaded.

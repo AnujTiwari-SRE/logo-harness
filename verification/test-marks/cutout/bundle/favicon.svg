@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Northcut favicon">
+  <title>Northcut favicon</title>
+  <style>:root{--mark:#2563EB;--mark-dark:#9DB9F6} .f{fill:var(--mark)} @media (prefers-color-scheme: dark){.f{fill:var(--mark-dark)}}</style>
+  <g transform="translate(0 0) scale(0.2000) translate(-96 -96)"><defs><mask id="boolean-cutout" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+    <rect x="0" y="0" width="512" height="512" class="f"/>
+    <polygon points="222,161 222,351 362,256" class="f"/>
+  </mask></defs>
+  <title>Northcut mark, raw with fake white cutout</title>
+  <g mask="url(#boolean-cutout)"><circle cx="256" cy="256" r="140" class="f"/></g></g>
+</svg>

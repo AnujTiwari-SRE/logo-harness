@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Meridian favicon">
+  <title>Meridian favicon</title>
+  <style>:root{--mark:#2563EB;--mark-dark:#9DB9F6} .f{fill:var(--mark)} @media (prefers-color-scheme: dark){.f{fill:var(--mark-dark)}}</style>
+  <g transform="translate(0 0) scale(0.2000) translate(-96 -96)"><title>Meridian mark, geometric monogram M</title>
+  <rect x="96" y="96" width="48" height="320" class="f"/>
+  <rect x="368" y="96" width="48" height="320" class="f"/>
+  <polygon points="140,96 256,256 372,96 372,144 256,304 140,144" class="f"/></g>
+</svg>

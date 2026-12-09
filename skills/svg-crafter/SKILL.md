@@ -5,11 +5,29 @@ description: Write hand-crafted, coordinate-rounded, accessible SVG files: logo-
 
 # svg-crafter
 
+## Drawing-with-Thought pipeline — Stage 3: Primitive Assembly & True Boolean Compilation
+This skill is Stage 3 of the 5-stage pipeline (see
+`skills/README.md`). Build from clean geometric primitives
+(`<circle>`, `<rect>`, `<polygon>`, arc commands), never
+freehand multi-node cubic Bezier guessing.
+
 ## When to use
 Third, after vector-architect has fixed the geometry.
 ## Inputs
 The architect's blueprint, the palette tokens, and the
 blueprints mirrored in `skills/svg-crafter/blueprints/`.
+## Boolean & outline rules (mandatory)
+- **Ban fake background cutouts:** never place a white
+  (`#fff` / `white`) or background-coloured shape on top
+  of a coloured shape to fake negative space. Use real
+  boolean path operations or a true `<mask>` / `<clipPath>`.
+  Run `node scripts/boolean-compile.mjs --in <svg> --out
+  <svg>` on every mark with a cutout before export.
+- Convert all strokes to outlines (`stroke-to-path`) and
+  every `<text>` element to vector paths in final
+  production exports, then optimise with SVGO where
+  available (`boolean-compile.mjs` does both when the
+  tools exist and reports what it skipped).
 ## Output
 - `logo-light.svg` — dark mark on `#FAFAFA`, AA contrast.
 - `logo-dark.svg` — light mark on `#111318`, AA contrast.

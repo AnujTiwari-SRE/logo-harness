@@ -1,0 +1,36 @@
+{
+  "target": "/home/hatch/workspace/brand-icon-harness/verification/test-marks/app-icon/bundle",
+  "pass": true,
+  "results": [
+    {
+      "gate": "1-topology",
+      "pass": true,
+      "detail": "integer viewBoxes, no <image>/<text>, mark nodes=6, mono nodes=6"
+    },
+    {
+      "gate": "2-no-fake-white",
+      "pass": true,
+      "detail": "no white fills outside <mask>/background"
+    },
+    {
+      "gate": "3-ink-density",
+      "pass": true,
+      "detail": "32px: 37.5% (bbox 8x20); 16px: 50.0% (bbox 4x10) (must be 16%-72%)"
+    },
+    {
+      "gate": "4-adaptive-safe-zone",
+      "pass": true,
+      "detail": "ink bbox x 41..66, y 21..86 (must fit 21..86, the central 66/108 box)"
+    },
+    {
+      "gate": "5-ios-opaque",
+      "pass": true,
+      "detail": "1024x1024, 0 transparent pixels"
+    },
+    {
+      "gate": "6-contrast",
+      "pass": true,
+      "detail": "primary #2563EB (#2563EB): 4.95:1 on #FAFAFA, 3.60:1 on #111318 (need >= 3:1)"
+    }
+  ]
+}

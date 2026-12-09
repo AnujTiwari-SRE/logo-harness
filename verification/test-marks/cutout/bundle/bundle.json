@@ -1,0 +1,25 @@
+{
+  "name": "Northcut",
+  "bg": "#2563EB",
+  "primary": "#2563EB",
+  "primaryDark": "#9DB9F6",
+  "resvg": true,
+  "files": [
+    "mark.svg",
+    "mark-mono.svg",
+    "lockup-horizontal.svg",
+    "lockup-horizontal-dark.svg",
+    "lockup-stacked.svg",
+    "lockup-stacked-dark.svg",
+    "favicon.svg",
+    "favicon-16.png",
+    "favicon-32.png",
+    "android-foreground.svg",
+    "android-background.svg",
+    "android-monochrome.svg",
+    "ios-appstore-1024.png",
+    "mark-64.png",
+    "mark-256.png",
+    "proof-sheet.html"
+  ]
+}

@@ -20,7 +20,9 @@ foreach ($f in $files) {
   if ($text -match '[0-9]\.[0-9]{5,}') { Write-Error "FAIL: $($f.FullName) has path coordinates with more than 4 decimal places (round to 2)"; $fail = $true }
   if ($f.Name -like 'lockup-*.svg') {
     if ($text -match '(?i)<text') { Write-Error "FAIL: $($f.FullName) is a horizontal lockup but contains raw <text> (use pure <path> wordmarks)"; $fail = $true }
-    if ($text -match 'viewBox="0 0 ([0-9.]+) ([0-9.]+)"') {
+    # Aspect >= 1.8 applies to HORIZONTAL lockups only. Stacked lockups
+    # (lockup-stacked*.svg) are tall by design and are exempt.
+    if ($f.Name -like 'lockup-horizontal-*.svg' -and $text -match 'viewBox="0 0 ([0-9.]+) ([0-9.]+)"') {
       $lw = [double]$Matches[1]; $lh = [double]$Matches[2]
       if ($lw / $lh -lt 1.8) { Write-Error "FAIL: $($f.FullName) horizontal lockup aspect ratio is below 1.8"; $fail = $true }
     }

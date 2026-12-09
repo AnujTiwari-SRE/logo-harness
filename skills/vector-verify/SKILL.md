@@ -1,28 +1,41 @@
 ---
 name: vector-verify
-description: Run lint-svg and node verification/verify-brand.mjs, inspecting rendered 16px–256px previews on light and dark backgrounds.
+description: Run lint-svg and node verification/verify-logo.mjs (6-gate bundle check) plus verify-brand.mjs, inspecting rendered 16px–256px previews on light and dark backgrounds.
 ---
 
 # vector-verify
+
+## Drawing-with-Thought pipeline — Stage 5: Automated Verification Gate
+This skill is Stage 5 of the 5-stage pipeline (see
+`skills/README.md`). Nothing is done until this gate
+passes; a failure is a failed task, not a note.
 
 ## When to use
 Last, on every brand task, and again after every fix.
 ## Inputs
 A directory of SVGs, usually after asset-exporter.
-## Steps
+## Steps (mandatory, in order)
 1. `bash scripts/lint-svg.sh <dir>` — must exit 0.
    Windows: `powershell -File scripts/lint-svg.ps1 -Target <dir>`.
-2. `node verification/verify-brand.mjs --target <dir>` —
+2. `node verification/verify-logo.mjs --target <bundle-dir>` —
+   the 6-gate deterministic check: (1) valid SVG & clean
+   topology, (2) no fake white cutouts, (3) 16px ink
+   density 16%–72%, (4) Android adaptive safe zone,
+   (5) iOS 1024 opaque master, (6) WCAG contrast >= 3:1
+   on light and dark. Repair any failing gate before
+   finishing; never widen a budget or edit a checker.
+3. `node verification/verify-brand.mjs --target <dir>` —
    renders 16, 32, 64, 256px on `#FAFAFA` and `#111318`,
    checks `getBBox()` safe-zone bounds and centroid skew
    (limit 12%), writes `.verify-artifacts/brand-sheet.html`
    and `.verify-artifacts/brand-report.json`.
-2b. `bash scripts/render-brand.sh <dir>` — renders every
+3b. `bash scripts/render-brand.sh <dir>` — renders every
    SVG to PNGs at 16/32/64/256 (resvg) and builds
    `.renders/review.html`. Open it and LOOK: the 16px
    silhouette first, then 256px detail, on light and dark.
-3. Open the brand sheet. Inspect 16px first, then 256px.
-4. Walk `verification/visual-checklist.md` by eye.
+4. Open the brand sheet. Inspect 16px first, then 256px.
+5. Walk `verification/visual-checklist.md` by eye, and
+   score the concepts on its scorecard (drop under 6).
 ## Rules
 - A lint failure or a verification failure is a failed
   task, not a note. Fix the geometry; do not widen a

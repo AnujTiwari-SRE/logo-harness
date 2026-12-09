@@ -5,18 +5,31 @@ description: Extract a brand brief for a logo, icon, favicon, or brand kit: arch
 
 # brand-brief
 
+## Drawing-with-Thought pipeline — Stage 1: Brand Brief & Archetype Lock
+This skill is Stage 1 of the 5-stage pipeline (see
+`skills/README.md`). Nothing after this stage starts until
+the brief below is locked in <= 15 lines.
+
 ## When to use
 First, on every brand task, before any geometry or SVG.
 ## Inputs
 The user's words, any existing logo, the brand name, and the
 places the mark must live (web, iOS, Android, Linux, print).
 ## Output (<= 15 lines)
-1. Brand name and one-line archetype (for example: fintech vault).
-2. Palette: one file from `core/palettes/`, with its OKLCH primary.
-3. Deliverables: light / dark / mono, icon, favicon, lockup, sizes.
-4. OS targets: web, macOS/iOS, Android, Linux, or a subset.
-5. Constraints: max 3 colours, size budgets, safe zones.
-6. What the mark must read as at 16px, in one line.
+1. Brand name and domain personality, in one line.
+2. Mark archetype — exactly one of the six in
+   `references/vector-geometry-and-optical-rules.md` §1:
+   `geometric-monogram`, `negative-space-cutout`,
+   `modular-grid`, `single-weight-line`, `isometric-prism`,
+   or `emblem-badge`.
+3. Palette: one file from `core/palettes/`, with its OKLCH
+   primary + secondary tokens.
+4. Deliverables: brand lockups, web favicon, iOS `1024x1024`,
+   Android `108x108dp` adaptive layers (foreground /
+   background / monochrome), plus light / dark / mono.
+5. OS targets: web, macOS/iOS, Android, Linux, or a subset.
+6. Constraints: max 3 colours, size budgets, safe zones.
+7. What the mark must read as at 16px, in one line.
 ## Rules
 - Ask at most one question, and only if the palette or the
   deliverable list is genuinely undecided. Default palette
@@ -54,5 +67,8 @@ places the mark must live (web, iOS, Android, Linux, print).
   name exactly as given.
 - Name length: names beyond ~10-12 characters get a
   shortened wordmark or lean on the symbol. Never initials
-  (monogram is removed from this harness) and never a
-  shrunken wordmark squeezed into a fixed width.
+  as a typed lettermark (a simple monogram is removed from
+  this harness); a geometric monogram built from primitives
+  per `references/vector-geometry-and-optical-rules.md` §1.1
+  is a valid archetype. Never a shrunken wordmark squeezed
+  into a fixed width.

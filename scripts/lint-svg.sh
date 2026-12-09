@@ -62,10 +62,14 @@ while IFS= read -r -d '' f; do
   case "$base" in
     lockup-*.svg)
       if grep -qi '<text' "$f"; then fail "$f is a horizontal lockup but contains raw <text> (use pure <path> wordmarks)"; fi
-      vbw="$(grep -o 'viewBox="0 0 [0-9.]* [0-9.]*"' "$f" | head -1 | sed -E 's/viewBox="0 0 ([0-9.]*) ([0-9.]*)"/\1 \2/')"
-      read -r lw lh <<< "$vbw"
-      if [[ -n "$lw" && -n "$lh" ]] && awk -v w="$lw" -v h="$lh" 'BEGIN{exit !(w/h < 1.8)}'; then
-        fail "$f horizontal lockup aspect ratio ${lw}/${lh} is below 1.8 (viewBox width must exceed height)"
+      # Aspect >= 1.8 applies to HORIZONTAL lockups only. Stacked lockups
+      # (lockup-stacked*.svg) are tall by design and are exempt.
+      if [[ "$base" == lockup-horizontal-*.svg ]]; then
+        vbw="$(grep -o 'viewBox="0 0 [0-9.]* [0-9.]*"' "$f" | head -1 | sed -E 's/viewBox="0 0 ([0-9.]*) ([0-9.]*)"/\1 \2/')"
+        read -r lw lh <<< "$vbw"
+        if [[ -n "$lw" && -n "$lh" ]] && awk -v w="$lw" -v h="$lh" 'BEGIN{exit !(w/h < 1.8)}'; then
+          fail "$f horizontal lockup aspect ratio ${lw}/${lh} is below 1.8 (viewBox width must exceed height)"
+        fi
       fi
       ;;
     *mono*.svg|*symbolic*.svg)

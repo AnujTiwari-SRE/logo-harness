@@ -64,9 +64,9 @@ explicitly says "icon only / no wordmark".
 | desktop OS, window manager, file explorer, editor | 25 |
 | mobile consumer app, iOS/Android SaaS, warm mark | 26 |
 
-## Removed: monogram / lettermark (blueprint 01 deleted)
-A single letter or a set of initials is **not a deliverable** in
-this harness. A simple lettermark is the weakest ownable mark:
+## Removed: simple lettermark (blueprint 01 deleted) — geometric monogram allowed
+A single typed letter or a set of initials is **not a deliverable**
+in this harness. A simple lettermark is the weakest ownable mark:
 it is generic, hard to protect, and says nothing about the brand
 (a single letter cannot carry a name, a promise, or a story).
 Requests for a monogram, initials, or a 1–2 character logo route
@@ -74,6 +74,11 @@ to `02` (abstract symbol) + `03` (full wordmark) instead — the
 symbol does the compact work (favicon, avatar, app icon) and the
 wordmark does the naming. If a name is long, shorten the wordmark
 or lean on the symbol; never compress the brand into initials.
+Exception: a **geometric monogram** — letterforms constructed
+from primitives on the grid per
+`references/vector-geometry-and-optical-rules.md` §1.1 — is a
+valid archetype. It routes to `02` + the reference doc, never
+to a font, and it must pass the same gates as any other mark.
 
 ## Defaults when the user says nothing
 - Palette: `cobalt-systems` (`oklch(0.55 0.18 260)`).

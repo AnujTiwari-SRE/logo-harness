@@ -5,11 +5,24 @@ description: Select blueprints from ROUTER.md and define exact viewBox, safe-zon
 
 # vector-architect
 
+## Drawing-with-Thought pipeline — Stage 2: Grid & Optical Blueprint
+This skill is Stage 2 of the 5-stage pipeline (see
+`skills/README.md`). Read `references/vector-geometry-and-optical-rules.md`
+before fixing any coordinate.
+
 ## When to use
 Second, after brand-brief, before any SVG is written.
 ## Inputs
 The brief (<= 15 lines), `core/blueprints/ROUTER.md`,
 `core/GRID-SYSTEM.md`, and the chosen palette file.
+## Grid & optical rules (mandatory)
+- Integer grid only: master `viewBox="0 0 100 100"` or
+  `0 0 512 512`, coordinates on `4u` / `8u` / `16u`
+  multiples, golden-ratio proportions `1 : 1.618`.
+- Circles / ovals overshoot flat edges by `1.5%–2%`;
+  pointed / triangular marks shift `3%–5%` toward the apex.
+- Minimum negative-space gap between shapes is `>= 1.25x`
+  the primary stroke width, so edges never merge at 16px.
 ## Output (a <= 20-line blueprint)
 1. Blueprints loaded: `00` plus each matched blueprint.
 2. viewBox per file: 512 master, 64 favicon, 24 UI icon,

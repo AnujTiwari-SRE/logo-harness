@@ -123,12 +123,15 @@ never has to guess a coordinate or invent a rule.
   UI icon under 2 KB, favicon under 4 KB.
 
 ## 7. Explicit Anti-Patterns & Linter Verification
-- Bans: Never <image>, data:image/, base64, <foreignObject>, <script>, external href, glowing blur, rainbow gradient, or a file over 15 KB.
+- Bans: Never <image>, data:image/, base64, <foreignObject>, <script>, external href, glowing blur, rainbow gradient, or a file over 15 KB. Never a fake white cutout (a white or background-coloured shape painted over a coloured shape to fake a hole) — use a real boolean, `<mask>`, `<clipPath>`, or `fill-rule="evenodd"`. Minimum negative-space gap `>= 1.25x` the primary stroke width. Root `viewBox` uses explicit integers.
 - Linter: `bash scripts/lint-svg.sh <dir>` must pass with
   exit 0. It bans `<image>`, `data:image/`, base64,
   `<foreignObject>`, `<script>`, files over budget, a
   missing viewBox, and hardcoded colours in mono files.
-- Verifier: `node verification/verify-brand.mjs --target <dir>`
+- Verifier: `node verification/verify-logo.mjs --target <bundle-dir>`
+  must pass all 6 gates (topology, no fake white, ink density
+  16%–72%, Android safe zone, iOS opaque, contrast >= 3:1),
+  and `node verification/verify-brand.mjs --target <dir>`
   must pass: no clipping, centroid skew at or under 12%,
   and a readable 16px render on both canvases.
 - If lint or verification fails, fix the geometry. Do not

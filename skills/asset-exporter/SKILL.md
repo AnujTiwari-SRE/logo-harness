@@ -5,11 +5,29 @@ description: Run export-icons to rasterise PNG sizes (16–1024), generate favic
 
 # asset-exporter
 
+## Drawing-with-Thought pipeline — Stage 4: Multi-Scale Proof Sheet Generation
+This skill is Stage 4 of the 5-stage pipeline (see
+`skills/README.md`). Every bundle ships a proof sheet;
+no mark is handed over on coordinates alone.
+
 ## When to use
 Fourth, after svg-crafter passes lint.
 ## Inputs
 A lint-passing directory of SVGs (usually a starter kit
 or a `new-brand` scaffold), and the target sizes.
+## 2026 bundle (mandatory)
+- Build the full bundle with `node scripts/export-icon-bundle.mjs
+  --mark <mark.svg> --name <Brand> --bg <token> --out <dir>`:
+  `mark.svg`, `mark-mono.svg`, `lockup-horizontal.svg`,
+  `lockup-stacked.svg`, `favicon.svg` (+ 16/32 PNGs),
+  `android-foreground.svg`, `android-background.svg`,
+  `android-monochrome.svg`, `ios-appstore-1024.png`, and
+  `proof-sheet.html`.
+- The proof sheet shows the mark at `16x16`, `32x32`,
+  `64x64`, `256x256` on light, dark, and 1-bit monochrome
+  surfaces, horizontally flipped, inside the Android
+  adaptive circle/squircle mask (`66x66dp` safe zone
+  overlay), and in horizontal + stacked lockups.
 ## Output
 - `favicon-16x16.png`, `favicon-32x32.png`
 - `apple-touch-icon.png` (180x180, solid backing)

@@ -33,18 +33,18 @@
    where the blueprint says so.
 10. Accessibility is not optional: `role="img"`, `<title>`,
     `aria-label` where the file stands alone, AA contrast.
-11. Never claim a mark is done until `lint-svg` and
-    `node verification/verify-brand.mjs` pass, or the task
-    is not finished.
+11. Never claim a mark is done until `lint-svg`,
+    `node verification/verify-logo.mjs` (6 gates), and
+    `node verification/verify-brand.mjs` pass.
 12. Horizontal lockup is mandatory by default: every logo
     ships `mark-{light,dark,mono}.svg` PLUS
     `lockup-horizontal-{light,dark,mono}.svg` (dynamic
     `viewBox="0 0 <W> 64"`, pure `<path>` wordmarks, never
     raw `<text>`), unless the user says "icon only /
     no wordmark". See blueprint `03` and `scripts/wordmark.py`.
-13. Monogram / lettermark is removed (blueprint 01 deleted):
-    a single letter is not a deliverable. Route monogram
-    requests to `02` (abstract symbol) + `03` (wordmark).
+13. Simple lettermark is removed (blueprint 01 deleted):
+    a single typed letter is not a deliverable; route monogram
+    requests to `02` + `03`, except a geometric monogram.
 14. Wordmark craft follows `core/WORDMARK-SYSTEM.md`:
     drawn lettering (never a typed font), overshoot ~2%
     round / ~3% pointed, terminal bars full stem and
@@ -69,8 +69,8 @@
 4. EXPORT: `skills/asset-exporter` — PNG sizes, favicon.ico,
    `site.webmanifest`, Linux `.desktop` paths, and
    `scripts/package-app-icons.sh` for all platforms.
-5. VERIFY: `skills/vector-verify` — lint + look at
-   `scripts/render-brand.sh` renders (16/32/64/256px,
+5. VERIFY: `skills/vector-verify` — lint + verify-logo
+   (6 gates) + render-brand.sh renders (16/32/64/256px,
    light and dark), fix, repeat.
 
 ## Exact commands (macOS / Linux, then Windows)
@@ -93,7 +93,7 @@
   Windows:           `powershell -File scripts/install-kit.ps1`
 
 ## Pointers (read on demand, not by default)
-- `core/DESIGN.md` — Brand & Vector Craft Constitution.
+- `core/DESIGN.md` — Brand & Vector Craft Constitution; `references/vector-geometry-and-optical-rules.md` — 6 archetypes, lockups, 2026 specs.
 - `core/GRID-SYSTEM.md` — G2 squircle, safe-zone math.
 - `core/ILLUSTRATION-SYSTEM.md` — theme-adaptive scenes.
 - `core/palettes/*.json` + `*.css` — the 10 OKLCH palettes.
@@ -117,4 +117,4 @@
 
 ## Bottom priority (re-read before finishing)
 Pure vector. Under budget. Three variants. On grid.
-In the safe zone. Lint + verify pass, or it is not done.
+In the safe zone. No fake cutouts. Lint + verify pass, or it is not done.
