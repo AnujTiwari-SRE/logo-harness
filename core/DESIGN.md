@@ -125,12 +125,14 @@ Airbnb Cereal, Netflix Sans, Stripe lowercase wordmark).
   `y=45`, x-height 20px). A wordmark is drawn lettering, never a
   typed retail font — an unmodified font is generic, hard to
   protect, and easy to imitate.
-- Optical stroke-width compensation: horizontal bars are 88% of
-  vertical stems (3.4px stem takes a 2.99px bar; 3.6px stem
-  takes a 3.17px bar). Round letters take tighter bearings.
+- Optical stroke-width compensation: terminal bars carry the
+  full stem; crossbars are 88% of vertical stems (3.4px stem
+  takes a 2.99px crossbar; 3.6px stem takes a 3.17px crossbar).
+  Round letters take tighter bearings (0.25 units).
 - Overshoot: round letters (`O`, `C`, `G`, `S`, `o`, `e`, `a`)
-  overshoot cap/baseline by 1.5% (0.4 units on a 26px cap);
-  pointed letters (`A`, `V`, `W`, `Y`) by ~3% (0.8 units).
+  overshoot cap/baseline by ~2% (0.5 units on a 26px cap;
+  measured — see `core/research/wordmarks/MEASUREMENTS.md`);
+  pointed letters (`A`, `V`, `W`, `X`, `Y`) by ~3% (0.8 units).
   Flat letters sit exactly on the lines.
 - Optical kerning pairs are fixed in `scripts/wordmark.py`
   (`KERN`): `AV`/`VA` close by 2.0, `To`/`Ta` by 2.0,

@@ -69,8 +69,9 @@ never has to guess a coordinate or invent a rule.
   `fill-rule="evenodd"` or a `<mask>` cutout, never a background-colour
   paint-over, so counters stay crisp at 16px and invert in mono.
   Wordmarks use custom geometric `<path>` letterforms only, never
-  raw `<text>`; horizontal bars are ~88% of vertical stems and
-  round bowls overshoot baseline and cap-height by 1.5%.
+  raw `<text>`; terminal bars carry the full stem, crossbars are
+  ~88% of vertical stems, and round bowls overshoot baseline and
+  cap-height by ~2%.
 - Construction: Audit first: count paths, nodes, file size, raster embeds, filters. Rebuild: redraw each shape as one clean path, round to 2 decimals, merge touching fills, delete invisible nodes, replace a raster embed with a redrawn vector shape, replace a multi-stop gradient with 2 flat colours or one 2-stop linear gradient.
 - Primitives allowed: `<path>`, `<rect>`, `<circle>`,
   `<ellipse>`, `<polygon>`, `<line>`, `<defs>`,

@@ -96,13 +96,16 @@ multi-scale simplification.
   built Cereal and Netflix built Netflix Sans. An unmodified
   retail font is generic, hard to protect, and easy to imitate.
 - Stem thickness `~3.4px` on the 64px height, stroke-linecap
-  and linejoin round, fill none on wordmark paths. Horizontal
-  bars are 88% of vertical stems (2.99px on a 3.4px stem;
-  3.17px on a 3.6px small-master stem).
+  and linejoin round, fill none on wordmark paths. Terminal
+  bars carry the full stem; crossbars are 88% of vertical
+  stems (2.99px on a 3.4px stem; 3.17px on a 3.6px
+  small-master stem).
 - Overshoot: round letters (`O`, `C`, `G`, `S`, `o`, `e`, `a`)
-  overshoot cap height and baseline by 1.5% (0.4 units on the
-  26px cap); pointed letters (`A`, `V`, `W`, `Y`) by ~3%
-  (0.8 units). Flat letters sit exactly on the lines.
+  overshoot cap height and baseline by ~2% (0.5 units on the
+  26px cap, measured — see `core/research/wordmarks/
+  MEASUREMENTS.md`); pointed letters (`A`, `V`, `W`, `X`,
+  `Y`) by ~3% (0.8 units). Flat letters sit exactly on the
+  lines.
 - Kerning: track first (`-0.025em`), then the fixed pairs in
   `scripts/wordmark.py` (`KERN`): `AV`/`VA` close by 2.0,
   `To`/`Ta` by 2.0, `Wa`/`We`/`Wo`/`Yo`/`Fo` by 1.5, `AT`/`VT`/

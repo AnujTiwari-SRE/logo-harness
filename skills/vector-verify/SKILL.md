@@ -47,5 +47,6 @@ A directory of SVGs, usually after asset-exporter.
 ## Wordmark (research-grounded)
 - Verify the overshoot and stroke-contrast checks in
   `verify-brand.mjs`: round/pointed letters must extend
-  past cap/baseline, and horizontal bars must be 88% of
-  vertical stems (2.99px on a 3.4px stem, 3.17px on 3.6px).
+  past cap/baseline, crossbars must be 88% of vertical
+  stems (2.99px on a 3.4px stem, 3.17px on 3.6px), and
+  terminal bars must take the full stem.

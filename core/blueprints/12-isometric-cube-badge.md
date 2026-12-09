@@ -69,8 +69,9 @@ never has to guess a coordinate or invent a rule.
   `fill-rule="evenodd"` or a `<mask>` cutout, never a background-colour
   paint-over, so counters stay crisp at 16px and invert in mono.
   Wordmarks use custom geometric `<path>` letterforms only, never
-  raw `<text>`; horizontal bars are ~88% of vertical stems and
-  round bowls overshoot baseline and cap-height by 1.5%.
+  raw `<text>`; terminal bars carry the full stem, crossbars are
+  ~88% of vertical stems, and round bowls overshoot baseline and
+  cap-height by ~2%.
 - Construction: Cube from 3 rhombi: top, left, right, each a 4-point polygon on the 30-degree axes. One negative-space cut or one container line on the front face, 12px wide on 512. No perspective other than 30-degree isometric.
 - Primitives allowed: `<path>`, `<rect>`, `<circle>`,
   `<ellipse>`, `<polygon>`, `<line>`, `<defs>`,

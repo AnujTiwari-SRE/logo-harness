@@ -1,13 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 181 64" role="img" aria-label="BRAND horizontal lockup, light variant, small master">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 188 64" role="img" aria-label="BRAND horizontal lockup, light variant, small master">
   <title>BRAND horizontal lockup, light variant, small master</title>
   <polygon points="40,8 64,56 52,56 40,28 28,56 16,56" fill="#2563EB"/>
   <circle cx="40" cy="58" r="2.5" fill="#60A5FA"/>
   <path d="M 80 45 V 19 H 89 a 6.5 6.5 0 0 1 0 13 H 80" fill="none" stroke="#0F172A" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M 89 32 a 6.5 6.5 0 0 1 0 13 H 80" fill="none" stroke="#0F172A" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M 98 45 V 19 H 107 a 6.5 6.5 0 0 1 0 13 H 98" fill="none" stroke="#0F172A" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M 107 32 L 114 45" fill="none" stroke="#0F172A" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M 116 45 L 124 18.2 L 132 45" fill="none" stroke="#0F172A" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M 119.5 36 H 128.5" fill="none" stroke="#0F172A" stroke-width="3.17" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M 136 45 V 19 L 152 45 V 19" fill="none" stroke="#0F172A" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M 156 45 V 19 H 163 a 13 13 0 0 1 0 26 H 156" fill="none" stroke="#0F172A" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 100 45 V 19 H 109 a 6.5 6.5 0 0 1 0 13 H 100" fill="none" stroke="#0F172A" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 109 32 L 116 45" fill="none" stroke="#0F172A" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 121 45 L 129 18.2 L 137 45" fill="none" stroke="#0F172A" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 124.5 36 H 133.5" fill="none" stroke="#0F172A" stroke-width="3.17" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 142 45 V 19 L 158 45 V 19" fill="none" stroke="#0F172A" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 163 45 V 19 H 170 a 13 13 0 0 1 0 26 H 163" fill="none" stroke="#0F172A" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

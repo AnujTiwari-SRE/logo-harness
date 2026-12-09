@@ -37,6 +37,16 @@ if [[ "$HOOK_STDIN" -eq 1 ]]; then
   TARGETS=("$hook_file")
 fi
 while IFS= read -r -d '' f; do
+  # Reference files (real brand wordmarks kept for measurement, not
+  # harness output) live under a directory with a .research-only
+  # marker; they are third-party artwork and are never linted.
+  dir="$(dirname "$f")"
+  skip=0
+  while [[ "$dir" != "." && "$dir" != "/" ]]; do
+    if [[ -f "$dir/.research-only" ]]; then skip=1; break; fi
+    dir="$(dirname "$dir")"
+  done
+  if [[ "$skip" -eq 1 ]]; then continue; fi
   size=$(wc -c < "$f" | tr -d ' ')
   base="$(basename "$f")"
   # Budgets: 24x24 UI icons 4 KB, scene/isometric illustrations 28 KB, else 15 KB.

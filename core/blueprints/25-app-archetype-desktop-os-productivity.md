@@ -75,9 +75,10 @@ wordmarks, and multi-scale simplification.
   background-colour paint-over, so counters stay crisp at
   16px and invert cleanly in mono.
 - Wordmarks use custom geometric `<path>` letterforms only,
-  never raw `<text>`; horizontal bars are ~88% of vertical
-  stems and round bowls overshoot baseline and cap-height
-  by 1.5%. Optical kerning is fixed per pair in the blueprint.
+  never raw `<text>`; terminal bars carry the full stem,
+  crossbars are ~88% of vertical stems, and round bowls
+  overshoot baseline and cap-height by ~2%. Optical kerning
+  is fixed per pair in the blueprint.
 - Primitives allowed: `<path>`, `<rect>`, `<circle>`,
   `<ellipse>`, `<polygon>`, `<line>`, `<defs>`,
   `<linearGradient>` (2 stops), `<clipPath>`, `<mask>`.

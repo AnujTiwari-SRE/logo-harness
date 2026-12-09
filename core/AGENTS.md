@@ -19,8 +19,8 @@
    zone inside Android 108, 240x64 lockup, 240x180 bento,
    640x420 hero, 640x400 isometric.
 6. Wordmarks are custom geometric `<path>` letterforms.
-   Never raw `<text>` in a lockup. Horizontal bars ~88%
-   of vertical stems; round bowls overshoot 1.5%.
+   Never raw `<text>` in a lockup. Terminal bars take the
+   full stem, crossbars ~88%, round bowls overshoot ~2%.
 7. Route first. Read `core/blueprints/ROUTER.md`, load
    `00-vector-craft-baseline.md` plus the matched blueprint(s)
    before writing any SVG. Default-unless-overridden: a logo,
@@ -46,10 +46,10 @@
     a single letter is not a deliverable. Route monogram
     requests to `02` (abstract symbol) + `03` (wordmark).
 14. Wordmark craft follows `core/WORDMARK-SYSTEM.md`:
-    drawn lettering (never a typed font), overshoot 1.5%
-    round / ~3% pointed, bars 88% of stems, fixed kerning
-    pairs in `scripts/wordmark.py`, plus a `--small` master
-    for lockups under ~120px wide.
+    drawn lettering (never a typed font), overshoot ~2%
+    round / ~3% pointed, terminal bars full stem and
+    crossbars 88%, kerning pairs in `scripts/wordmark.py`,
+    plus a `--small` master for lockups under ~120px wide.
 
 ## Workflow (in order, every brand task)
 0. HYDRATE / INIT: on an existing repo, `skills/brand-hydrate`

@@ -43,7 +43,7 @@ wordmarks, and multi-scale simplification.
   C 462 0 512 50 512 114 ...` and closes at `114 0`.
 
 ## 3. Color Palette & Light / Dark / Mono Variant Rules
-- Palette: Warm primary, one soft accent, neutral backing. Light/dark/mono as in blueprint 00. The mark must feel approachable: round forms, 1.5% overshoot, soft corners on the glyph (not on the squircle).
+- Palette: Warm primary, one soft accent, neutral backing. Light/dark/mono as in blueprint 00. The mark must feel approachable: round forms, ~2% overshoot, soft corners on the glyph (not on the squircle).
 - Tokens live in `core/palettes/*.json` and `*.css`. Use the
   OKLCH token, for example `oklch(0.55 0.18 260)`, never a
   guessed hex. Hex equivalents in the JSON are for tools
@@ -75,9 +75,10 @@ wordmarks, and multi-scale simplification.
   background-colour paint-over, so counters stay crisp at
   16px and invert cleanly in mono.
 - Wordmarks use custom geometric `<path>` letterforms only,
-  never raw `<text>`; horizontal bars are ~88% of vertical
-  stems and round bowls overshoot baseline and cap-height
-  by 1.5%. Optical kerning is fixed per pair in the blueprint.
+  never raw `<text>`; terminal bars carry the full stem,
+  crossbars are ~88% of vertical stems, and round bowls
+  overshoot baseline and cap-height by ~2%. Optical kerning
+  is fixed per pair in the blueprint.
 - Primitives allowed: `<path>`, `<rect>`, `<circle>`,
   `<ellipse>`, `<polygon>`, `<line>`, `<defs>`,
   `<linearGradient>` (2 stops), `<clipPath>`, `<mask>`.

@@ -69,8 +69,9 @@ never has to guess a coordinate or invent a rule.
   `fill-rule="evenodd"` or a `<mask>` cutout, never a background-colour
   paint-over, so counters stay crisp at 16px and invert in mono.
   Wordmarks use custom geometric `<path>` letterforms only, never
-  raw `<text>`; horizontal bars are ~88% of vertical stems and
-  round bowls overshoot baseline and cap-height by 1.5%.
+  raw `<text>`; terminal bars carry the full stem, crossbars are
+  ~88% of vertical stems, and round bowls overshoot baseline and
+  cap-height by ~2%.
 - Construction: Foreground layer: glyph paths centred at 54,54, max extent 66px. Background layer: full 108x108 rect or circle fill. No layer may reference the other; each is a standalone SVG.
 - Primitives allowed: `<path>`, `<rect>`, `<circle>`,
   `<ellipse>`, `<polygon>`, `<line>`, `<defs>`,

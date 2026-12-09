@@ -35,8 +35,9 @@ The brief (<= 15 lines), `core/blueprints/ROUTER.md`,
   the 320x320 safe zone, and rim-light layering for
   `icon-master.svg`. Mono and symbolic stay 100% flat.
 - Wordmarks are custom geometric `<path>` letterforms only:
-  horizontal bars ~88% of vertical stems, round bowls
-  overshoot 1.5%, kerning fixed per pair. Never raw `<text>`.
+  terminal bars take the full stem, crossbars ~88% of
+  vertical stems, round bowls overshoot ~2%, kerning fixed
+  per pair. Never raw `<text>`.
 - Illustrations: fix the canvas (640x420 hero, 240x180 bento,
   160x120 empty-state, 640x400 isometric) and the `var(--*)`
   token wiring before any SVG XML.
@@ -49,7 +50,8 @@ The brief (<= 15 lines), `core/blueprints/ROUTER.md`,
   integer. Get the numbers from `scripts/wordmark.py`.
 
 ## Wordmark (research-grounded)
-- The plan must name the overshoot values (1.5% round,
+- The plan must name the overshoot values (~2% round,
   ~3% pointed), the kerning pairs from `scripts/wordmark.py`
-  (`KERN`), the 88% bar-to-stem ratio, and whether the
-  lockup needs the `--small` master (shown under ~120px).
+  (`KERN`), the terminal-bar-full-stem / 88% crossbar
+  ratio, and whether the lockup needs the `--small` master
+  (shown under ~120px).

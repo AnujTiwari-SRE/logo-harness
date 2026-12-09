@@ -36,6 +36,11 @@ therefore never ships a wordmark set in a retail font and never
 uses live `<text>` — every letter is a custom geometric `<path>`
 drawn by `scripts/wordmark.py`.
 
+Exception, measured: Airbnb's 2014 wordmark is a version of
+Circular — a licensed font, not drawn lettering — so the rule above
+is a harness choice, not a universal law. See
+`core/research/wordmarks/MEASUREMENTS.md`.
+
 ## 2. The five-step process (every wordmark, every time)
 
 1. **Explore type directions.** Set the name in dozens of
@@ -63,20 +68,35 @@ drawn by `scripts/wordmark.py`.
 - **Overshoot.** A curve touches a line at one point, so a
   circle drawn exactly to the height of an `H` looks smaller.
   Round letters (`O`, `C`, `G`, `S`, `o`, `e`, `a`, `0`, `8`)
-  overshoot cap height and baseline by **1.5% of cap height**
-  (0.4 units on the 26px cap; 1–3% is the published range,
-  Karow recommends 3% for `O`). Pointed letters (`A`, `V`,
-  `W`, `Y`) overshoot by **~3%** (0.8 units; Karow: 5% for `A`).
-  Flat letters (`H`, `E`, `T`, `I`) sit exactly on the lines.
-  Never measure cap height from an `O`.
-- **Stroke contrast.** Horizontal bars are **88% of vertical
-  stems** (3.4px stem takes a 2.99px bar; 3.6px stem takes a
-  3.17px bar). Thin strokes disappear faster than bold ones,
-  so they also get extra air around them.
+  overshoot cap height and baseline by **~2% of cap height**
+  (0.5 units on the 26px cap; measured: Google 2.09–2.11%,
+  Stripe ~2.0% of x-height, Airbnb ~2.5% of x-height — see
+  `core/research/wordmarks/MEASUREMENTS.md`). Pointed letters
+  (`A`, `V`, `W`, `X`, `Y`) overshoot by **~3%** (0.8 units;
+  Karow: 5% for `A` — still unverified, no pointed cap letter
+  could be measured cleanly). Flat letters (`H`, `E`, `T`, `I`)
+  sit exactly on the lines. Never measure cap height from an `O`.
+- **Stroke contrast.** Terminal bars (the top bar of `T`/`7`,
+  the arms of `E`/`F`, the `G` spur) carry the **full stem**;
+  crossbars (`A`, `E`/`F`/`H` middle bars, `e`, `t`, `f`) are
+  **88% of vertical stems** (3.4px stem takes a 2.99px
+  crossbar; 3.6px stem takes a 3.17px crossbar). Measured:
+  terminal bars ~100% of stems (Google `G` 99%, Netflix `E`
+  102%), crossbars 73–85% (Stripe `t` 85%, `e` 73%). Thin
+  strokes disappear faster than bold ones, so they also get
+  extra air around them.
 - **Round bearings.** Round letters take **tighter side
   bearings** than flat ones — a round shape next to a stem
   reads as a bigger gap than the same measured gap between
   two stems, because the curve pulls away from the line.
+  Measured: round–round gaps run ~0.9% of cap tighter than
+  flat gaps (Google `oo` 5.38% vs `le` 6.29%), so the generator
+  tightens round letters by 0.25 units.
+- **Advances must cover the stroke.** Every glyph's advance
+  covers its visual width (centreline width + stroke) plus
+  ~0.7 units of visual side bearing per side. The old advances
+  did not — the shipped `BRAND` starter's letters overlapped
+  by up to 2.05 units. Measure the gap, don't assume it.
 - **Spacing is judged by equal area, not equal gaps.** Set
   tracking first, then kern by eye until the areas between
   letters feel equal. A wordmark that reads as one unit at
@@ -84,8 +104,9 @@ drawn by `scripts/wordmark.py`.
 - **X-height governs small-size legibility.** This harness
   uses a large x-height (20px on a 26px cap, 77%): lowercase
   names stay readable at navbar size, where cap height alone
-  would fail. Cap height governs impact; x-height governs
-  reading comfort.
+  would fail. Measured Google is 64.1% — the harness keeps
+  77% as a deliberate choice, not a measurement. Cap height
+  governs impact; x-height governs reading comfort.
 
 ## 4. Kerning pairs (fixed, never auto-kerned)
 
@@ -104,6 +125,12 @@ by the generator. A pair not in the table takes the default
 tracking. Add a pair to the table with a reason; never nudge a
 single wordmark by hand and leave the table stale.
 
+The table itself is unvalidated: none of the four measured
+wordmarks contains any of these pairs, so what the measurements
+support is the general tracking level and the round-tightening
+direction, not the individual values. See
+`core/research/wordmarks/MEASUREMENTS.md`.
+
 ## 5. Case strategy (a brand decision, not an accident)
 
 | Case | Signals | Examples |
@@ -120,10 +147,11 @@ Lowercase is the default for consumer and devtool brands.
 
 - **Standard master** (default): 64px reference height, tracking
   `-0.025em`, stem 3.4px. Used above ~120px wide.
-- **Small master** (`--small`): tracking `0`, stem 3.6px, bars
-  3.17px. Looser spacing and heavier hairlines, for lockups
-  shown under ~120px wide (navbar, mobile header). Generated
-  by `python3 scripts/wordmark.py --name <Name> --variant <v>
+- **Small master** (`--small`): tracking `0`, stem 3.6px,
+  crossbars 3.17px, terminal bars 3.6px. Looser spacing and
+  heavier hairlines, for lockups shown under ~120px wide
+  (navbar, mobile header). Generated by
+  `python3 scripts/wordmark.py --name <Name> --variant <v>
   --small --out lockup-horizontal-<v>-small.svg`.
 
 ## 7. Name length — when a wordmark stops working
@@ -148,8 +176,24 @@ section 4 is what absorbs length, not the letters.
 | File formats | Outlined vector SVG (never live text in a font) |
 | Misuse | No stretching, outlines, shadows, retyping, or recolouring |
 
+## 9. Measured against real wordmarks
+
+The numbers in section 3 used to be quoted from articles. On
+9 Dec 2026 they were measured against four real wordmark SVGs
+(Google 2015, Netflix 2015, Stripe 2016, Airbnb Bélo) with
+`scripts/measure-wordmark.py`, and the generator was corrected
+where the measurements disagreed — overshoot 1.5% → ~2%,
+terminal bars 88% → 100%, advances widened so the shipped
+`BRAND` starter's letters stop overlapping, and eight lowercase
+glyphs redrawn to reach the x-height. The full tables, the
+Netflix anomaly, and what is still unvalidated are in
+`core/research/wordmarks/MEASUREMENTS.md`.
+
 ## Sources
 
+- `core/research/wordmarks/MEASUREMENTS.md` — Google / Stripe /
+  Airbnb / Netflix wordmarks measured 9 Dec 2026 (sources and
+  MD5s in the file)
 - webiano.digital — "Wordmark" (process, specifications, mistakes)
 - logoheritage.com — "Famous Logo Fonts" (Google/Product Sans,
   Coca-Cola/Spencerian, IBM/City Medium, Netflix Sans, Cereal)
@@ -158,6 +202,7 @@ section 4 is what absorbs length, not the letters.
 - brainy.ink — "Wordmark vs Lettermark Logos" (four decision signals)
 - en.wikipedia.org — "Overshoot (typography)" (1–3%, Karow 3%/5%)
 - university2u.com — "Letterforms and the history of type"
-  (overshoot 1.5% worked example)
+  (overshoot worked example — the harness now uses the measured
+  ~2%, see section 9)
 - logodesign.net — "Optical Adjustments in Logo Design"
 - lettercrafted.com — "Text Logo Design" (kerning pairs, blur test)

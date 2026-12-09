@@ -69,8 +69,9 @@ never has to guess a coordinate or invent a rule.
   `fill-rule="evenodd"` or a `<mask>` cutout, never a background-colour
   paint-over, so counters stay crisp at 16px and invert in mono.
   Wordmarks use custom geometric `<path>` letterforms only, never
-  raw `<text>`; horizontal bars are ~88% of vertical stems and
-  round bowls overshoot baseline and cap-height by 1.5%.
+  raw `<text>`; terminal bars carry the full stem, crossbars are
+  ~88% of vertical stems, and round bowls overshoot baseline and
+  cap-height by ~2%.
 - Construction: One <style> block, two rules (light default, dark media query), classed shapes (.mark, .bg), no <script>, no external CSS. Manifest: name, short_name, icons 192/512 maskable + any, theme_color, background_color, display standalone.
 - Primitives allowed: `<path>`, `<rect>`, `<circle>`,
   `<ellipse>`, `<polygon>`, `<line>`, `<defs>`,

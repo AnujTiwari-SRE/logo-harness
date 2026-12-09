@@ -186,7 +186,8 @@ for (const file of files) {
     else checks.push({ rule: "lockup: no raw <text>", pass: true });
     // Optical overshoot: when the name has a round or pointed letter,
     // some wordmark path must extend past the cap line (y=19) or the
-    // baseline (y=45). Round letters overshoot 1.5%, pointed ~3%.
+    // baseline (y=45). Round letters overshoot ~2% (measured: Google
+    // 2.09% of cap), pointed ~3%.
     const nameM = text.match(/aria-label="([^"]*?) horizontal lockup/);
     const wmName = nameM ? nameM[1] : "";
     if (/[OCGSAVWYoecags08963]/.test(wmName)) {
@@ -195,14 +196,18 @@ for (const file of files) {
       if (!overshoot) { checks.push({ rule: "lockup: optical overshoot present (round/pointed letters past cap/baseline)", pass: false, minY: wm.minY, maxY: wm.maxY }); failures++; }
       else checks.push({ rule: "lockup: optical overshoot present (round/pointed letters past cap/baseline)", pass: true, minY: wm.minY, maxY: wm.maxY });
     }
-    // Stroke contrast: when the name has a horizontal bar (A, E, F,
-    // H, T, e, f, t, hyphen, z), the bars must be 88% of the stems
-    // (2.99px on a 3.4px stem, 3.17px on a 3.6px small-master stem).
-    if (/[AEFHTZeftzI-]/.test(wmName)) {
+    // Stroke contrast: when the name has a crossbar (A, E, F, H, e,
+    // f, t, 4, hyphen, underscore), the crossbars must be 88% of the
+    // stems (2.99px on a 3.4px stem, 3.17px on a 3.6px small-master
+    // stem). Terminal bars (T, 7 top) take the full stem, so they are
+    // not in the crossbar set. Measured: terminal bars ~100% of stems
+    // (Google G 99%, Netflix E 102%), crossbars 73-85% (Stripe t 85%,
+    // e 73%).
+    if (/[AEFHeft4\-_]/.test(wmName)) {
       const hasBar = /stroke-width="(2\.99|3\.17)"/.test(text);
       const hasStem = /stroke-width="(3\.4|3\.6)"/.test(text);
-      if (!hasBar || !hasStem) { checks.push({ rule: "lockup: horizontal bars 88% of vertical stems", pass: false, hasBar, hasStem }); failures++; }
-      else checks.push({ rule: "lockup: horizontal bars 88% of vertical stems", pass: true });
+      if (!hasBar || !hasStem) { checks.push({ rule: "lockup: crossbars 88% of vertical stems", pass: false, hasBar, hasStem }); failures++; }
+      else checks.push({ rule: "lockup: crossbars 88% of vertical stems", pass: true });
     }
   }
   const wcagPass = Math.max(wcag[LIGHT].best, wcag[DARK].best) >= 3.0 &&

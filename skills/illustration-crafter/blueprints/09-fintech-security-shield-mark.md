@@ -69,8 +69,9 @@ never has to guess a coordinate or invent a rule.
   `fill-rule="evenodd"` or a `<mask>` cutout, never a background-colour
   paint-over, so counters stay crisp at 16px and invert in mono.
   Wordmarks use custom geometric `<path>` letterforms only, never
-  raw `<text>`; horizontal bars are ~88% of vertical stems and
-  round bowls overshoot baseline and cap-height by 1.5%.
+  raw `<text>`; terminal bars carry the full stem, crossbars are
+  ~88% of vertical stems, and round bowls overshoot baseline and
+  cap-height by ~2%.
 - Construction: Shield from 4 arcs and 2 straight sides, all on the grid; keyway as a circle plus a rectangle slit; ledger lines as 3 horizontal bars 16px tall on 512, spacing 32px, right-aligned to the shield edge.
 - Primitives allowed: `<path>`, `<rect>`, `<circle>`,
   `<ellipse>`, `<polygon>`, `<line>`, `<defs>`,
