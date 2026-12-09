@@ -22,7 +22,7 @@ multi-scale simplification.
   every export derived from them, unless a later blueprint
   for the same mark explicitly narrows it.
 - It does not apply to a different kind of mark. If the user
-  asks for two kinds (for example a monogram and an app icon),
+  asks for two kinds (for example a symbol mark and an app icon),
   load both blueprints and keep their viewBoxes separate.
 - When in doubt, load this blueprint and `00-vector-craft-baseline.md`
   together. The baseline always wins on a conflict.
@@ -90,15 +90,38 @@ multi-scale simplification.
   `/`, `:`, space) and computes the dynamic `viewBox` width.
   A name with an unsupported character fails loudly there;
   add the glyph to the table, never fall back to `<text>`.
+- Why drawn, not typed: the big brands draw their wordmarks.
+  Google drew Product Sans in-house (2015); Coca-Cola is
+  Spencerian hand lettering; IBM redrew City Medium; Airbnb
+  built Cereal and Netflix built Netflix Sans. An unmodified
+  retail font is generic, hard to protect, and easy to imitate.
 - Stem thickness `~3.4px` on the 64px height, stroke-linecap
-  and linejoin round, fill none on wordmark paths.
+  and linejoin round, fill none on wordmark paths. Horizontal
+  bars are 88% of vertical stems (2.99px on a 3.4px stem;
+  3.17px on a 3.6px small-master stem).
+- Overshoot: round letters (`O`, `C`, `G`, `S`, `o`, `e`, `a`)
+  overshoot cap height and baseline by 1.5% (0.4 units on the
+  26px cap); pointed letters (`A`, `V`, `W`, `Y`) by ~3%
+  (0.8 units). Flat letters sit exactly on the lines.
+- Kerning: track first (`-0.025em`), then the fixed pairs in
+  `scripts/wordmark.py` (`KERN`): `AV`/`VA` close by 2.0,
+  `To`/`Ta` by 2.0, `Wa`/`We`/`Wo`/`Yo`/`Fo` by 1.5, `AT`/`VT`/
+  `LT` by 1.0, `fi` by 1.5. Space by equal area, not equal gaps.
 - Clean circular dots on `i`/`j` (2px radius circles, centred
   on the stem axis). Balanced `-` hyphen at the x-height
   midline. Rounded or crisp geometric terminals matching the
   emblem's corner radius — never a mix of both in one wordmark.
-- Optical kerning: tight display tracking `-0.025em` is built
-  into the generator; do not add manual per-pair kerning on
-  top of it unless the blueprint for the mark names a pair.
+- One signature detail: add one ownable custom move (a cut, a
+  ligature, a terminal shape) once, repeat it at most twice.
+  The best tricks are felt, not seen.
+- Case is a brand decision: lowercase reads approachable
+  (Google, Stripe, Airbnb), all caps reads authoritative
+  (IBM, NASA). Choose it in the brief; the generator renders
+  the name exactly as given.
+- Two masters: standard above ~120px wide; small
+  (`wordmark.py --small`, tracking `0`, stem 3.6px) below it.
+  Small sizes get looser spacing and heavier hairlines, never
+  a scaled copy of the big drawing.
 - Multi-scale simplification (v2): at 512px the lockup keeps
   full detail; at 64px hairlines under 2px are removed; at
   16px the lockup is not used — the standalone mark is.

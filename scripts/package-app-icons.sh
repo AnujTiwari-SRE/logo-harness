@@ -217,8 +217,9 @@ SRC_DIR="$(dirname "$ICON")"
 if [[ -f "$SRC_DIR/lockup-horizontal-light.svg" || -f "$SRC_DIR/lockup-horizontal-dark.svg" ]]; then
   mkdir -p "$OUT/brand"
   if [[ -n "$RASTER" && "$RASTER" != "pil-fallback" ]]; then
-    [[ -f "$SRC_DIR/lockup-horizontal-light.svg" ]] && render_h "$SRC_DIR/lockup-horizontal-light.svg" 256 "$OUT/brand/lockup-horizontal-light.png" || true
-    [[ -f "$SRC_DIR/lockup-horizontal-dark.svg" ]] && render_h "$SRC_DIR/lockup-horizontal-dark.svg" 256 "$OUT/brand/lockup-horizontal-dark.png" || true
+    for lk in lockup-horizontal-light lockup-horizontal-dark lockup-horizontal-light-small lockup-horizontal-dark-small; do
+      [[ -f "$SRC_DIR/$lk.svg" ]] && render_h "$SRC_DIR/$lk.svg" 256 "$OUT/brand/$lk.png" || true
+    done
   fi
   if [[ "$RASTER" == "pil-fallback" ]]; then
     echo "package-app-icons: lockup PNGs use the flat PIL fallback (install resvg for exact renders)"

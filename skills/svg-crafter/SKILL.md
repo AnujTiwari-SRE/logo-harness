@@ -55,3 +55,9 @@ Mirrored in `skills/svg-crafter/blueprints/` (18 files:
   `lockup-horizontal-mono.svg`) using pure `<path>` wordmarks
   from `scripts/wordmark.py`, alongside the standalone mark.
   Never raw `<text>` in a lockup.
+
+## Wordmark (research-grounded)
+- Generate the small master lockups too
+  (`lockup-horizontal-{light,dark}-small.svg`) via
+  `wordmark.py --small` whenever the lockup will appear
+  under ~120px wide (navbar, mobile header).

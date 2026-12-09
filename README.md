@@ -1,8 +1,10 @@
 # logo-harness
 
-Clean, lightweight, mathematically gridded SVG logos, monograms,
+Clean, lightweight, mathematically gridded SVG logos,
 favicons, OS application icons, and theme-adaptive vector
-illustrations — for any AI coding agent.
+illustrations — for any AI coding agent. No monograms: a single
+letter is not a deliverable; the harness builds an abstract
+symbol plus a full custom wordmark instead.
 
 AI-generated logos usually fail in predictable ways: bloated
 base64 raster images inside `.svg` wrappers, hairline strokes
@@ -32,7 +34,7 @@ It mirrors the architecture of `frontend-ui-harness`.
 - Illustrations adapt Light/Dark automatically via
   `var(--*)` OKLCH tokens with safe fallbacks.
 - 10 calibrated OKLCH palettes, max 3 colours per mark.
-- 27 auto-routed blueprints + a router that loads them for
+- 26 auto-routed blueprints + a router that loads them for
   you. You ask for a logo, an icon, or a scene; the harness
   picks the geometry.
 - One command packages complete icon bundles for web, Linux,
@@ -70,7 +72,7 @@ Windows (PowerShell): use `scripts/install-kit.ps1`,
 - `core/GRID-SYSTEM.md` — G2 squircle, viewBox, safe-zone math.
 - `core/ILLUSTRATION-SYSTEM.md` — theme-adaptive scenes.
 - `core/palettes/` — 10 OKLCH palettes (`.json` + `.css`).
-- `core/blueprints/` — `ROUTER.md` + 27 blueprints (`00`–`26`).
+- `core/blueprints/` — `ROUTER.md` + 26 blueprints (`00`, `02`–`26`). Blueprint `01` (monogram) was removed — a single letter is not a deliverable.
 - `core/integrations/` — web, React, Vue/Svelte/Astro,
   desktop, mobile wiring guides.
 - `core/prompts/` — architect, crafter, and review prompts.

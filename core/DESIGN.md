@@ -117,20 +117,34 @@ and 256px on `#FAFAFA` and `#111318` without clipping or a
 centroid skew above 12%. See `verification/visual-checklist.md`.
 
 ## 10. Custom Geometric Wordmarks (Zero Raw `<text>` Fallback Bugs)
-- Wordmark lockups (`viewBox="0 0 240 64"`) construct every letter
-  as a custom geometric `<path>`: stems, bowls, and diagonals on
-  the 28px cap-height grid, cap top `y=12`, baseline `y=40`.
-- Optical stroke-width compensation: horizontal bars are ~88% of
-  vertical stems (for example a 3.5px stem takes a 3.08px bar).
-- Round bowls overshoot the baseline and cap-height by 1.5%
-  (0.42px on a 28px cap), so `O`, `C`, `G`, `S` read the same
-  height as flat-topped letters.
-- Optical kerning pairs are fixed per pair in the blueprint
-  (for example `A` followed by `V` closes by 2px, `L` followed
-  by `T` closes by 1px). Never rely on a renderer's kerning.
-- The wordmark is drawn with `fill="none"` stroked paths or
-  with filled paths, never with `<text>`, never with a webfont.
-  A lockup file containing `<text>` fails the wordmark rule.
+Full system: `core/WORDMARK-SYSTEM.md` (research: Google Product
+Sans, Coca-Cola Spencerian lettering, IBM City Medium redrawn,
+Airbnb Cereal, Netflix Sans, Stripe lowercase wordmark).
+- Wordmark lockups construct every letter as a custom geometric
+  `<path>` on the 26px cap-height grid (cap top `y=19`, baseline
+  `y=45`, x-height 20px). A wordmark is drawn lettering, never a
+  typed retail font — an unmodified font is generic, hard to
+  protect, and easy to imitate.
+- Optical stroke-width compensation: horizontal bars are 88% of
+  vertical stems (3.4px stem takes a 2.99px bar; 3.6px stem
+  takes a 3.17px bar). Round letters take tighter bearings.
+- Overshoot: round letters (`O`, `C`, `G`, `S`, `o`, `e`, `a`)
+  overshoot cap/baseline by 1.5% (0.4 units on a 26px cap);
+  pointed letters (`A`, `V`, `W`, `Y`) by ~3% (0.8 units).
+  Flat letters sit exactly on the lines.
+- Optical kerning pairs are fixed in `scripts/wordmark.py`
+  (`KERN`): `AV`/`VA` close by 2.0, `To`/`Ta` by 2.0,
+  `Wa`/`Yo`/`Fo` by 1.5. Track first (`-0.025em`), then kern.
+  Never rely on a renderer's kerning. Spacing is judged by
+  equal area, not equal gaps.
+- Two masters: standard (tracking `-0.025em`, stem 3.4px) and
+  small (`--small`: tracking `0`, stem 3.6px) for lockups shown
+  under ~120px wide. Never scale one drawing everywhere.
+- Case is a brand decision (lowercase = approachable, all caps
+  = authority), chosen in the brief, not in the SVG.
+- Names beyond ~10–12 characters get a shortened wordmark or
+  lean on the symbol — never initials, never a shrunken
+  wordmark squeezed into a fixed width.
 
 ## 11. Tactile Rim-Light & Depth Spec (App Icons Only)
 For full-colour OS launcher icons (`icon-master.svg`) only, layer:

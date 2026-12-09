@@ -46,6 +46,14 @@ rules:
     `viewBox="0 0 <W> 64"`, pure `<path>` wordmarks, never
     raw `<text>`), unless the user says "icon only /
     no wordmark". See blueprint `03` and `scripts/wordmark.py`.
+13. Monogram / lettermark is removed (blueprint 01 deleted):
+    a single letter is not a deliverable. Route monogram
+    requests to `02` (abstract symbol) + `03` (wordmark).
+14. Wordmark craft follows `core/WORDMARK-SYSTEM.md`:
+    drawn lettering (never a typed font), overshoot 1.5%
+    round / ~3% pointed, bars 88% of stems, fixed kerning
+    pairs in `scripts/wordmark.py`, plus a `--small` master
+    for lockups under ~120px wide.
 
 ## Workflow (in order, every brand task)
 0. HYDRATE / INIT: on an existing repo, `skills/brand-hydrate`
@@ -108,6 +116,7 @@ rules:
 - `starters/illustration-pack-starter/` — 4 theme-adaptive scenes.
 - `verification/visual-checklist.md` — human eye checks.
 - `scripts/wordmark.py` — geometric wordmark generator.
+- `core/WORDMARK-SYSTEM.md` — wordmark research & rules.
 
 ## Bottom priority (re-read before finishing)
 Pure vector. Under budget. Three variants. On grid.

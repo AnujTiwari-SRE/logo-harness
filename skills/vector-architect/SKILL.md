@@ -47,3 +47,9 @@ The brief (<= 15 lines), `core/blueprints/ROUTER.md`,
   for the horizontal lockup before any SVG XML is written.
   `W = 94 + wordmarkAdvanceWidth`, rounded to the nearest
   integer. Get the numbers from `scripts/wordmark.py`.
+
+## Wordmark (research-grounded)
+- The plan must name the overshoot values (1.5% round,
+  ~3% pointed), the kerning pairs from `scripts/wordmark.py`
+  (`KERN`), the 88% bar-to-stem ratio, and whether the
+  lockup needs the `--small` master (shown under ~120px).

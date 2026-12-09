@@ -59,6 +59,41 @@ function svgBBox(text) {
   }
   return { minX: minX === Infinity ? 0 : minX, maxX: maxX === -Infinity ? 0 : maxX };
 }
+// Wordmark-only bounds: only <path> elements (the emblem is a
+// <polygon>/<circle>), so overshoot is measured on the letters.
+function wordmarkBBox(text) {
+  let minY = Infinity, maxY = -Infinity;
+  for (const m of text.matchAll(/<path[^>]*d="([^"]+)"/g)) {
+    const tokens = m[1].match(/[A-Za-z]|-?\d*\.?\d+/g) || [];
+    let cmd = null, cx = 0, cy = 0, i = 0;
+    const arity = { M: 2, L: 2, T: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, A: 7, Z: 0 };
+    while (i < tokens.length) {
+      const t = tokens[i];
+      if (/[A-Za-z]/.test(t)) { cmd = t; i++; continue; }
+      const a = arity[cmd ? cmd.toUpperCase() : "L"] || 2;
+      const group = tokens.slice(i, i + a).map(Number);
+      const rel = cmd && cmd === cmd.toLowerCase();
+      const startY = cy;
+      const ys = [];
+      if (cmd && cmd.toUpperCase() === "A") {
+        cy = group[6] + (rel ? startY : 0); ys.push(cy);
+      } else if (cmd && cmd.toUpperCase() === "H") {
+        // horizontal: y unchanged
+      } else if (cmd && cmd.toUpperCase() === "V") {
+        cy = group[0] + (rel ? startY : 0); ys.push(cy);
+      } else {
+        for (let j = 1; j < group.length; j += 2) {
+          const ny = group[j] + (rel ? startY : 0); ys.push(ny); cy = ny;
+        }
+      }
+      for (const y of ys) { if (y < minY) minY = y; if (y > maxY) maxY = y; }
+      i += a;
+      if (cmd === "M") cmd = "L";
+      if (cmd === "m") cmd = "l";
+    }
+  }
+  return { minY: minY === Infinity ? 0 : minY, maxY: maxY === -Infinity ? 0 : maxY };
+}
 function banned(text) {
   const hits = [];
   if (/<image/i.test(text)) hits.push("<image>");
@@ -149,6 +184,26 @@ for (const file of files) {
     else checks.push({ rule: "lockup: aspect ratio >= 1.8", pass: true, aspect: vb[2] / vb[3] });
     if (!noText) { checks.push({ rule: "lockup: no raw <text>", pass: false }); failures++; }
     else checks.push({ rule: "lockup: no raw <text>", pass: true });
+    // Optical overshoot: when the name has a round or pointed letter,
+    // some wordmark path must extend past the cap line (y=19) or the
+    // baseline (y=45). Round letters overshoot 1.5%, pointed ~3%.
+    const nameM = text.match(/aria-label="([^"]*?) horizontal lockup/);
+    const wmName = nameM ? nameM[1] : "";
+    if (/[OCGSAVWYoecags08963]/.test(wmName)) {
+      const wm = wordmarkBBox(text);
+      const overshoot = wm.minY < 19 || wm.maxY > 45;
+      if (!overshoot) { checks.push({ rule: "lockup: optical overshoot present (round/pointed letters past cap/baseline)", pass: false, minY: wm.minY, maxY: wm.maxY }); failures++; }
+      else checks.push({ rule: "lockup: optical overshoot present (round/pointed letters past cap/baseline)", pass: true, minY: wm.minY, maxY: wm.maxY });
+    }
+    // Stroke contrast: when the name has a horizontal bar (A, E, F,
+    // H, T, e, f, t, hyphen, z), the bars must be 88% of the stems
+    // (2.99px on a 3.4px stem, 3.17px on a 3.6px small-master stem).
+    if (/[AEFHTZeftzI-]/.test(wmName)) {
+      const hasBar = /stroke-width="(2\.99|3\.17)"/.test(text);
+      const hasStem = /stroke-width="(3\.4|3\.6)"/.test(text);
+      if (!hasBar || !hasStem) { checks.push({ rule: "lockup: horizontal bars 88% of vertical stems", pass: false, hasBar, hasStem }); failures++; }
+      else checks.push({ rule: "lockup: horizontal bars 88% of vertical stems", pass: true });
+    }
   }
   const wcagPass = Math.max(wcag[LIGHT].best, wcag[DARK].best) >= 3.0 &&
     (!isLockup || Math.max(wcag[LIGHT].best, wcag[DARK].best) >= 4.5);

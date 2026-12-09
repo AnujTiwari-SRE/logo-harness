@@ -43,3 +43,9 @@ A directory of SVGs, usually after asset-exporter.
   light and dark canvases at 32px and 64px height: the
   rightmost wordmark path must not exceed `viewBox.width - 8`
   and left/right margins must balance within 10%.
+
+## Wordmark (research-grounded)
+- Verify the overshoot and stroke-contrast checks in
+  `verify-brand.mjs`: round/pointed letters must extend
+  past cap/baseline, and horizontal bars must be 88% of
+  vertical stems (2.99px on a 3.4px stem, 3.17px on 3.6px).

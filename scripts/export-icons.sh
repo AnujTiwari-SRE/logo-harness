@@ -49,11 +49,11 @@ if [[ "$RASTER" == "magick" ]]; then
   magick "$DIR/favicon-16x16.png" "$DIR/favicon-32x32.png" "$DIR/favicon.ico" 2>/dev/null || true
 fi
 # Mandatory horizontal lockups: @4x PNGs (256px height) into dist/brand/.
-if [[ -f "$DIR/lockup-horizontal-light.svg" || -f "$DIR/lockup-horizontal-dark.svg" ]]; then
-  mkdir -p "$DIR/dist/brand"
-  [[ -f "$DIR/lockup-horizontal-light.svg" ]] && render_file "$DIR/lockup-horizontal-light.svg" 256 "$DIR/dist/brand/lockup-horizontal-light.png" || true
-  [[ -f "$DIR/lockup-horizontal-dark.svg" ]] && render_file "$DIR/lockup-horizontal-dark.svg" 256 "$DIR/dist/brand/lockup-horizontal-dark.png" || true
-  echo "export-icons: lockup PNGs written to $DIR/dist/brand/"
-fi
+for lk in lockup-horizontal-light lockup-horizontal-dark lockup-horizontal-light-small lockup-horizontal-dark-small; do
+  if [[ -f "$DIR/$lk.svg" ]]; then
+    mkdir -p "$DIR/dist/brand"
+    render_file "$DIR/$lk.svg" 256 "$DIR/dist/brand/$lk.png" || true
+  fi
+done
 [[ -f "$DIR/site.webmanifest" ]] || echo '{"name":"Brand","short_name":"Brand","display":"standalone","theme_color":"#2563EB","background_color":"#FAFAFA","icons":[{"src":"/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"/icon-512.png","sizes":"512x512","type":"image/png"}]}' > "$DIR/site.webmanifest"
 echo "export-icons: wrote 16/32/180/192/512/1024 PNGs to $DIR"

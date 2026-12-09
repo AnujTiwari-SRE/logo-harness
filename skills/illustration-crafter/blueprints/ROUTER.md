@@ -37,7 +37,7 @@ explicitly says "icon only / no wordmark".
 ## Routing table
 | User asks for | Load (after 00) |
 | --- | --- |
-| logo, brand mark, monogram, initials, lettermark | 01 |
+| logo, brand mark | 02 |
 | abstract symbol, SaaS emblem, tech mark | 02 |
 | wordmark, horizontal lockup, emblem + name | 03 |
 | macOS app icon, iOS app icon, app icon, squircle | 04 |
@@ -63,6 +63,17 @@ explicitly says "icon only / no wordmark".
 | cloud, SRE, incident console, networking, containers | 24 |
 | desktop OS, window manager, file explorer, editor | 25 |
 | mobile consumer app, iOS/Android SaaS, warm mark | 26 |
+
+## Removed: monogram / lettermark (blueprint 01 deleted)
+A single letter or a set of initials is **not a deliverable** in
+this harness. A simple lettermark is the weakest ownable mark:
+it is generic, hard to protect, and says nothing about the brand
+(a single letter cannot carry a name, a promise, or a story).
+Requests for a monogram, initials, or a 1–2 character logo route
+to `02` (abstract symbol) + `03` (full wordmark) instead — the
+symbol does the compact work (favicon, avatar, app icon) and the
+wordmark does the naming. If a name is long, shorten the wordmark
+or lean on the symbol; never compress the brand into initials.
 
 ## Defaults when the user says nothing
 - Palette: `cobalt-systems` (`oklch(0.55 0.18 260)`).

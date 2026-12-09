@@ -42,3 +42,13 @@ places the mark must live (web, iOS, Android, Linux, print).
   deliverables table, alongside `mark-{light,dark,mono}.svg`.
 - Only omit the lockups when the user explicitly says
   "icon only / no wordmark".
+
+## Wordmark (research-grounded)
+- Case is a brand decision: lowercase = approachable
+  (Google, Stripe, Airbnb), all caps = authority (IBM).
+  Record the case in the brief; the generator renders the
+  name exactly as given.
+- Name length: names beyond ~10-12 characters get a
+  shortened wordmark or lean on the symbol. Never initials
+  (monogram is removed from this harness) and never a
+  shrunken wordmark squeezed into a fixed width.

@@ -14,7 +14,7 @@ never has to guess a coordinate or invent a rule.
   every export derived from them, unless a later blueprint
   for the same mark explicitly narrows it.
 - It does not apply to a different kind of mark. If the user
-  asks for two kinds (for example a monogram and an app icon),
+  asks for two kinds (for example a symbol mark and an app icon),
   load both blueprints and keep their viewBoxes separate.
 - When in doubt, load this blueprint and `00-vector-craft-baseline.md`
   together. The baseline always wins on a conflict.
