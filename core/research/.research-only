@@ -1,0 +1,5 @@
+Reference files only. SVGs under this directory are real third-party
+brand wordmarks kept byte-identical as measurement references for
+core/research/wordmarks/MEASUREMENTS.md — they are not harness output,
+so lint-svg.sh and the stop-gate skip them. Do not edit them, do not
+ship them as brand assets, and do not add harness SVGs here.
