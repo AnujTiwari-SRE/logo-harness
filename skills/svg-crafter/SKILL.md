@@ -1,21 +1,29 @@
 ---
 name: svg-crafter
-description: Write hand-crafted, coordinate-rounded, accessible SVG files: logo-light.svg, logo-dark.svg, logo-mono.svg, icon.svg, and favicon.svg.
+description: Stage 4 craft — write hand-crafted, coordinate-rounded, accessible SVG files (logo-light/dark/mono, icon, favicon) with the mandatory optical correction pass, custom letterform modification, and negative-space mode.
 ---
 
 # svg-crafter
 
-## Drawing-with-Thought pipeline — Stage 3: Primitive Assembly & True Boolean Compilation
-This skill is Stage 3 of the 5-stage pipeline (see
-`skills/README.md`). Build from clean geometric primitives
-(`<circle>`, `<rect>`, `<polygon>`, arc commands), never
-freehand multi-node cubic Bezier guessing.
+## Pipeline — Stage 4 (craft half): primitive assembly, true booleans, optical pass
+This skill is the craft half of Stage 4 (0 hydrate, 1 brief,
+2 concepts, 3 diverge/eliminate, 4 architect+craft, 5 export,
+6 verify, 7 present; see `skills/README.md`). Build from clean
+geometric primitives (`<circle>`, `<rect>`, `<polygon>`, arc
+commands), never freehand multi-node cubic Bezier guessing.
+Craft serves the locked concept sentence and feeling profile
+in `brand-brief.json` / `concepts.json`; if the geometry stops
+carrying the feeling, stop and return to the architect — do
+not polish a wrong-feeling mark into a clean wrong mark.
 
 ## When to use
-Third, after vector-architect has fixed the geometry.
+Stage 4, after vector-architect has fixed the geometry.
 ## Inputs
-The architect's blueprint, the palette tokens, and the
-blueprints mirrored in `skills/svg-crafter/blueprints/`.
+The architect's blueprint (concept sentence, feeling words,
+actual ratios), the palette tokens, and the blueprints mirrored
+in `skills/svg-crafter/blueprints/`. Read
+`references/construction-and-optical-craft.md` and
+`references/feeling-meaning-identity.md` before crafting.
 ## Boolean & outline rules (mandatory)
 - **Ban fake background cutouts:** never place a white
   (`#fff` / `white`) or background-coloured shape on top
@@ -100,3 +108,85 @@ Mirrored in `skills/svg-crafter/blueprints/` (18 files:
   `24px` stacked (`2.0:1`). `outline-text.mjs` fails
   loudly if no font outliner is available — it never
   falls back to hand-drawn paths.
+
+## Optical correction pass (mandatory checklist, with numbers)
+Run on every mark and wordmark before export; re-check at 32px
+and 256px (a shift that helps at 256px and hurts at 32px is
+removed). Full rationale: `references/construction-and-optical-craft.md` §2.
+- [ ] Overshoot: round forms 1–3% beyond flat cap/baseline
+      (O ~3%); pointed apexes ~5% (A). Identical overshoots
+      across one mark.
+- [ ] Horizontals thinned ~6–10% against vertical stems
+      (crossbars, bars, rules read heavier than verticals).
+- [ ] Triangle/play forms optically centred by incircle,
+      shifted toward apex ~5–8% of width (house +4% to +6% X,
+      confirmed by eye at 32px); round forms +1% up;
+      asymmetric forms centred by mass centroid.
+- [ ] Every counter/aperture wider than the primary stroke
+      width (house minimum gap `>= 1.25x` stroke), so nothing
+      fills in at ≤24px or in one colour.
+- [ ] Tight junctions tapered / ink-trapped in the small-size
+      variant (facet necks, v apex, k join, n crotch);
+      subtle or absent in the master.
+- [ ] Reversed/dark variant checked for light spread: thicker
+      forms / wider counters where white-on-dark reads thin.
+      Same silhouette, adjusted weight — never a different mark.
+- [ ] Wordmark manually optically kerned: equal felt negative
+      space per pair, GPOS as starting point only, checked at
+      lockup and navbar sizes; adjustments recorded in
+      `authorship-trail.json` (`scripts/authorship-trail.mjs`).
+
+## Custom letterform modification (mandatory for wordmarks)
+- Modify 1–3 letters so the name is ownable: terminal cut,
+  joined pair, or negative-space interaction, tied to the
+  concept sentence. One idea — not decoration on every letter.
+- Apply the modification to the real font outlines from
+  `scripts/outline-text.mjs` (boolean cut/join on filled glyph
+  paths). Never hand-write letter paths, never raw `<text>`;
+  counters stay true holes (gate 8).
+- Check the font licence permits logo use + outline
+  modification before shipping; record font, weight, licence,
+  and each modification in `authorship-trail.json` via
+  `scripts/authorship-trail.mjs`. An unmodified typed wordmark
+  is copyable and is not finished.
+
+## Negative-space mode (procedure + discoverability self-test)
+- Search every adjacent letter pair (both cases) and every
+  shape pair in the symbol for a hidden second reading;
+  adjust spacing/terminals/overlap to sharpen it. The reading
+  must tie to the brand's meaning (FedEx arrow = speed/
+  precision; Toblerone bear = Bern; LSO conductor).
+- Craft it as true transparency (boolean/evenodd/mask), never
+  a paint-over. See `references/construction-and-optical-craft.md` §4.
+- Discoverability self-test before export: show the mark
+  without explanation — second reading noticed on second look
+  (not instantly, not never), impossible to unsee once seen.
+  Record the reading and score in `scores.json`; a reading
+  nobody finds unaided is cut, not explained louder.
+
+## Timelessness filter (self-check)
+Penalise and remove unless the concept sentence earns them:
+gradient meshes, geometric sans + leaf, swoosh, drop shadows
+(banned in marks/icons outright — no `<filter>`), ultra-thin
+strokes. The mark must survive as flats, in mono `currentColor`,
+and at 16px. Record any kept trend marker + justification in
+`scores.json` (Stage 6 gate 10 re-checks).
+
+## Small-size simplified variant (craft it, don't just scale)
+- Design small first: the favicon/small variant is a redrawn
+  simplification — thicker strokes, fewer details/facets,
+  counters/apertures wider than stroke width, tapered/ink-
+  trapped junctions, no hairlines, no accents that vanish.
+- Test at actual 16px and 32px, light and dark, before export.
+  If the small variant needs colour or a label to read, redraw
+  it bolder; never ship a scaled-down master as the favicon.
+
+## Wordmark craft (wordmark-system.md)
+Wordmark-first is the default path. Customise 1–2 letters only, from
+the ranked menu (terminal cut, tilt 5–12°, shift, join, negative
+space, arch, coarse stripes, colour split, square dot) via
+`outline-text.mjs --customise`; typed-font output fails font-typing
+distance. Derive the compact symbol from a wordmark letter
+(`outline-text.mjs --compact`) with optical weight increase. Ban
+evolution-unsafe cores: gradients/shadows/bevels/thin stripes/
+swoosh-wraps/product-literal detail.

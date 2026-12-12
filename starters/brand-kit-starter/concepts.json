@@ -1,0 +1,136 @@
+{
+  "candidates": [
+    {
+      "conceptSentence": "A rising chevron path ending in a destination dot: momentum you can see, arrival you can trust.",
+      "id": "c01",
+      "literalness": 0.3,
+      "metaphorFamily": "path",
+      "nouns": [
+        "chevron",
+        "dot"
+      ],
+      "path": "wordmark-first",
+      "customisations": [
+        "tilt:4:-8"
+      ],
+      "wordmarkControls": {
+        "case": "title",
+        "trackingEm": -0.025,
+        "weight": "semibold",
+        "construction": "geometric"
+      }
+    },
+    {
+      "conceptSentence": "A needle settling north inside an open ring: orientation without anxiety.",
+      "id": "c02",
+      "literalness": 0.4,
+      "metaphorFamily": "navigation",
+      "nouns": [
+        "compass",
+        "needle"
+      ],
+      "path": "wordmark-first",
+      "customisations": [
+        "tilt:4:-8"
+      ],
+      "wordmarkControls": {
+        "case": "title",
+        "trackingEm": -0.025,
+        "weight": "semibold",
+        "construction": "geometric"
+      }
+    },
+    {
+      "conceptSentence": "A single beam sweeping a harbour arc: candour that finds problems early.",
+      "id": "c03",
+      "literalness": 0.35,
+      "metaphorFamily": "light",
+      "nouns": [
+        "lighthouse",
+        "beam"
+      ],
+      "secondReading": "beam negative space forms an upward arrow",
+      "path": "wordmark-first",
+      "customisations": [
+        "tilt:4:-8"
+      ],
+      "wordmarkControls": {
+        "case": "title",
+        "trackingEm": -0.025,
+        "weight": "semibold",
+        "construction": "geometric"
+      }
+    }
+  ],
+  "elimination": {
+    "final": "c01",
+    "rounds": [
+      {
+        "cut": 0,
+        "kept": 3,
+        "reason": "Starter example: a real run diverges 50-100 candidates across families, cuts to ~15 in black-and-white, then 3 systems, then 1. concept-ledger.mjs will warn that this example is below the divergence target.",
+        "stage": "example-only"
+      }
+    ],
+    "shortlist15": [
+      "c01",
+      "c02",
+      "c03"
+    ],
+    "systems3": [
+      "c01",
+      "c02",
+      "c03"
+    ]
+  },
+  "mindMap": {
+    "assured": [
+      "compass",
+      "needle",
+      "north",
+      "settled"
+    ],
+    "precise": [
+      "chevron",
+      "track",
+      "signal",
+      "grid"
+    ],
+    "warm": [
+      "harbour",
+      "lighthouse",
+      "beam",
+      "home"
+    ]
+  },
+  "nounList": [
+    "compass",
+    "needle",
+    "path",
+    "chevron",
+    "dot",
+    "harbour",
+    "lighthouse",
+    "beam",
+    "summit",
+    "flag",
+    "track",
+    "signal"
+  ],
+  "nameAnalysis": {
+    "name": "Brand",
+    "recommendedPath": "wordmark-first",
+    "symbolOnlyAllowedNow": false,
+    "opportunities": [
+      {
+        "kind": "initial-symbol",
+        "detail": "initial B promoted to compact symbol",
+        "customisation": "compact:B"
+      }
+    ],
+    "customisationShortlist": [
+      "tilt:4:-8",
+      "compact:B"
+    ]
+  }
+}

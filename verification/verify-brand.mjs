@@ -273,7 +273,10 @@ for (const file of files) {
     (!isLockup || Math.max(wcag[LIGHT].best, wcag[DARK].best) >= 4.5);
   if (!wcagPass) { checks.push({ rule: "WCAG contrast >= 3.0:1 (lockups >= 4.5:1)", pass: false, contrast: wcag }); failures++; }
   else checks.push({ rule: "WCAG contrast >= 3.0:1 (lockups >= 4.5:1)", pass: true, contrast: wcag });
-  if (/mono/i.test(file) && /#[0-9a-fA-F]{3,8}/.test(text.replace(/<style[\s\S]*?<\/style>/, ""))) {
+  // icon-mono.svg is the Android themed / iOS mono app icon: a
+  // full-bleed opaque square, deliberately hex light-on-black.
+  // The currentColor rule governs mark/lockup/wordmark mono files.
+  if (/mono/i.test(file) && file !== "icon-mono.svg" && /#[0-9a-fA-F]{3,8}/.test(text.replace(/<style[\s\S]*?<\/style>/, ""))) {
     checks.push({ rule: "mono uses currentColor only", pass: false }); failures++;
   } else if (/mono/i.test(file)) {
     checks.push({ rule: "mono uses currentColor only", pass: true });

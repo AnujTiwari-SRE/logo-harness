@@ -1,0 +1,95 @@
+{
+  "antiTraits": [
+    "playful",
+    "corporate",
+    "cold"
+  ],
+  "archetype": {
+    "primary": "Ruler",
+    "secondary": "Sage"
+  },
+  "audience": {
+    "anxieties": [
+      "losing track of commitments",
+      "looking disorganised to clients",
+      "another tool nobody adopts"
+    ],
+    "who": "Founders and ops leads at 5-50 person companies"
+  },
+  "competitors": [
+    "Notion",
+    "Asana",
+    "Monday"
+  ],
+  "contexts": [
+    "app icon",
+    "favicon 16px",
+    "web header",
+    "pitch deck cover"
+  ],
+  "exclusions": [
+    "no chat bubbles",
+    "no gears",
+    "no gradient meshes",
+    "no literal checklist"
+  ],
+  "feelingProfile": {
+    "boldSubtle": 1,
+    "calmDynamic": 1,
+    "friendlySerious": -1,
+    "premiumAccessible": 1,
+    "stablePlayful": -1,
+    "warmCold": 1
+  },
+  "feelingWords": [
+    "assured",
+    "precise",
+    "warm"
+  ],
+  "metaphorCandidates": [
+    "compass needle settling north",
+    "chevron path with a destination dot",
+    "lighthouse beam over a harbour"
+  ],
+  "name": "Brand",
+  "personalitySpectra": {
+    "boldSubtle": 1,
+    "calmDynamic": 1,
+    "playfulSerious": 1,
+    "technicalHuman": 1
+  },
+  "positioning": "For small teams drowning in tool sprawl, Brand is the workspace that keeps every project visibly on track.",
+  "story": "Example brief shipped with the starter kit. Replace every field with the real brand before drawing; this file exists to show the shape of a brief that passes validate-brief.mjs.",
+  "values": [
+    {
+      "definedAs": "every screen answers 'what is next' in under five seconds",
+      "value": "clarity"
+    },
+    {
+      "definedAs": "progress is always visible; nothing sits silently stuck",
+      "value": "momentum"
+    },
+    {
+      "definedAs": "status is honest by default, including bad news early",
+      "value": "candour"
+    }
+  ],
+  "generationPath": "wordmark-first",
+  "wordmarkControls": {
+    "case": "title",
+    "trackingEm": -0.025,
+    "weight": "semibold",
+    "construction": "geometric"
+  },
+  "customisations": [
+    "tilt:4:-8"
+  ],
+  "colourRole": "symbol-colour-neutral-wordmark",
+  "evolution": {
+    "equityCue": "rising chevron path with destination dot",
+    "simplificationPath": [
+      "remove any container, keep chevron+dot with wordmark",
+      "drop wordmark in app-icon contexts only after measured recognition >=80%"
+    ]
+  }
+}

@@ -15,8 +15,9 @@ Hard bans, enforced by `scripts/lint-svg.sh`:
 - `<foreignObject>`, `<script>`, `<iframe>`, external `href` URLs.
 - Embedded fonts, embedded raster, linked raster, CSS `@import`.
 - A `<text>` element is never used in a wordmark lockup. Wordmarks
-  are custom geometric `<path>` letterforms (see section 10), so a
-  logo never shifts or breaks on an OS without the installed font.
+  are real font outlines with 1–2 letters custom-modified (see
+  section 10 and `references/wordmark-system.md`), so a logo never
+  shifts or breaks on an OS without the installed font.
   `<text>` is allowed only for labels inside an isometric diagram
   or an illustration, where the blueprint names it.
 
@@ -50,9 +51,11 @@ for the mark; the wordmark may add the neutral text colour only.
   Cobalt Systems primary, for example. Hex equivalents in the
   JSON files exist only for tools that cannot read OKLCH.
 
-## 5. Mandatory 6-File Logo Deliverable
-Every logo ships as six synchronised vector files (plus PNG
-exports), same emblem geometry, same wordmark geometry:
+## 5. Mandatory Logo Deliverable — Responsive Bundle
+Every logo ships as the responsive bundle from
+`scripts/export-icon-bundle.mjs` (about 40 files with records
+attached), same mark geometry, same wordmark geometry. The
+mandatory core inside it:
 **Standalone Emblem (3 variants):**
 1. `mark-light.svg` — `viewBox="0 0 64 64"` (or `512 512`),
    full-colour emblem for light surfaces.
@@ -71,11 +74,21 @@ exports), same emblem geometry, same wordmark geometry:
 6. `lockup-horizontal-mono.svg` — unified `fill="currentColor"`
    across emblem and wordmark paths, for single-colour print,
    headers, and watermarks.
-Geometry changes between variants are forbidden except for the
-explicit light/dark value swaps a blueprint names. A variant
-that re-draws the mark is a different logo. The horizontal
-lockup is mandatory on every logo or brand-identity prompt
-unless the user explicitly says "icon only / no wordmark".
+Beyond the core, the bundle carries stacked lockups,
+wordmark-only, compact symbol derived from a wordmark letter,
+mark-reversed, favicon + favicon-simplified, Android layers,
+full-bleed `icon-master.svg` + dark/tinted/mono icon variants,
+`brand-spec.json`, construction diagram, proof sheet,
+presentation page, `future-state.svg` + `evolution.json`, and
+the brief/concepts/scores/authorship-trail records. Geometry
+changes between variants are forbidden except for the explicit
+light/dark value swaps a blueprint names and the designed
+small-size simplification. A variant that re-draws the mark is
+a different logo. The horizontal lockup is mandatory on every
+logo or brand-identity prompt unless the user explicitly says
+"icon only / no wordmark". Wordmark-first is the default
+generation path; symbol-only is gated on >= 80% measured
+recognition (`references/wordmark-system.md`).
 The legacy `logo-light.svg` / `logo-dark.svg` / `logo-mono.svg`
 240x64 files are kept for compatibility; the canonical lockup
 is `lockup-horizontal-{light,dark,mono}.svg` with a dynamic
@@ -111,20 +124,27 @@ Full math lives in `core/GRID-SYSTEM.md`. The short form:
   in black on white and white on black; both must read.
 
 ## 9. Verification Is Part of the Craft
-No mark is finished until `lint-svg` passes and
-`node verification/verify-brand.mjs` renders it at 16, 32, 64,
+No mark is finished until `lint-svg` passes,
+`node verification/verify-logo.mjs` passes its 15 gates
+(`--strict` for logo/identity), feeling score and
+distinctiveness clear their bars, and
+`node verification/verify-brand.mjs` checks it at 16, 32, 64,
 and 256px on `#FAFAFA` and `#111318` without clipping or a
 centroid skew above 12%. See `verification/visual-checklist.md`.
 
-## 10. Custom Geometric Wordmarks (Zero Raw `<text>` Fallback Bugs)
-Full system: `core/WORDMARK-SYSTEM.md` (research: Google Product
-Sans, Coca-Cola Spencerian lettering, IBM City Medium redrawn,
-Airbnb Cereal, Netflix Sans, Stripe lowercase wordmark).
-- Wordmark lockups construct every letter as a custom geometric
-  `<path>` on the 26px cap-height grid (cap top `y=19`, baseline
-  `y=45`, x-height 20px). A wordmark is drawn lettering, never a
-  typed retail font — an unmodified font is generic, hard to
-  protect, and easy to imitate.
+## 10. Customised Font-Outline Wordmarks (Zero Raw `<text>` Fallback Bugs)
+Full system: `references/wordmark-system.md` (famous-company
+research: Google Product Sans, Coca-Cola Spencerian lettering,
+IBM City Medium redrawn, Airbnb Cereal, Netflix Sans, Stripe
+lowercase wordmark). Measured letterform data:
+`core/WORDMARK-SYSTEM.md`.
+- Wordmark lockups are real font outlines (bundled Plus Jakarta
+  Sans SemiBold / Space Grotesk Bold, OFL) via
+  `scripts/outline-text.mjs`, with 1–2 letters custom-modified
+  and font-typing distance > 0. Never shipped as typed: an
+  unmodified font is generic, hard to protect, easy to imitate.
+  `scripts/wordmark.py` (hand-drawn stick letters) is deprecated
+  and fails gate 8.
 - Optical stroke-width compensation: terminal bars carry the
   full stem; crossbars are 88% of vertical stems (3.4px stem
   takes a 2.99px crossbar; 3.6px stem takes a 3.17px crossbar).
@@ -134,21 +154,25 @@ Airbnb Cereal, Netflix Sans, Stripe lowercase wordmark).
   measured — see `core/research/wordmarks/MEASUREMENTS.md`);
   pointed letters (`A`, `V`, `W`, `X`, `Y`) by ~3% (0.8 units).
   Flat letters sit exactly on the lines.
-- Optical kerning pairs are fixed in `scripts/wordmark.py`
-  (`KERN`): `AV`/`VA` close by 2.0, `To`/`Ta` by 2.0,
-  `Wa`/`Yo`/`Fo` by 1.5. Track first (`-0.025em`), then kern.
-  Never rely on a renderer's kerning. Spacing is judged by
-  equal area, not equal gaps.
-- Two masters: standard (tracking `-0.025em`, stem 3.4px) and
-  small (`--small`: tracking `0`, stem 3.6px) for lockups shown
-  under ~120px wide. Never scale one drawing everywhere.
+- Optical kerning: track first (brief `wordmarkControls`), then
+  kern pairs by hand until the white areas feel equal. Spacing
+  is judged by equal area, not equal gaps.
+- Small sizes get a designed simplification (favicon-simplified:
+  thicker strokes, fewer details), never one drawing scaled
+  everywhere.
 - Case is a brand decision (lowercase = approachable, all caps
   = authority), chosen in the brief, not in the SVG.
 - Names beyond ~10–12 characters get a shortened wordmark or
   lean on the symbol — never initials, never a shrunken
   wordmark squeezed into a fixed width.
 
-## 11. Tactile Rim-Light & Depth Spec (App Icons Only)
+## 11. Tactile Rim-Light & Depth Spec — RETIRED
+Current law: `icon-master.svg` is a full-bleed 1024x1024 opaque
+square, `rx=0`, zero `<filter>`; the OS applies its own mask
+(verify-logo gate 7). No rim-light, bevel, or drop shadow on
+the icon master or any logo variant (gate 10). The v2 spec
+below is kept as history only — do not apply it.
+
 For full-colour OS launcher icons (`icon-master.svg`) only, layer:
 1. A subtle vertical OKLCH surface gradient: `+4%` top lightness
    to `-3%` bottom lightness, two stops, 180deg, on the backing.

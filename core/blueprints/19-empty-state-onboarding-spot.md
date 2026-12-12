@@ -4,9 +4,11 @@ This blueprint is a complete master prompt for one kind of mark or scene.
 Load it through `core/blueprints/ROUTER.md` and follow it in order. It is
 self-contained: viewBox, grid, palette, construction, scale, accessibility,
 and bans are all specified here, so an agent never has to guess a coordinate
-or invent a rule. It also carries the v2 refinements: G2 squircle geometry,
-rim-light depth where allowed, negative-space carving, custom geometric
-wordmarks, and multi-scale simplification.
+or invent a rule. It also carries the current refinements: full-bleed square icon
+masters (OS applies its own mask, no pre-baked squircle or
+rim-light), negative-space carving, real font-outline wordmarks
+with 1–2 customised letters, and feeling-first brief/concept
+stages before construction (see `core/AGENTS.md`).
 
 ## 1. Scope & Auto-Trigger Conditions
 - Trigger: User asks for an empty state, onboarding, 403, 404, or empty inbox illustration.
@@ -37,11 +39,11 @@ wordmarks, and multi-scale simplification.
   places. Snap to the grid named above (8px on 512, 2px on 64,
   0.5px on 24, 24px dot grid on hero scenes). A coordinate off
   the grid is a defect.
-- G2 squircle (app icons): backing uses the cubic-Bezier
-  superellipse path in `core/GRID-SYSTEM.md` section 8, never
-  an `rx` arc. Full-bleed template starts `M 114 0 L 398 0
-  C 462 0 512 50 512 114 ...` and closes at `114 0`.
-
+- Icon backing (current law): `icon-master.svg` is a full-bleed
+  1024x1024 opaque square, `rx=0`, zero `<filter>`; the OS applies
+  its own mask (verify-logo gate 7). The v2 pre-baked G2 squircle
+  backing is retired — do not draw it. Glyph safe-zone math below
+  still applies inside the square.
 ## 3. Color Palette & Light / Dark / Mono Variant Rules
 - Palette: One --primary focal accent only, rest neutrals via var(--card, #181b20) and var(--border, #2e3440). Low contrast by design, quiet, calm.
 - Tokens live in `core/palettes/*.json` and `*.css`. Use the
@@ -59,11 +61,10 @@ wordmarks, and multi-scale simplification.
 - Mono variant (`logo-mono.svg`): `fill="currentColor"` /
   `stroke="currentColor"` only. No hex, no `rgb()`, no OKLCH
   literal. The mono file must pass the lint mono rule.
-- Rim-light (app icons only): vertical OKLCH gradient `+4%`
-  top to `-3%` bottom, 1.5px rim from `#FFFFFF` (opacity `0.28`)
-  to `#FFFFFF` (opacity `0`), glyph `feDropShadow dy="4"
-  stdDeviation="6" flood-opacity="0.22"`. Mono and symbolic
-  stay 100% flat.
+- Depth effects (current law): no rim-light, bevel, or drop shadow
+  on the icon master or any logo variant — flat skeleton only
+  (verify-logo gates 7 and 10). The v2 rim-light spec is retired.
+  Mono stays 100% flat `currentColor`.
 - Maximum 3 colours per mark: 1 primary + 1 accent + 1
   neutral / backing surface. A gradient, where allowed,
   is linear, 2 stops, 135deg, and must survive as 2 flats.
@@ -94,8 +95,7 @@ wordmarks, and multi-scale simplification.
 
 ## 5. Multi-Scale Legibility (16px–512px) & Optical Adjustments
 - Scale rule: 80px wide: the focal shape reads. 160px: the accent reads. The scene must feel quiet, never busy, at every size.
-- Multi-scale simplification: 512px allows rim bevels and
-  secondary accents; 64px removes hairlines under 2px;
+- Multi-scale simplification: 512px allows secondary accents; 64px removes hairlines under 2px;
   16px simplifies to the bold primary silhouette only,
   `>= 2px` stroke equivalent, no counters under 4px.
 - Illustrations are verified at 320px and 640px on light

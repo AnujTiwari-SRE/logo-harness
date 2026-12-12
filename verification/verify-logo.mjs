@@ -34,9 +34,39 @@
 //      outlines (never stroked stick letters), and closed-counter
 //      letters (a e o p d b g R A P B D O Q) carry real inner counter
 //      holes — the count must meet the brand name's expected count.
+//   9. Reproduction (research §4/§7.11): blur/squint IoU at 64px,
+//      stroke width expressed at 16px, counter width at 16px,
+//      one-colour mono, reversed contrast, busy-background contrast,
+//      mirror IoU (informational).
+//  10. Timelessness (§7.15): no multi-stop or mixed gradients, no
+//      filters/drop shadows in mark files, no ultra-thin strokes,
+//      no lone swoosh path.
+//  11. Construction (§7.7): few repeated radii / stroke widths, actual
+//      measured ratios reported; unmeasured ratio claims in bundle
+//      docs fail unless brand-spec.json carries measuredRatios.
+//  12. Brief & feeling (§7.1/§7.5): brand-brief.json feeling words,
+//      archetype, anti-traits + scores.json feelingMatch and
+//      appropriate/distinctive/simple. Skipped on pre-upgrade bundles
+//      (no brand-brief.json/scores.json) unless --strict.
+//  13. Responsive system (§7.12): wordmark-only, favicon-simplified,
+//      reversed and dark/tinted/mono icon variants + clear-space and
+//      minimum sizes in brand-spec.json. Skipped when brand-spec.json
+//      is absent (pre-upgrade bundle) unless --strict.
+//  14. Wordmark distinctiveness (wordmark-system.md §2/§7):
+//      distinctiveness.json composite >= 55/100, font-typing distance
+//      > 0 (typed-font output fails), 1-2 letter customisations
+//      recorded. Skipped when distinctiveness.json absent unless
+//      --strict.
+//  15. Unintended readings + evolution (wordmark-system.md §9/§10):
+//      evolution.json equity cue + >=2 simplification steps,
+//      future-state.svg + compact-symbol.svg present, colour-blind
+//      contrast from distinctiveness.json. Skipped on pre-upgrade
+//      bundles unless --strict.
 //
-// Usage: node verification/verify-logo.mjs --target <bundle-dir>
+// Usage: node verification/verify-logo.mjs --target <bundle-dir> [--strict]
 //   writes verify-logo-report.json into the target dir.
+//   --strict: skipped gates (12-15 on pre-upgrade bundles) count as
+//   failures instead of being skipped.
 import { readFile, writeFile, readdir, rm } from "node:fs/promises";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
@@ -48,13 +78,22 @@ const run = promisify(execFile);
 const args = process.argv.slice(2);
 const targetIdx = args.indexOf("--target");
 if (targetIdx < 0 || targetIdx + 1 >= args.length) {
-  console.error("usage: node verification/verify-logo.mjs --target <bundle-dir>");
+  console.error("usage: node verification/verify-logo.mjs --target <bundle-dir> [--strict]");
   process.exit(2);
 }
 const TARGET = resolve(args[targetIdx + 1]);
+const STRICT = args.includes("--strict");
 const LIGHT = "#FAFAFA", DARK = "#111318";
 const results = [];
+// gate(id, ok, detail): ok true/false as before. ok === null records a
+// skipped gate ({pass: null, skipped: true}); skipped gates do not fail
+// the run unless --strict, which counts them as failures.
 function gate(id, ok, detail) {
+  if (ok === null) {
+    results.push({ gate: id, pass: STRICT ? false : null, skipped: true, detail });
+    console.log(`  [${STRICT ? "FAIL" : "SKIP"}] ${id}: ${detail}${STRICT ? " (--strict: skipped gate counted as failure)" : ""}`);
+    return;
+  }
   results.push({ gate: id, pass: ok, detail });
   console.log(`  [${ok ? "PASS" : "FAIL"}] ${id}: ${detail}`);
 }
@@ -408,6 +447,183 @@ function hasCounterHole(d) {
   return holeCells >= 2; // >= 2 cells guards against single-pixel noise
 }
 
+// --- reproduction / construction helpers (gates 9-11) ---
+function alphaGrid(img) {
+  const a = new Float64Array(img.width * img.height);
+  for (let i = 0; i < a.length; i++) a[i] = img.px[i * 4 + 3] / 255;
+  return { w: img.width, h: img.height, a };
+}
+function maskOf(grid, thresh = 0.5) {
+  const m = new Uint8Array(grid.w * grid.h);
+  for (let i = 0; i < m.length; i++) m[i] = grid.a[i] > thresh ? 1 : 0;
+  return m;
+}
+function iou(a, b) {
+  let inter = 0, union = 0;
+  for (let i = 0; i < a.length; i++) { if (a[i] && b[i]) inter++; if (a[i] || b[i]) union++; }
+  return union ? inter / union : 0;
+}
+// Squint test: box-blur the alpha mask (radius 2 at 64px), threshold at
+// 50%, IoU against the original mask. One clear silhouette survives.
+function blurIou(grid, radius = 2) {
+  const { w, h, a } = grid;
+  const blurred = new Uint8Array(w * h);
+  const win = (2 * radius + 1) ** 2;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let s = 0;
+    for (let dy = -radius; dy <= radius; dy++) for (let dx = -radius; dx <= radius; dx++) {
+      const xx = x + dx, yy = y + dy;
+      if (xx >= 0 && xx < w && yy >= 0 && yy < h) s += a[yy * w + xx];
+    }
+    blurred[y * w + x] = s / win >= 0.5 ? 1 : 0;
+  }
+  return iou(maskOf(grid), blurred);
+}
+function mirrorIou(grid) {
+  const m = maskOf(grid), flipped = new Uint8Array(m.length);
+  for (let y = 0; y < grid.h; y++) for (let x = 0; x < grid.w; x++) flipped[y * grid.w + (grid.w - 1 - x)] = m[y * grid.w + x];
+  return iou(m, flipped);
+}
+function median(nums) {
+  if (!nums.length) return null;
+  const s = [...nums].sort((x, y) => x - y);
+  return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
+}
+// Stroke-width estimate: alpha-weighted ink runs along every row and
+// column (a run's summed alpha is its effective width in px, so
+// antialiasing counts fractionally). Runs longer than 15u traverse a
+// solid mass, not a stroke, and are excluded; the median of the rest
+// is the typical stroke. Measured on the 64px render and expressed on
+// the 100-grid / at 16px, because at 16px binary runs quantise a 4u
+// ring and an 8u bracket to the same 1px and cannot tell them apart.
+// Calibration (2026-12-12): reference marks 7.4-11.7u (1.18-1.88px at
+// 16px), simframe 7.8u (1.25px); threshold 0.9px at 16px = 5.625u.
+function strokeRunsU(grid) {
+  const uPerPx = 100 / grid.w;
+  const runs = [];
+  const scan = (get, n, lines) => {
+    for (let l = 0; l < lines; l++) {
+      let s = 0, inRun = false;
+      for (let i = 0; i < n; i++) {
+        const v = get(l, i);
+        if (v > 0.02) { s += v; inRun = true; }
+        else if (inRun) { runs.push(s * uPerPx); s = 0; inRun = false; }
+      }
+      if (inRun) runs.push(s * uPerPx);
+    }
+  };
+  scan((y, x) => grid.a[y * grid.w + x], grid.w, grid.h);
+  scan((x, y) => grid.a[y * grid.w + x], grid.h, grid.w);
+  const strokeLike = runs.filter((r) => r <= 15);
+  return { medianU: median(strokeLike.length ? strokeLike : runs), runs: runs.length, strokeRuns: strokeLike.length };
+}
+// Enclosed background regions (counters) in a mask: flood-fill the
+// background from the border; what is left unfilled is enclosed.
+// Width of a counter = the smaller side of its bbox, in px.
+function counterWidths(grid) {
+  const { w, h } = grid;
+  const m = maskOf(grid);
+  const seen = new Uint8Array(w * h);
+  const stack = [];
+  for (let x = 0; x < w; x++) { stack.push(x, (h - 1) * w + x); }
+  for (let y = 0; y < h; y++) { stack.push(y * w, y * w + w - 1); }
+  while (stack.length) {
+    const i = stack.pop(), x = i % w, y = (i / w) | 0;
+    if (seen[i] || m[i]) continue;
+    seen[i] = 1;
+    if (x > 0) stack.push(i - 1);
+    if (x < w - 1) stack.push(i + 1);
+    if (y > 0) stack.push(i - w);
+    if (y < h - 1) stack.push(i + w);
+  }
+  const widths = [];
+  const counted = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i++) {
+    if (m[i] || seen[i] || counted[i]) continue;
+    let minX = w, minY = h, maxX = -1, maxY = -1;
+    const st = [i];
+    while (st.length) {
+      const j = st.pop(), x = j % w, y = (j / w) | 0;
+      if (counted[j] || m[j] || seen[j]) continue;
+      counted[j] = 1;
+      minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+      minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+      if (x > 0) st.push(j - 1);
+      if (x < w - 1) st.push(j + 1);
+      if (y > 0) st.push(j - w);
+      if (y < h - 1) st.push(j + w);
+    }
+    widths.push(Math.min(maxX - minX + 1, maxY - minY + 1));
+  }
+  return widths;
+}
+function strokeWidthsOf(svg) {
+  const vals = [];
+  for (const m of svg.matchAll(/stroke-width\s*=\s*"([0-9.]+)"/g)) vals.push(Number(m[1]));
+  for (const m of svg.matchAll(/stroke-width\s*:\s*([0-9.]+)/g)) vals.push(Number(m[1]));
+  return vals;
+}
+// Distinct arc radii (rx and ry) across all A/a commands, rounded to
+// the nearest 0.5u so 28 and 28.04 count as one repeated radius.
+function arcRadii(svg) {
+  const radii = new Set();
+  for (const m of svg.matchAll(/<path\b[^>]*\bd="([^"]*)"/g)) {
+    const tokens = m[1].match(/[A-Za-z]|-?\d*\.?\d+(?:e[-+]?\d+)?/g) || [];
+    let cmd = null, i = 0;
+    const arity = { M: 2, L: 2, T: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, A: 7, Z: 0 };
+    while (i < tokens.length) {
+      const t = tokens[i];
+      if (/[A-Za-z]/.test(t)) { cmd = t; i++; continue; }
+      const up = cmd ? cmd.toUpperCase() : "L";
+      const a = arity[up] || 2, nums = [];
+      for (let k = 0; k < a && i < tokens.length && !/[A-Za-z]/.test(tokens[i]); k++) nums.push(Number(tokens[i++]));
+      if (up === "A" && nums.length === 7) {
+        radii.add(Math.round(nums[0] * 2) / 2);
+        radii.add(Math.round(nums[1] * 2) / 2);
+      }
+      if (up === "M" && i < tokens.length && !/[A-Za-z]/.test(tokens[i])) cmd = cmd === "m" ? "l" : "L";
+    }
+  }
+  return [...radii].sort((x, y) => x - y);
+}
+// Control-point bboxes per drawn element (paths, polygons, circles,
+// ellipses, rects, lines). Arc bulges are not sampled, so a pure-arc
+// element's bbox is a lower bound — good enough for the swoosh proxy.
+function elementBboxes(svg) {
+  const clean = stripDefs(stripMasks(svg));
+  const out = [];
+  const attr = (el, name, def = 0) => {
+    const m = el.match(new RegExp(`${name}="([^"]*)"`));
+    return m ? Number(m[1]) : def;
+  };
+  for (const m of clean.matchAll(/<path\b[^>]*\bd="([^"]*)"/g)) {
+    const pts = pathPoints(m[1]);
+    if (pts.length) out.push({ kind: "path", d: m[1], ...bboxOfPoints(pts) });
+  }
+  for (const m of clean.matchAll(/<(polygon|polyline)\b[^>]*points="([^"]*)"/g)) {
+    const nums = m[2].trim().split(/[\s,]+/).map(Number);
+    const pts = [];
+    for (let i = 0; i + 1 < nums.length; i += 2) pts.push([nums[i], nums[i + 1]]);
+    if (pts.length) out.push({ kind: m[1], ...bboxOfPoints(pts) });
+  }
+  for (const m of clean.matchAll(/<circle\b[^>]*>/g)) {
+    const cx = attr(m[0], "cx"), cy = attr(m[0], "cy"), r = attr(m[0], "r");
+    out.push({ kind: "circle", minX: cx - r, minY: cy - r, maxX: cx + r, maxY: cy + r });
+  }
+  for (const m of clean.matchAll(/<ellipse\b[^>]*>/g)) {
+    const cx = attr(m[0], "cx"), cy = attr(m[0], "cy"), rx = attr(m[0], "rx"), ry = attr(m[0], "ry");
+    out.push({ kind: "ellipse", minX: cx - rx, minY: cy - ry, maxX: cx + rx, maxY: cy + ry });
+  }
+  for (const m of clean.matchAll(/<rect\b[^>]*>/g)) {
+    const x = attr(m[0], "x"), y = attr(m[0], "y"), w = attr(m[0], "width"), h = attr(m[0], "height");
+    out.push({ kind: "rect", minX: x, minY: y, maxX: x + w, maxY: y + h });
+  }
+  for (const m of clean.matchAll(/<line\b[^>]*>/g)) {
+    out.push({ kind: "line", minX: Math.min(attr(m[0], "x1"), attr(m[0], "x2")), minY: Math.min(attr(m[0], "y1"), attr(m[0], "y2")), maxX: Math.max(attr(m[0], "x1"), attr(m[0], "x2")), maxY: Math.max(attr(m[0], "y1"), attr(m[0], "y2")) });
+  }
+  return out;
+}
+
 // --- main ---
 console.log(`verify-logo: target ${TARGET}`);
 const resvgBin = await findResvg();
@@ -579,7 +795,305 @@ try {
   }
 }
 
-const failed = results.filter((r) => !r.pass);
-await writeFile(join(TARGET, "verify-logo-report.json"), JSON.stringify({ target: TARGET, pass: failed.length === 0, results }, null, 2) + "\n");
-console.log(`verify-logo: ${results.length - failed.length}/${results.length} gates pass` + (failed.length ? ` — FAILED: ${failed.map((f) => f.gate).join(", ")}` : " — ALL PASS"));
+// Gate 9 — reproduction: blur/squint, stroke & counter width at 16px,
+// one-colour, reversed, busy background, mirror balance (info only).
+// Calibration 2026-12-12 on the 4 reference bundles + brands/simframe:
+// blur IoU 0.89-0.97, stroke 7.4-11.7u, busy best-variant 1.98-3.84.
+let reproSpanU = null; // measured mark span, reused by gate 11
+{
+  const monoSvg = await read("mark-mono.svg");
+  if (!monoSvg) { gate("9-reproduction", false, "mark-mono.svg missing"); }
+  else {
+    const problems = [], notes = [];
+    const img64 = await render(resvgBin, join(TARGET, "mark-mono.svg"), 64);
+    const img16 = await render(resvgBin, join(TARGET, "mark-mono.svg"), 16);
+    const g64 = alphaGrid(img64), g16 = alphaGrid(img16);
+    const bb64 = inkBbox(img64);
+    if (bb64) reproSpanU = { w: (bb64.w * 100) / 64, h: (bb64.h * 100) / 64 };
+    // (a) blur/squint
+    const bIou = blurIou(g64, 2);
+    notes.push(`blur IoU ${bIou.toFixed(2)} (need >= 0.55)`);
+    if (bIou < 0.55) problems.push(`blur/squint IoU ${bIou.toFixed(2)} < 0.55 — silhouette does not survive squinting`);
+    // (b) stroke width, median alpha-weighted run (see strokeRunsU)
+    const stroke = strokeRunsU(g64);
+    const strokePx16 = stroke.medianU === null ? null : stroke.medianU / 6.25; // 100u -> 16px
+    notes.push(`stroke median ${stroke.medianU === null ? "n/a" : stroke.medianU.toFixed(1) + "u"} = ${strokePx16 === null ? "n/a" : strokePx16.toFixed(2) + "px"} at 16px (need >= 0.90px; ${stroke.strokeRuns}/${stroke.runs} stroke-like runs)`);
+    if (strokePx16 === null || strokePx16 < 0.9) problems.push(`stroke median ${strokePx16 === null ? "unmeasurable" : strokePx16.toFixed(2) + "px at 16px"} < 0.90px — strokes vanish at favicon size`);
+    // (c) counter width at 16px
+    const counters = counterWidths(g16);
+    if (counters.length === 0) notes.push("counters at 16px: none enclosed (pass)");
+    else {
+      const minCounter = Math.min(...counters);
+      notes.push(`counters at 16px: ${counters.length} enclosed, smallest width ${minCounter}px (need >= 1px)`);
+      if (minCounter < 1) problems.push(`smallest counter width ${minCounter}px < 1px at 16px`);
+    }
+    // (d) one-colour: mark-mono.svg paints with currentColor only
+    const paintTokens = [];
+    for (const m of monoSvg.matchAll(/(?:fill|stroke)\s*=\s*"([^"]*)"/g)) paintTokens.push(m[1].trim());
+    for (const m of monoSvg.matchAll(/(?:fill|stroke)\s*:\s*([^;"]+)/g)) paintTokens.push(m[1].trim());
+    for (const m of monoSvg.matchAll(/stop-color\s*=\s*"([^"]*)"/g)) paintTokens.push(m[1].trim());
+    const badPaint = paintTokens.filter((t) => t !== "currentColor" && t !== "none");
+    if (badPaint.length || !paintTokens.includes("currentColor")) problems.push(`mark-mono.svg is not currentColor-only (paint: ${[...new Set(paintTokens)].join(", ") || "none"})`);
+    else notes.push("mono currentColor-only");
+    // (e) reversed + (f) busy background. Mid-grey is neither a light
+    // nor a dark surface: on a busy background you deploy whichever
+    // shipped variant reads, so (f) passes if the light primary OR
+    // the dark primary clears 1.8:1 on #808080. The mono variant is
+    // excluded — black-on-grey would trivialise the test. (SimFrame's
+    // light primary #0D9488 is 1.05:1 on mid-grey; its dark primary
+    // #2DD4BF is 2.12:1 — the mark survives, the light variant does
+    // not belong on grey.)
+    const primary = mostFrequentFill(mark);
+    const hex = primary ? toHex(primary) : null;
+    const darkSvg = await read("mark-dark.svg");
+    const primaryDark = darkSvg ? mostFrequentFill(darkSvg) : null;
+    const hexDark = primaryDark ? toHex(primaryDark) : null;
+    if (!darkSvg) notes.push("reversed: no mark-dark.svg (sub-check skipped)");
+    else if (!hexDark) problems.push(`reversed: mark-dark.svg primary "${primaryDark}" not a convertible colour`);
+    else {
+      const cd = contrast(hexDark, DARK);
+      notes.push(`reversed ${primaryDark} ${cd.toFixed(2)}:1 on ${DARK} (need >= 3)`);
+      if (cd < 3) problems.push(`reversed contrast ${cd.toFixed(2)}:1 < 3:1 on ${DARK}`);
+    }
+    const busyLight = hex ? contrast(hex, "#808080") : null;
+    const busyDark = hexDark ? contrast(hexDark, "#808080") : null;
+    const busyBest = Math.max(busyLight ?? 0, busyDark ?? 0);
+    // Saturated mid-tone primaries (e.g. #2563EB at 1.31:1) cannot
+    // clear 1.8:1 on mid-grey in either variant; professional practice
+    // deploys the mono/reversed variant on busy backgrounds. So (f)
+    // hard-fails only when the colour variants miss AND the system
+    // ships no escape variant (mono + reversed/dark). The numbers are
+    // always printed — a weak colour variant stays visible.
+    const reversedSvg = await read("mark-reversed.svg");
+    const hasEscapeVariant = Boolean(monoSvg && (reversedSvg || darkSvg));
+    notes.push(`busy #808080: light primary ${busyLight === null ? "n/a" : busyLight.toFixed(2) + ":1"}${darkSvg ? `, dark primary ${busyDark === null ? "n/a" : busyDark.toFixed(2) + ":1"}` : ""}, best ${busyBest.toFixed(2)}:1 (need >= 1.8 or mono+reversed escape variant${hasEscapeVariant ? " — present" : " — MISSING"})`);
+    if (busyBest < 1.8 && !hasEscapeVariant) problems.push(`busy-background contrast best variant ${busyBest.toFixed(2)}:1 < 1.8:1 on #808080 and no mono+reversed escape variant shipped`);
+    // (g) mirror balance — informational; asymmetric marks are fine.
+    notes.push(`mirror IoU ${mirrorIou(g64).toFixed(2)} (informational)`);
+    gate("9-reproduction", problems.length === 0, (problems.length ? problems.join("; ") + " | " : "") + notes.join("; "));
+  }
+}
+
+// Gate 10 — timelessness: trend markers that date a mark.
+{
+  const problems = [], notes = [];
+  const linear = (mark.match(/<linearGradient\b/g) || []).length;
+  const radial = (mark.match(/<radialGradient\b/g) || []).length;
+  let maxStops = 0;
+  for (const m of mark.matchAll(/<(?:linear|radial)Gradient\b[\s\S]*?<\/(?:linear|radial)Gradient>/g)) {
+    maxStops = Math.max(maxStops, (m[0].match(/<stop\b/g) || []).length);
+  }
+  notes.push(`gradients in mark.svg: ${linear} linear, ${radial} radial, max ${maxStops} stops`);
+  if (maxStops > 2) problems.push(`gradient with ${maxStops} stops (> 2) in mark.svg — multi-stop gradients date fast`);
+  if (linear > 0 && radial > 0) problems.push("both linear and radial gradients in mark.svg");
+  const markFiles = files.filter((f) => /^mark(-mono|-dark|-reversed)?\.svg$/.test(f));
+  for (const f of markFiles) {
+    const t = await read(f);
+    if (/<filter\b/i.test(t) || /<feDropShadow/i.test(t)) problems.push(`${f}: contains <filter>/<feDropShadow> (drop shadows are a trend marker)`);
+  }
+  notes.push(`filters checked in ${markFiles.join(", ") || "no mark files"}`);
+  const thin = [];
+  for (const f of ["mark.svg", "mark-mono.svg"]) {
+    const t = f === "mark.svg" ? mark : await read(f);
+    if (!t) continue;
+    for (const w of strokeWidthsOf(t)) if (w < 2.2) thin.push(`${f} stroke-width ${w}`);
+  }
+  notes.push(thin.length ? `ultra-thin strokes: ${thin.join(", ")}` : "no stroke-width < 2.2u in mark.svg/mark-mono.svg");
+  if (thin.length) problems.push(`ultra-thin stroke(s) ${thin.join(", ")} (< 2.2u on the 100-grid)`);
+  // Swoosh heuristic: one path dominates the ink (bbox-area proxy),
+  // is far wider than tall (or vice versa), and has no straight
+  // segments — a lone sweeping curve with nothing else to say.
+  const boxes = elementBboxes(mark);
+  const areas = boxes.map((b) => Math.max(0, b.maxX - b.minX) * Math.max(0, b.maxY - b.minY));
+  const totalArea = areas.reduce((s, a) => s + a, 0);
+  let swoosh = null;
+  boxes.forEach((b, i) => {
+    if (b.kind !== "path" || totalArea <= 0) return;
+    const w = b.maxX - b.minX, h = b.maxY - b.minY;
+    const aspect = Math.max(w, h) / Math.max(1e-9, Math.min(w, h));
+    const share = areas[i] / totalArea;
+    const hasStraight = /[LHV]/i.test(b.d.replace(/^[Mm][^A-Za-z]*/, ""));
+    if (share > 0.6 && aspect > 3.2 && !hasStraight) swoosh = { share, aspect };
+  });
+  notes.push(swoosh ? `swoosh heuristic HIT: single curve path ${(swoosh.share * 100).toFixed(0)}% of ink bbox area, aspect ${swoosh.aspect.toFixed(1)}, no straight segments` : "swoosh heuristic: no lone dominant curve path");
+  if (swoosh) problems.push("swoosh: a single all-curve path covers >60% of the mark with aspect > 3.2 — the canonical dated trend mark");
+  // Evolution-unsafe cores (wordmark-system.md §8): bevels/filters/
+  // gradients in lockups, thin-stripe identity, swoosh-wrap proxy.
+  for (const f of files.filter((x) => x.startsWith("lockup-") || x.startsWith("wordmark-"))) {
+    const t = await read(f);
+    if (/<filter\b|feGaussianBlur|feDropShadow|bevel/i.test(t)) problems.push(`${f}: filter/bevel/shadow in lockup — evolution-unsafe rendering`);
+    if (/<(?:linear|radial)Gradient\b/.test(t)) problems.push(`${f}: gradient in wordmark/lockup — gradient-as-identity dates fast`);
+  }
+  for (const f of ["mark.svg", ...files.filter((x) => x.startsWith("lockup-"))]) {
+    const t = f === "mark.svg" ? mark : await read(f);
+    if (!t) continue;
+    const thinStripes = [...t.matchAll(/<rect\b[^>]*>/g)]
+      .filter((m) => { const h = Number((m[0].match(/height="([^"]*)"/) || [])[1] || 99); const w = Number((m[0].match(/width="([^"]*)"/) || [])[1] || 0); return h < 2.2 && w > h * 4; }).length;
+    if (thinStripes >= 6) problems.push(`${f}: ${thinStripes} thin stripes (<2.2u) — thin-stripe identity fails reproduction (IBM bars must be coarse)`);
+  }
+  notes.push("lockup gradient/filter/bevel + thin-stripe checks run");
+  gate("10-timelessness", problems.length === 0, (problems.length ? problems.join("; ") + " | " : "") + "checked: " + notes.join("; "));
+}
+
+// Gate 11 — construction discipline: few repeated radii/stroke widths,
+// actual measured ratios reported, no unmeasured ratio claims.
+{
+  const problems = [];
+  const radii = arcRadii(mark);
+  if (radii.length > 4) problems.push(`${radii.length} distinct arc radii (${radii.join(", ")}) > 4 — construction uses too many unrelated curves`);
+  const widths = [...new Set(strokeWidthsOf(mark).map((w) => Math.round(w * 2) / 2))].sort((a, b) => a - b);
+  if (widths.length > 3) problems.push(`${widths.length} distinct stroke widths (${widths.join(", ")}) > 3`);
+  const radiiRatios = radii.length > 1 ? radii.map((r) => (r / radii[0]).toFixed(2)).join(" : ") : "n/a";
+  const spanNote = reproSpanU
+    ? `mark span ${reproSpanU.w.toFixed(1)}x${reproSpanU.h.toFixed(1)}u (w/h ${(reproSpanU.w / reproSpanU.h).toFixed(2)})`
+    : "mark span unmeasured (no mark-mono.svg)";
+  // Ratio claims in bundle docs must be backed by measuredRatios in
+  // brand-spec.json. This report file itself is excluded from the
+  // scan so a previous run cannot trigger the next one.
+  let spec = null;
+  try { spec = JSON.parse(await readFile(join(TARGET, "brand-spec.json"), "utf-8")); } catch { /* absent or invalid; gate 13 reports invalid */ }
+  const claimFiles = [];
+  for (const f of await readdir(TARGET)) {
+    if (!/\.(md|json|html)$/i.test(f) || f === "verify-logo-report.json") continue;
+    const t = await read(f);
+    if (t && /golden ratio|1\.618/i.test(t)) claimFiles.push(f);
+  }
+  if (claimFiles.length && !(spec && spec.measuredRatios)) {
+    problems.push(`unmeasured ratio claim ("golden ratio"/"1.618") in ${claimFiles.join(", ")} with no measuredRatios in brand-spec.json — report actual measured ratios instead`);
+  }
+  gate("11-construction", problems.length === 0,
+    (problems.length ? problems.join("; ") + " | " : "") +
+    `distinct radii ${radii.length} [${radii.join(", ") || "none"}] (ratios to smallest ${radiiRatios}), distinct stroke widths ${widths.length} [${widths.join(", ") || "none"}], ${spanNote}, ratio-claim files: ${claimFiles.join(", ") || "none"}`);
+}
+
+// Gate 12 — brief & feeling: the mark must convey the intended feeling
+// (appropriate / distinctive / simple, one idea, concept sentence).
+{
+  const briefText = await read("brand-brief.json");
+  const scoresText = await read("scores.json");
+  if (!briefText || !scoresText) {
+    const missing = [!briefText && "brand-brief.json", !scoresText && "scores.json"].filter(Boolean).join(" and ");
+    gate("12-brief-feeling", null, !briefText && !scoresText
+      ? "no brand-brief.json/scores.json in bundle (pre-upgrade bundle; --strict to enforce)"
+      : `missing ${missing} in bundle (pre-upgrade bundle; --strict to enforce)`);
+  } else {
+    const problems = [];
+    let brief = null, scores = null;
+    try { brief = JSON.parse(briefText); } catch (e) { problems.push(`brand-brief.json is not valid JSON (${e.message})`); }
+    try { scores = JSON.parse(scoresText); } catch (e) { problems.push(`scores.json is not valid JSON (${e.message})`); }
+    if (brief && scores) {
+      const feelingWords = Array.isArray(brief.feelingWords) ? brief.feelingWords.filter((w) => typeof w === "string" && w.trim()) : [];
+      if (feelingWords.length !== 3) problems.push(`feelingWords must be exactly 3 feeling words, got ${Array.isArray(brief.feelingWords) ? brief.feelingWords.length : "none"}`);
+      const archetypePrimary = typeof brief.archetype === "string" ? brief.archetype : brief.archetype?.primary;
+      if (!archetypePrimary || !String(archetypePrimary).trim()) problems.push("archetype.primary missing in brand-brief.json");
+      const antiTraits = Array.isArray(brief.antiTraits) ? brief.antiTraits.filter((w) => typeof w === "string" && w.trim()) : [];
+      if (antiTraits.length < 2) problems.push(`antiTraits must list >= 2 anti-traits, got ${antiTraits.length}`);
+      if (typeof scores.feelingMatch !== "number" || scores.feelingMatch < 60) problems.push(`feelingMatch ${scores.feelingMatch ?? "missing"} < 60 — the mark does not read as the intended feeling`);
+      const appr = scores.appropriateness || {};
+      for (const k of ["appropriate", "distinctive", "simple"]) {
+        if (typeof appr[k] !== "number" || appr[k] < 6) problems.push(`appropriateness.${k} ${appr[k] ?? "missing"} < 6/10`);
+      }
+      const oneIdea = appr.oneIdea ?? scores.oneIdea;
+      if (oneIdea !== true) problems.push("oneIdea is not true — one mark, one idea");
+      const conceptSentence = appr.conceptSentence ?? scores.conceptSentence;
+      if (!conceptSentence || !String(conceptSentence).trim()) problems.push("conceptSentence missing — no concept sentence, no candidate");
+      if (!problems.length) {
+        gate("12-brief-feeling", true, `feeling words [${feelingWords.join(", ")}], archetype ${archetypePrimary}, anti-traits ${antiTraits.length}, feelingMatch ${scores.feelingMatch} >= 60, appropriate/distinctive/simple ${appr.appropriate}/${appr.distinctive}/${appr.simple} >= 6, one idea: "${String(conceptSentence).trim()}"`);
+      } else gate("12-brief-feeling", false, problems.join("; "));
+    } else gate("12-brief-feeling", false, problems.join("; "));
+  }
+}
+
+// Gate 13 — responsive system: the full variant family + spec numbers.
+{
+  const specText = await read("brand-spec.json");
+  if (!specText) {
+    gate("13-responsive-system", null, "no brand-spec.json in bundle (pre-upgrade bundle; --strict to enforce)");
+  } else {
+    const problems = [];
+    let spec = null;
+    try { spec = JSON.parse(specText); } catch (e) { problems.push(`brand-spec.json is not valid JSON (${e.message})`); }
+    const required = ["wordmark-only.svg", "favicon-simplified.svg", "mark-reversed.svg", "icon-dark.svg", "icon-tinted.svg", "icon-mono.svg"];
+    const present = new Set(await readdir(TARGET));
+    const missingFiles = required.filter((f) => !present.has(f));
+    if (missingFiles.length) problems.push(`missing responsive variants: ${missingFiles.join(", ")}`);
+    if (spec) {
+      const unit = typeof spec.clearSpace === "number" ? spec.clearSpace : spec.clearSpace?.unit;
+      if (!(typeof unit === "number" && unit > 0)) problems.push(`brand-spec.json clearSpace.unit must be > 0, got ${unit ?? "missing"}`);
+      if (!(typeof spec.minSizes?.iconPx === "number" && spec.minSizes.iconPx > 0)) problems.push(`brand-spec.json minSizes.iconPx missing/invalid (${spec.minSizes?.iconPx ?? "missing"})`);
+      if (!(typeof spec.minSizes?.lockupPx === "number" && spec.minSizes.lockupPx > 0)) problems.push(`brand-spec.json minSizes.lockupPx missing/invalid (${spec.minSizes?.lockupPx ?? "missing"})`);
+      if (!problems.length) gate("13-responsive-system", true, `responsive variants present (${required.join(", ")}), clearSpace.unit ${unit}, minSizes icon ${spec.minSizes.iconPx}px / lockup ${spec.minSizes.lockupPx}px`);
+      else gate("13-responsive-system", false, problems.join("; "));
+    } else gate("13-responsive-system", false, problems.join("; "));
+  }
+}
+
+// Gate 14 — wordmark distinctiveness composite + font-typing distance.
+{
+  const distText = await read("distinctiveness.json");
+  if (!distText) {
+    gate("14-wordmark-distinctiveness", null,
+      "no distinctiveness.json in bundle (pre-upgrade bundle; --strict to enforce — run scripts/score-distinctiveness.mjs)");
+  } else {
+    const problems = [];
+    let dist = null;
+    try { dist = JSON.parse(distText); } catch (e) { problems.push(`distinctiveness.json invalid JSON (${e.message})`); }
+    if (dist) {
+      if (typeof dist.total !== "number" || dist.total < 55) problems.push(`distinctiveness total ${dist.total ?? "missing"}/100 < 55`);
+      const fd = dist.fontTyping?.distance;
+      if (typeof fd !== "number" || fd < 0.005) problems.push(`font-typing distance ${fd ?? "missing"} — just typed in the base font, reject`);
+      if (fd > 0.18) problems.push(`font-typing distance ${fd} > 0.18 — global distortion, not 1-2 letter deviation`);
+      for (const k of ["fontTypingDistance", "silhouetteUniqueness", "memoryDrawSimplicity", "legibility", "categoryContrast", "systemFlexibility"]) {
+        if (typeof dist.components?.[k] !== "number") problems.push(`components.${k} missing`);
+      }
+      let spec = null;
+      try { spec = JSON.parse(await readFile(join(TARGET, "brand-spec.json"), "utf-8")); } catch { /* gate 13 reports */ }
+      const cust = spec?.wordmarkSystem?.customisations;
+      if (spec && (!Array.isArray(cust) || cust.length < 1 || cust.length > 2)) {
+        problems.push(`brand-spec wordmarkSystem.customisations must list 1-2 letter customisations, got ${Array.isArray(cust) ? cust.length : "none"}`);
+      }
+      if (!problems.length) gate("14-wordmark-distinctiveness", true,
+        `composite ${dist.total}/100 >= 55, font-typing distance ${fd} (IoU ${dist.fontTyping.iou}), components ${Object.entries(dist.components).map(([k, v]) => `${k}=${v}`).join(" ")}`);
+      else gate("14-wordmark-distinctiveness", false, problems.join("; "));
+    } else gate("14-wordmark-distinctiveness", false, problems.join("; "));
+  }
+}
+
+// Gate 15 — unintended readings + 10-year evolution path.
+{
+  const evoText = await read("evolution.json");
+  const present = new Set(await readdir(TARGET));
+  if (!evoText && !present.has("future-state.svg")) {
+    gate("15-unintended-evolution", null,
+      "no evolution.json/future-state.svg in bundle (pre-upgrade bundle; --strict to enforce)");
+  } else {
+    const problems = [];
+    let evo = null;
+    try { evo = evoText ? JSON.parse(evoText) : null; } catch (e) { problems.push(`evolution.json invalid JSON (${e.message})`); }
+    if (!evo?.equityCue || !String(evo.equityCue).trim()) problems.push("evolution.equityCue missing — name the one cue that survives simplification");
+    if (!Array.isArray(evo?.simplificationPath) || evo.simplificationPath.length < 2) problems.push("evolution.simplificationPath needs >= 2 steps (container removal, wordmark-drop future state)");
+    for (const f of ["future-state.svg", "compact-symbol.svg"]) {
+      if (!present.has(f)) problems.push(`${f} missing`);
+    }
+    let dist = null;
+    try { dist = JSON.parse(await readFile(join(TARGET, "distinctiveness.json"), "utf-8")); } catch { /* gate 14 reports */ }
+    const cb = dist?.unintended?.colourBlind;
+    if (cb) {
+      const worst = Math.min(...Object.values(cb).map((v) => v.contrastOnLight ?? 0));
+      if (worst < 2.5) problems.push(`colour-blind contrast worst ${worst}:1 < 2.5:1 on light`);
+    }
+    if (!problems.length) gate("15-unintended-evolution", true,
+      `equity cue "${evo.equityCue}", ${evo.simplificationPath.length} simplification steps, future-state + compact symbol present${cb ? `, colour-blind contrast >= ${Math.min(...Object.values(cb).map((v) => v.contrastOnLight))}:1` : ""}, flip/rotate/crop in distinctiveness.json`);
+    else gate("15-unintended-evolution", false, problems.join("; "));
+  }
+}
+
+const failed = results.filter((r) => r.pass === false);
+const skipped = results.filter((r) => r.skipped);
+const passed = results.filter((r) => r.pass === true).length;
+// Y counts the gates that ran; under --strict skipped gates ran as
+// failures, so they count too.
+const counted = results.length - (STRICT ? 0 : skipped.length);
+await writeFile(join(TARGET, "verify-logo-report.json"), JSON.stringify({ target: TARGET, pass: failed.length === 0, strict: STRICT, skipped: skipped.length, results }, null, 2) + "\n");
+console.log(`verify-logo: ${passed}/${counted} gates pass` + (skipped.length ? `, ${skipped.length} skipped` : "") + (failed.length ? ` — FAILED: ${failed.map((f) => f.gate).join(", ")}` : " — ALL PASS"));
 process.exit(failed.length ? 1 : 0);

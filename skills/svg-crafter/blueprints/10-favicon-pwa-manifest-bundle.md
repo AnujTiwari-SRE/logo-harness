@@ -22,11 +22,10 @@ never has to guess a coordinate or invent a rule.
   plus a verification run. No output is finished without it.
 
 ## 2. ViewBox, Grid Math & Safe-Zone Coordinates
-- v2 refinement — G2 squircle: app-icon backings use the cubic-Bezier
-  superellipse path in `core/GRID-SYSTEM.md` section 8, never an `rx`
-  arc. Full-bleed template: `M 114 0 L 398 0 C 462 0 512 50 512 114
-  L 512 398 C 512 462 462 512 398 512 L 114 512 C 50 512 0 462 0 398
-  L 0 114 C 0 50 50 0 114 0 Z`. Clip rim and glyph to it.
+- App icon master: full-bleed `1024x1024` opaque square,
+  `rx=0`, zero `<filter>`; iOS/Android apply their own masks
+  (~22.37% continuous corner on iOS). The G2 squircle backing
+  is retired for app masters — never pre-round corners.
 - Canonical viewBox: viewBox="0 0 64 64" favicon.svg; PNG exports 16, 32, 48, 180, 192, 512; manifest icons 192 and 512.
 - Grid: 64: 6px margin, 52x52 live area, detail gap >= 3px, minimum stroke 3px, minimum counter 4x4px. The 16px render is the real test: the 64 drawing must survive a 4x downscale.
 - Safe-zone rule: no essential shape crosses the safe-zone edge.
@@ -39,20 +38,20 @@ never has to guess a coordinate or invent a rule.
 - Coordinate precision: round every coordinate to 2 decimal
   places. Snap to the grid named above (8px on 512, 2px on 64,
   0.5px on 24). A coordinate off the grid is a defect.
-- Squircle math (512): backing `x=32 y=32 w=448 h=448 rx=100`
-  (22.3% corner ratio); full-bleed export `512x512 rx=114`.
+- Marks span `19..81` on the 100 grid; maskable icons keep
+  essential geometry inside the centred safe zone so circle /
+  squircle masks never clip the concept.
 
 ## 3. Color Palette & Light / Dark / Mono Variant Rules
-- v2 refinement — rim-light (app icons only): vertical OKLCH surface
-  gradient `+4%` top lightness to `-3%` bottom, a 1.5px top-lit rim
-  from `#FFFFFF` (opacity `0.28`) to `#FFFFFF` (opacity `0`), and a glyph
-  `feDropShadow dy="4" stdDeviation="6" flood-opacity="0.22"`.
-  `logo-mono.svg` and `symbolic.svg` stay 100% flat currentColor.
+- No rim-light, drop shadow, glow, or `<filter>` in favicons
+  or app icons (gate 7; gate 10 timelessness). Flat forms,
+  hex paints; mono/themed variants are `currentColor`
+  silhouettes — the OS may recolour the mark (iOS dark/tinted,
+  Android themed), so the one-colour silhouette must carry it.
 - Palette: Adaptive favicon: <style> with @media (prefers-color-scheme: dark) swapping the mark fill from dark to light; light fill oklch(0.25 0 0), dark fill oklch(0.95 0 0). Mono rule applies to the favicon mark, not the style block.
-- Tokens live in `core/palettes/*.json` and `*.css`. Use the
-  OKLCH token, for example `oklch(0.55 0.18 260)`, never a
-  guessed hex. Hex equivalents in the JSON are for tools
-  that cannot read OKLCH.
+- Tokens live in `core/palettes/*.json` and `*.css` as OKLCH;
+  SVG paint attributes use the token's hex equivalent, never
+  `oklch()` and never a guessed hex.
 - Light variant (`logo-light.svg`): mark calibrated for
   `#FAFAFA` / `#FFFFFF`, AA contrast (4.5:1 text, 3:1 mark).
 - Dark variant (`logo-dark.svg`): mark calibrated for
@@ -68,10 +67,9 @@ never has to guess a coordinate or invent a rule.
 - v2 refinement — negative-space carve: internal counters use
   `fill-rule="evenodd"` or a `<mask>` cutout, never a background-colour
   paint-over, so counters stay crisp at 16px and invert in mono.
-  Wordmarks use custom geometric `<path>` letterforms only, never
-  raw `<text>`; terminal bars carry the full stem, crossbars are
-  ~88% of vertical stems, and round bowls overshoot baseline and
-  cap-height by ~2%.
+  Companion wordmarks are real font outlines with 1–3 letters
+  custom-modified (blueprint `03`), never raw `<text>`; at
+  favicon size the wordmark is dropped, the symbol carries it.
 - Construction: One <style> block, two rules (light default, dark media query), classed shapes (.mark, .bg), no <script>, no external CSS. Manifest: name, short_name, icons 192/512 maskable + any, theme_color, background_color, display standalone.
 - Primitives allowed: `<path>`, `<rect>`, `<circle>`,
   `<ellipse>`, `<polygon>`, `<line>`, `<defs>`,
@@ -87,8 +85,7 @@ never has to guess a coordinate or invent a rule.
   3px, on 24 it is 1.75px. Strokes scale with the canvas.
 
 ## 5. Multi-Scale Legibility (16px–512px) & Optical Adjustments
-- v2 refinement — multi-scale simplification: 512px allows rim bevels
-  and secondary accents; 64px removes hairlines under 2px; 16px
+- v2 refinement — multi-scale simplification: 512px allows secondary accents; 64px removes hairlines under 2px; 16px
   simplifies to the bold primary silhouette only, `>= 2px` stroke
   equivalent, no counters under 4px, no accents, no text.
 - Scale rule: 16px: the mark is one silhouette, no counters, no text. 32px: one value step. 180px (apple-touch): full mark on a solid backing, no transparency at the corners. 512px: manifest icon reads as an app icon.
@@ -128,3 +125,36 @@ never has to guess a coordinate or invent a rule.
 - If lint or verification fails, fix the geometry. Do not
   widen a budget, shrink a safe zone, or edit the linter
   to make a bad mark pass.
+
+## 8. Favicon-simplified variant & responsive family
+- **Design small first.** The favicon is a redrawn simplified
+  variant, not a scaled master: thicker strokes, fewer
+  details/facets, counters/apertures wider than stroke width
+  (gap `>= 1.25x` stroke; no counter under 4px at 16px, min
+  stroke equivalent `>= 2px` at 16px), tapered/ink-trapped
+  junctions, accents that vanish removed. One idea survives:
+  the silhouette alone must still feel like the brand.
+- **Test actual size, light + dark.** Render and inspect
+  16x16 and 32x32 at actual size on light and dark (plus
+  reversed/one-colour) before export; export 32/180/192/512
+  PNG fallbacks, maskable Android layers, Apple 1024 master.
+  A favicon judged only zoomed-in is unjudged.
+- **Responsive family context.** The favicon is the smallest
+  level of the responsive system (full lockup → primary →
+  compact/stacked/wordmark → icon/monogram → favicon-
+  simplified): progressively remove tagline, cut detail,
+  thicken strokes, widen counters, reduce colour. Clear-space
+  unit (derived from the mark) and minimum sizes are recorded
+  in `brand-spec.json`.
+- **Reproduction gates.** Stage 6 gate 9 (reproduction:
+  16/32px, silhouette, blur, one-colour, reversed) and gate 13
+  (responsive system completeness) under
+  `verify-logo.mjs --strict` are blocking for this bundle;
+  `scripts/score-feeling.mjs` confirms the simplified variant
+  still matches the brief's feeling profile.
+
+## Compact symbol & future state
+Bundle includes compact-symbol (+dark/mono) derived from a wordmark
+letter with optical weight increase, future-state.svg and
+evolution.json. Symbol-alone only where context supplies the name or
+recognition >=80% is measured.

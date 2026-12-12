@@ -1,6 +1,8 @@
 {
   "target": "/home/hatch/workspace/brand-icon-harness/verification/test-marks/ciago-golden-crescent/bundle",
   "pass": true,
+  "strict": false,
+  "skipped": 4,
   "results": [
     {
       "gate": "1-topology",
@@ -41,6 +43,45 @@
       "gate": "8-font-outlines",
       "pass": true,
       "detail": "lockup wordmarks are filled font outlines, 3.0 counter holes/lockup (expected >= 3 for \"Ciago\")"
+    },
+    {
+      "gate": "9-reproduction",
+      "pass": true,
+      "detail": "blur IoU 0.89 (need >= 0.55); stroke median 7.4u = 1.18px at 16px (need >= 0.90px; 84/99 stroke-like runs); counters at 16px: none enclosed (pass); mono currentColor-only; reversed #94A3B8 7.25:1 on #111318 (need >= 3); busy #808080: light primary 2.62:1, dark primary 1.54:1, best 2.62:1 (need >= 1.8 or mono+reversed escape variant — present); mirror IoU 0.19 (informational)"
+    },
+    {
+      "gate": "10-timelessness",
+      "pass": true,
+      "detail": "checked: gradients in mark.svg: 0 linear, 0 radial, max 0 stops; filters checked in mark-dark.svg, mark-mono.svg, mark.svg; no stroke-width < 2.2u in mark.svg/mark-mono.svg; swoosh heuristic: no lone dominant curve path; lockup gradient/filter/bevel + thin-stripe checks run"
+    },
+    {
+      "gate": "11-construction",
+      "pass": true,
+      "detail": "distinct radii 2 [24, 28] (ratios to smallest 1.00 : 1.17), distinct stroke widths 0 [none], mark span 56.3x56.3u (w/h 1.00), ratio-claim files: none"
+    },
+    {
+      "gate": "12-brief-feeling",
+      "pass": null,
+      "skipped": true,
+      "detail": "no brand-brief.json/scores.json in bundle (pre-upgrade bundle; --strict to enforce)"
+    },
+    {
+      "gate": "13-responsive-system",
+      "pass": null,
+      "skipped": true,
+      "detail": "no brand-spec.json in bundle (pre-upgrade bundle; --strict to enforce)"
+    },
+    {
+      "gate": "14-wordmark-distinctiveness",
+      "pass": null,
+      "skipped": true,
+      "detail": "no distinctiveness.json in bundle (pre-upgrade bundle; --strict to enforce — run scripts/score-distinctiveness.mjs)"
+    },
+    {
+      "gate": "15-unintended-evolution",
+      "pass": null,
+      "skipped": true,
+      "detail": "no evolution.json/future-state.svg in bundle (pre-upgrade bundle; --strict to enforce)"
     }
   ]
 }

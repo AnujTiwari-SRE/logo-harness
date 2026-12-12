@@ -40,11 +40,14 @@ generator (`scripts/wordmark.py`) is deprecated.
   (not its advance — the last glyph's right side bearing is dead
   space). `scripts/outline-text.mjs` computes `W` from the ink
   width so left/right margins balance within 10% by construction.
-- Wordmark typography: `29.67px` cap height (`48 / 1.618`,
-  cap top `y=17.2`, baseline `y=46.8`), real geometric font
-  (`Plus Jakarta Sans` 600 or `Space Grotesk` 700), tight
-  display tracking `-0.025em`, GPOS kerning from the font,
-  optically centred on the emblem centreline `y=32`.
+- Wordmark typography: `29.67px` cap height (`48 / 1.618`, the
+  measured house proportion — reported as an actual ratio, not
+  a golden-ratio claim; cap top `y=17.2`, baseline `y=46.8`),
+  real geometric font (`Plus Jakarta Sans` 600 or
+  `Space Grotesk` 700), tight display tracking `-0.025em`,
+  GPOS kerning as the starting point then manual optical
+  kerning (below), optically centred on the emblem centreline
+  `y=32`.
 - Safe-zone rule: no essential shape crosses the safe-zone edge.
   Measure with `getBBox()` in `verification/verify-brand.mjs`;
   a shape whose bounding box leaves the safe zone is clipped
@@ -73,9 +76,8 @@ generator (`scripts/wordmark.py`) is deprecated.
   for single-colour print, headers, and watermarks.
 - The emblem keeps its palette colours in light and dark;
   only the wordmark ink changes per variant, as named above.
-- Rim-light depth (v2): rim-light and gradients belong to
-  `icon-master.svg` only. Lockups stay flat, no gradient,
-  no filter, no drop shadow.
+- Flat lockups: no rim-light, gradient, filter, or drop
+  shadow in lockups (or marks/icons). Tonal facets carry depth.
 - Negative-space carve (v2): counters inside the emblem use
   `fill-rule="evenodd"` or a `<mask>` cutout, never a
   background-colour paint-over, so the mark inverts cleanly
@@ -100,14 +102,35 @@ generator (`scripts/wordmark.py`) is deprecated.
   typographic craft (true counters, optical overshoot, kerned
   pairs) that no hand-coded path table can match, and an
   outlined font needs no installed font at render time. The
-  big brands draw their wordmarks in-house; this harness
-  uses a real geometric font as the closest honest equivalent.
+  big brands draw/customise their wordmarks in-house; this
+  harness starts from a real geometric font and customises
+  1–3 letters on the outlines as the closest honest equivalent.
   `core/WORDMARK-SYSTEM.md` and `core/research/wordmarks/
   MEASUREMENTS.md` record the measured overshoot (~2% round,
   ~3% pointed) that the font already carries.
-- Kerning comes from the font's GPOS table, not hand-set
-  pairs. Tracking `-0.025em`. Space by equal area, not
-  equal gaps.
+- Kerning starts from the font's GPOS table, then is finished
+  by manual optical kerning: equal *felt* negative space per
+  pair (round-to-round tighter, flat-to-round looser), checked
+  at 64px and 32px lockup heights. Tracking `-0.025em`. Space
+  by equal area, not equal gaps. Record pair adjustments in
+  `authorship-trail.json` (`scripts/authorship-trail.mjs`).
+- **Custom letterform requirement.** Modify 1–3 letters so the
+  name is ownable — terminal cut, joined pair, or
+  negative-space interaction — tied to the locked concept
+  sentence and feeling profile. Apply modifications to the
+  outlined glyphs (boolean cut/join on filled paths); never
+  hand-write letter paths, never raw `<text>`. Check the font
+  licence permits logo use + outline modification (bundled
+  fonts are OFL 1.1) and record font/weight/licence/each
+  modification in `authorship-trail.json`. An unmodified typed
+  wordmark is copyable — anyone can nearly reproduce it — and
+  is not a finished lockup (Stage 6 gate 12).
+- **Negative-space letter-pair search.** Before locking the
+  wordmark, search every adjacent letter pair (both cases) for
+  a hidden second reading tied to meaning (FedEx E–x arrow);
+  adjust spacing/terminals to sharpen a real find. Score
+  discoverability (second look, impossible to unsee) in
+  `scores.json`. `references/construction-and-optical-craft.md` §3–§4.
 - Case is a brand decision: lowercase reads approachable
   (Google, Stripe, Airbnb), all caps reads authoritative
   (IBM, NASA). Choose it in the brief; the generator renders
@@ -162,3 +185,17 @@ generator (`scripts/wordmark.py`) is deprecated.
   standalone mark. One emblem, six files.
 - Never claim the lockup is done without the `getBBox()`
   anti-clipping check passing in `verify-brand.mjs`.
+
+## 8. Wordmark System (famous-company lessons)
+Wordmark-first is the default generation path; combination second;
+lettermark only >12–15 chars/initials spoken; emblem only badge
+contexts; symbol-only gated on >=80% measured recognition, else a
+labelled future state with pairing plan. Search the name first
+(`scripts/name-analysis.mjs`). Customise 1–2 letters from the ranked
+menu in `references/wordmark-system.md` §2 via
+`outline-text.mjs --customise`; reject typed-font output by
+font-typing distance (`scripts/score-distinctiveness.mjs`, gate 14).
+Case/tracking/weight/construction are feeling controls — generate
+contrasting options. Derive the compact symbol from a wordmark
+letter. Lockup division: symbol=feeling/colour/action,
+wordmark=identification; colour in one place or unified.

@@ -1,6 +1,8 @@
 {
   "target": "/home/hatch/workspace/brand-icon-harness/verification/test-marks/elitesand-monolith/bundle",
   "pass": true,
+  "strict": false,
+  "skipped": 4,
   "results": [
     {
       "gate": "1-topology",
@@ -41,6 +43,45 @@
       "gate": "8-font-outlines",
       "pass": true,
       "detail": "lockup wordmarks are filled font outlines, 4.3 counter holes/lockup (expected >= 3 for \"EliteSand\")"
+    },
+    {
+      "gate": "9-reproduction",
+      "pass": true,
+      "detail": "blur IoU 0.91 (need >= 0.55); stroke median 11.7u = 1.88px at 16px (need >= 0.90px; 112/158 stroke-like runs); counters at 16px: 1 enclosed, smallest width 6px (need >= 1px); mono currentColor-only; reversed #FAFAFA 17.80:1 on #111318 (need >= 3); busy #808080: light primary 3.84:1, dark primary 3.78:1, best 3.84:1 (need >= 1.8 or mono+reversed escape variant — present); mirror IoU 0.66 (informational)"
+    },
+    {
+      "gate": "10-timelessness",
+      "pass": true,
+      "detail": "checked: gradients in mark.svg: 0 linear, 0 radial, max 0 stops; filters checked in mark-dark.svg, mark-mono.svg, mark.svg; no stroke-width < 2.2u in mark.svg/mark-mono.svg; swoosh heuristic: no lone dominant curve path; lockup gradient/filter/bevel + thin-stripe checks run"
+    },
+    {
+      "gate": "11-construction",
+      "pass": true,
+      "detail": "distinct radii 0 [none] (ratios to smallest n/a), distinct stroke widths 0 [none], mark span 62.5x62.5u (w/h 1.00), ratio-claim files: none"
+    },
+    {
+      "gate": "12-brief-feeling",
+      "pass": null,
+      "skipped": true,
+      "detail": "no brand-brief.json/scores.json in bundle (pre-upgrade bundle; --strict to enforce)"
+    },
+    {
+      "gate": "13-responsive-system",
+      "pass": null,
+      "skipped": true,
+      "detail": "no brand-spec.json in bundle (pre-upgrade bundle; --strict to enforce)"
+    },
+    {
+      "gate": "14-wordmark-distinctiveness",
+      "pass": null,
+      "skipped": true,
+      "detail": "no distinctiveness.json in bundle (pre-upgrade bundle; --strict to enforce — run scripts/score-distinctiveness.mjs)"
+    },
+    {
+      "gate": "15-unintended-evolution",
+      "pass": null,
+      "skipped": true,
+      "detail": "no evolution.json/future-state.svg in bundle (pre-upgrade bundle; --strict to enforce)"
     }
   ]
 }

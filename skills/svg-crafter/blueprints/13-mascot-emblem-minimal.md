@@ -22,11 +22,11 @@ never has to guess a coordinate or invent a rule.
   plus a verification run. No output is finished without it.
 
 ## 2. ViewBox, Grid Math & Safe-Zone Coordinates
-- v2 refinement — G2 squircle: app-icon backings use the cubic-Bezier
-  superellipse path in `core/GRID-SYSTEM.md` section 8, never an `rx`
-  arc. Full-bleed template: `M 114 0 L 398 0 C 462 0 512 50 512 114
-  L 512 398 C 512 462 462 512 398 512 L 114 512 C 50 512 0 462 0 398
-  L 0 114 C 0 50 50 0 114 0 Z`. Clip rim and glyph to it.
+- Icon backing (current law): `icon-master.svg` is a full-bleed
+  1024x1024 opaque square, `rx=0`, zero `<filter>`; the OS applies
+  its own mask (verify-logo gate 7). The v2 pre-baked G2 squircle
+  backing is retired — do not draw it. Glyph safe-zone math below
+  still applies inside the square.
 - Canonical viewBox: viewBox="0 0 512 512" master; viewBox="0 0 64 64" favicon.
 - Grid: 512: safe zone 320x320 at x=96 y=96. Mascot head on a 128px grid: eyes at 208,224 and 304,224, r=24; mouth arc centred 256,304, r=48, from 200 to 320 degrees.
 - Safe-zone rule: no essential shape crosses the safe-zone edge.
@@ -39,15 +39,15 @@ never has to guess a coordinate or invent a rule.
 - Coordinate precision: round every coordinate to 2 decimal
   places. Snap to the grid named above (8px on 512, 2px on 64,
   0.5px on 24). A coordinate off the grid is a defect.
-- Squircle math (512): backing `x=32 y=32 w=448 h=448 rx=100`
-  (22.3% corner ratio); full-bleed export `512x512 rx=114`.
+- OS mask math (512): the OS crops the full-bleed square with a
+  continuous-corner mask (~22.3% corner ratio); keep essential glyph
+  geometry inside the 320x320 safe zone so the mask never clips it.
 
 ## 3. Color Palette & Light / Dark / Mono Variant Rules
-- v2 refinement — rim-light (app icons only): vertical OKLCH surface
-  gradient `+4%` top lightness to `-3%` bottom, a 1.5px top-lit rim
-  from `#FFFFFF` (opacity `0.28`) to `#FFFFFF` (opacity `0`), and a glyph
-  `feDropShadow dy="4" stdDeviation="6" flood-opacity="0.22"`.
-  `logo-mono.svg` and `symbolic.svg` stay 100% flat currentColor.
+- Depth effects (current law): no rim-light, bevel, or drop shadow
+  on the icon master or any logo variant — flat skeleton only
+  (verify-logo gates 7 and 10). The v2 rim-light spec is retired.
+  Mono stays 100% flat `currentColor`.
 - Palette: Primary for the body, accent for one feature (eyes or mouth) only, neutral for the backing. Mono: the whole mascot in currentColor, features as negative-space cuts.
 - Tokens live in `core/palettes/*.json` and `*.css`. Use the
   OKLCH token, for example `oklch(0.55 0.18 260)`, never a
@@ -68,10 +68,12 @@ never has to guess a coordinate or invent a rule.
 - v2 refinement — negative-space carve: internal counters use
   `fill-rule="evenodd"` or a `<mask>` cutout, never a background-colour
   paint-over, so counters stay crisp at 16px and invert in mono.
-  Wordmarks use custom geometric `<path>` letterforms only, never
-  raw `<text>`; terminal bars carry the full stem, crossbars are
-  ~88% of vertical stems, and round bowls overshoot baseline and
-  cap-height by ~2%.
+  Wordmarks are real font outlines via `scripts/outline-text.mjs`
+  with 1–2 letters custom-modified (terminal cut / joined pair /
+  negative-space interaction, recorded in `authorship-trail.json`),
+  never raw `<text>` and never hand-written letter paths; the
+  font already carries round/pointed overshoot, crossbars read
+  ~6–10% thinner than stems after the optical pass.
 - Construction: At most 12 clean bezier paths for the whole mascot. One head shape, two eyes, one mouth, at most two extra features. Every path is a circle, an arc, or a cubic with 2 control points on the grid.
 - Primitives allowed: `<path>`, `<rect>`, `<circle>`,
   `<ellipse>`, `<polygon>`, `<line>`, `<defs>`,
@@ -87,8 +89,7 @@ never has to guess a coordinate or invent a rule.
   3px, on 24 it is 1.75px. Strokes scale with the canvas.
 
 ## 5. Multi-Scale Legibility (16px–512px) & Optical Adjustments
-- v2 refinement — multi-scale simplification: 512px allows rim bevels
-  and secondary accents; 64px removes hairlines under 2px; 16px
+- v2 refinement — multi-scale simplification: 512px allows secondary accents; 64px removes hairlines under 2px; 16px
   simplifies to the bold primary silhouette only, `>= 2px` stroke
   equivalent, no counters under 4px, no accents, no text.
 - Scale rule: 16px: the head silhouette + two eye dots read. 32px: mouth reads. 512px: no path has more than 4 segments, no stray nodes.

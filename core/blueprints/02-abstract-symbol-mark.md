@@ -22,13 +22,17 @@ never has to guess a coordinate or invent a rule.
   plus a verification run. No output is finished without it.
 
 ## 2. ViewBox, Grid Math & Safe-Zone Coordinates
-- v2 refinement — G2 squircle: app-icon backings use the cubic-Bezier
-  superellipse path in `core/GRID-SYSTEM.md` section 8, never an `rx`
-  arc. Full-bleed template: `M 114 0 L 398 0 C 462 0 512 50 512 114
-  L 512 398 C 512 462 462 512 398 512 L 114 512 C 50 512 0 462 0 398
-  L 0 114 C 0 50 50 0 114 0 Z`. Clip rim and glyph to it.
+- App icon master: full-bleed `1024x1024` opaque square,
+  `rx=0`, zero `<filter>`; the OS applies its own mask. The G2
+  squircle backing is retired for app masters — do not
+  pre-round corners.
 - Canonical viewBox: viewBox="0 0 512 512" master; viewBox="0 0 64 64" favicon.
-- Grid: 512: safe zone 320x320 at x=96 y=96. Construction grid: circles r=160, r=112, r=80 centred at 256,256 (golden-ratio steps 1.618, 1.4). Tangent points at 45-degree diagonals.
+- Grid: 512: safe zone 320x320 at x=96 y=96. Construction
+  circles (e.g. r=160, r=112, r=80 centred at 256,256) are a
+  regularisation aid fitted AFTER the concept sketch — report
+  the actual radii/ratios built; golden-ratio justification is
+  forbidden (`references/construction-and-optical-craft.md` §1).
+  Tangent points at 45-degree diagonals.
 - Safe-zone rule: no essential shape crosses the safe-zone edge.
   Measure with `getBBox()` in `verification/verify-brand.mjs`;
   a shape whose bounding box leaves the safe zone is clipped
@@ -39,20 +43,19 @@ never has to guess a coordinate or invent a rule.
 - Coordinate precision: round every coordinate to 2 decimal
   places. Snap to the grid named above (8px on 512, 2px on 64,
   0.5px on 24). A coordinate off the grid is a defect.
-- Squircle math (512): backing `x=32 y=32 w=448 h=448 rx=100`
-  (22.3% corner ratio); full-bleed export `512x512 rx=114`.
+- Marks span `19..81` on the 100 grid (rendered ink fits
+  Android `21..86`); no pre-baked corner radius on masters.
 
 ## 3. Color Palette & Light / Dark / Mono Variant Rules
-- v2 refinement — rim-light (app icons only): vertical OKLCH surface
-  gradient `+4%` top lightness to `-3%` bottom, a 1.5px top-lit rim
-  from `#FFFFFF` (opacity `0.28`) to `#FFFFFF` (opacity `0`), and a glyph
-  `feDropShadow dy="4" stdDeviation="6" flood-opacity="0.22"`.
-  `logo-mono.svg` and `symbolic.svg` stay 100% flat currentColor.
+- No rim-light, drop shadow, glow, or `<filter>` in marks or
+  app icons (gate 7 / gate 10 timelessness). Depth comes from
+  crisp tonal facets or one subtle 2-stop linear gradient that
+  survives as flats. `logo-mono.svg` stays 100% flat
+  `currentColor`. SVG paints are hex; OKLCH lives in palettes.
 - Palette: Primary for the main form, accent for one secondary form only, neutral for backing. Max 3 colours. Mono: the whole symbol in currentColor, negative space does the separating.
-- Tokens live in `core/palettes/*.json` and `*.css`. Use the
-  OKLCH token, for example `oklch(0.55 0.18 260)`, never a
-  guessed hex. Hex equivalents in the JSON are for tools
-  that cannot read OKLCH.
+- Tokens live in `core/palettes/*.json` and `*.css` as OKLCH;
+  SVG paint attributes use the token's hex equivalent, never
+  `oklch()` and never a guessed hex.
 - Light variant (`logo-light.svg`): mark calibrated for
   `#FAFAFA` / `#FFFFFF`, AA contrast (4.5:1 text, 3:1 mark).
 - Dark variant (`logo-dark.svg`): mark calibrated for
@@ -68,15 +71,14 @@ never has to guess a coordinate or invent a rule.
 - v2 refinement — negative-space carve: internal counters use
   `fill-rule="evenodd"` or a `<mask>` cutout, never a background-colour
   paint-over, so counters stay crisp at 16px and invert in mono.
-  Wordmarks use custom geometric `<path>` letterforms only, never
-  raw `<text>`; terminal bars carry the full stem, crossbars are
-  ~88% of vertical stems, and round bowls overshoot baseline and
-  cap-height by ~2%.
+  Companion wordmarks are real font outlines with 1–3 letters
+  custom-modified (blueprint `03`), never raw `<text>`.
 - Construction: Pick ONE pattern from `core/CONSTRUCTIONS.md` —
-  echo, container+action, stacked echoes, negative-space carve,
-  diagonal slice, or tangent circles. One pattern per mark,
-  never two. Every curve is a circle arc or a cubic with
-  control points on the grid.
+  echo, container+action, negative-space carve, diagonal slice,
+  or tangent circles (stacked echoes retired). One pattern per
+  mark, never two, chosen because the metaphor demands it.
+  Few repeated radii/widths, shared axes, tangent joins,
+  boolean-unioned single paths, anchors on intersections.
 - Primitives allowed: `<path>`, `<rect>`, `<circle>`,
   `<ellipse>`, `<polygon>`, `<line>`, `<defs>`,
   `<linearGradient>` (2 stops), `<clipPath>`, `<mask>`.
@@ -91,8 +93,7 @@ never has to guess a coordinate or invent a rule.
   3px, on 24 it is 1.75px. Strokes scale with the canvas.
 
 ## 5. Multi-Scale Legibility (16px–512px) & Optical Adjustments
-- v2 refinement — multi-scale simplification: 512px allows rim bevels
-  and secondary accents; 64px removes hairlines under 2px; 16px
+- v2 refinement — multi-scale simplification: 512px allows secondary accents; 64px removes hairlines under 2px; 16px
   simplifies to the bold primary silhouette only, `>= 2px` stroke
   equivalent, no counters under 4px, no accents, no text.
 - Scale rule: 16px: the outer silhouette only; inner tangent detail drops below 32px. 32px: two forms separate. 256px: tangent point is exact. 512px: all arcs are smooth, no faceting.
@@ -136,3 +137,44 @@ never has to guess a coordinate or invent a rule.
 - If lint or verification fails, fix the geometry. Do not
   widen a budget, shrink a safe zone, or edit the linter
   to make a bad mark pass.
+
+## 8. Metaphor, noun-combination & negative-space mode
+- **Metaphor families first.** This blueprint builds the locked
+  concept from Stage 2/3 (`concepts.json`): concepts are
+  combinations of two nouns from the brand noun list (nouns
+  only — person/place/thing, no adjectives) or one metaphor
+  with a one-sentence rationale. Overlap, negative space,
+  rhythm, twist, and flow are the combination moves. No concept
+  sentence = no symbol; return to Stage 2.
+- **Appropriateness over literalness.** The symbol conveys the
+  feeling, meaning and brand identity as appropriate feeling
+  (Haviv), not as a literal picture of the product. Abstract
+  until it is a signature: tree→growth, bridge→connection,
+  circle→unity are starting associations, not finished marks.
+  Form carries feeling measurably — curvature/corner radius →
+  warmth, angularity → competence, weight → boldness, openness
+  → calm, symmetry → stability (`references/feeling-meaning-identity.md`).
+- **Negative-space mode.** Deliberately search shape-pair (and,
+  with the wordmark, letter-pair) negative space for a second
+  reading tied to meaning (FedEx arrow, Toblerone bear, LSO
+  conductor). Discoverability: noticed on second look,
+  impossible to unsee; score it in `scores.json`. True
+  transparency only. `references/construction-and-optical-craft.md` §4.
+- **Distinctiveness / cliché avoidance.** Banned as defaults:
+  leaf, swoosh (incl. swoosh globe), mountain peak, coffee cup,
+  glowing brain, circuit tree, handshake, puzzle piece — the
+  stock-icon set every generator ships. A cliché survives only
+  if the concept sentence earns it and
+  `scripts/screen-distinctiveness.mjs` (against
+  `references/logo-corpus/` + competitors) shows the specific
+  combination is ownable. Prefer an ownable noun combination
+  over a single generic icon, every time.
+
+## Wordmark-first gate
+An abstract symbol is not the default. Wordmark-first, combination
+second; symbol-only requires >=80% measured recognition or it ships
+as future state with a pairing plan. Search the name for exploitable
+pairs/initial symbol before inventing abstraction
+(`scripts/name-analysis.mjs`, `references/wordmark-system.md`).
+Generic devices (infinity/hexagon/swoosh/lone X) are penalised in
+distinctiveness scoring.

@@ -1,0 +1,230 @@
+{
+  "$id": "concepts.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Peters funnel: noun list + mind-map, 50-100 rough candidates across metaphor families, cut to ~15 black-and-white, then 3 systems, then 1. Every candidate is two nouns or one metaphor with a one-sentence rationale: no concept sentence, no candidate. Gated by scripts/concept-ledger.mjs. See references/feeling-meaning-identity.md. Candidates carry generation path + letter customisations; nameAnalysis records exploitable pairs before abstract symbols.",
+  "properties": {
+    "candidates": {
+      "description": "Target 50-100 rough candidates. Fewer than 15 fails concept-ledger; fewer than 50 warns (fails with --strict).",
+      "items": {
+        "additionalProperties": true,
+        "anyOf": [
+          {
+            "required": [
+              "nouns"
+            ]
+          },
+          {
+            "required": [
+              "metaphor"
+            ]
+          }
+        ],
+        "properties": {
+          "conceptSentence": {
+            "description": "Required, exactly one sentence: the idea in words (e.g. 'blue planet on green path'). No sentence, no candidate.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "literalness": {
+            "description": "0 = abstract identifier, 1 = literal picture of the product. Above 0.7 the appropriateness score is adjusted down: identify, don't illustrate.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "metaphor": {
+            "description": "Single metaphor, when the candidate is not a noun pair.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "metaphorFamily": {
+            "description": "Family this candidate belongs to; at least 3 distinct families across candidates.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "nouns": {
+            "description": "The two fused nouns, [a, b] \u2014 the 1 + 1 = 1 combination.",
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "secondReading": {
+            "description": "Optional negative-space second reading tied to the essence (FedEx arrow), discovered on second look.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "path": {
+            "enum": [
+              "wordmark-first",
+              "combination",
+              "lettermark",
+              "emblem",
+              "symbol-only-earned"
+            ]
+          },
+          "customisations": {
+            "type": "array",
+            "maxItems": 2,
+            "items": {
+              "type": "string"
+            }
+          },
+          "wordmarkControls": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "id",
+          "conceptSentence",
+          "metaphorFamily",
+          "literalness"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "elimination": {
+      "additionalProperties": true,
+      "properties": {
+        "final": {
+          "description": "The chosen candidate id; must be in systems3.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "rounds": {
+          "description": "Elimination log: what was kept, what was cut, and why, per round.",
+          "items": {
+            "additionalProperties": true,
+            "properties": {
+              "cut": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "kept": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "reason": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "stage": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "stage",
+              "kept",
+              "cut",
+              "reason"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "shortlist15": {
+          "description": "Candidate ids surviving to black-and-white marks (no colour, no type). At most 15, all must exist.",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 15,
+          "type": "array"
+        },
+        "systems3": {
+          "description": "Candidate ids developed as full systems. At most 3, subset of shortlist15, never near-identical variants of each other.",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 3,
+          "type": "array"
+        }
+      },
+      "required": [
+        "shortlist15",
+        "systems3",
+        "final",
+        "rounds"
+      ],
+      "type": "object"
+    },
+    "mindMap": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "minProperties": 1,
+          "type": "object"
+        },
+        {
+          "items": {
+            "additionalProperties": true,
+            "properties": {
+              "branch": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "words": {
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "branch",
+              "words"
+            ],
+            "type": "object"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      ],
+      "description": "Airey mind-map branches from the central brief words. Either a map of branch -> associated words, or a list of {branch, words}."
+    },
+    "nounList": {
+      "description": "Nouns only (person/place/thing). No adjectives like trust/trendy: every noun must be drawable subject matter.",
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "nameAnalysis": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Output of scripts/name-analysis.mjs: path recommendation, exploitable pairs, feeling controls. Search the name first."
+    }
+  },
+  "required": [
+    "nounList",
+    "mindMap",
+    "candidates",
+    "elimination"
+  ],
+  "title": "concepts.json \u2014 Stage 2 concepts, Stage 3 diverge/eliminate",
+  "type": "object"
+}

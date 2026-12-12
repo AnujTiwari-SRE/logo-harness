@@ -9,9 +9,23 @@ description: Write theme-adaptive vector illustrations (hero, bento, empty-state
 For any illustration request: hero scene, bento spot, empty state,
 isometric diagram, editorial art, or animated micro-illustration.
 ## Inputs
-The brief, `core/ILLUSTRATION-SYSTEM.md`, and the matched
-illustration blueprints (`17`–`22`) mirrored in
+The brief (`brand-brief.json` feeling profile when present),
+`core/ILLUSTRATION-SYSTEM.md`, `references/feeling-meaning-identity.md`,
+and the matched illustration blueprints (`17`–`22`) mirrored in
 `skills/illustration-crafter/blueprints/`.
+
+## Feeling / meaning lens
+The mark is a signature — appropriate in feeling, one idea,
+deliberately saying little. Illustration is where the identity
+system carries the personality the mark cannot: warmth, humour,
+craft, place, people. Judge every scene for appropriateness to
+the brief's feeling profile (feeling words, archetype,
+anti-traits): a technically clean scene that feels wrong for
+the brand is a failed scene. Do not load illustration with
+literal logo symbolism to compensate for a thin mark, and do
+not contradict the mark's feeling (playful scenes under a
+severe, premium mark read as two brands). See
+`references/feeling-meaning-identity.md`.
 ## Output
 - Hero `640x420`, bento `240x180`, empty-state `160x120`,
   isometric diagram `640x400`, editorial `480x360`,

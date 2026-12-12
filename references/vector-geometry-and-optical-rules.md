@@ -115,7 +115,7 @@ container stroke plus a filled glyph — max 3 forms.
   48px emblem, 26px cap, tracking `-0.025em`.)
 - **Optical kerning:** tight display type `-0.02em` to
   `-0.04em` tracking; kern pairs by hand (`AV`, `To`,
-  `Wa`, `Yo` — see `scripts/wordmark.py` `KERN`); round
+  `Wa`, `Yo`); round
   letters take tighter side bearings than flat ones.
 - **Baseline alignment:** wordmark baseline sits on the
   mark's optical centre line, not its geometric centre;

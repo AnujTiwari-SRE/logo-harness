@@ -1,0 +1,429 @@
+{
+  "$defs": {
+    "archetype": {
+      "enum": [
+        "Everyman",
+        "Lover",
+        "Jester",
+        "Innocent",
+        "Explorer",
+        "Sage",
+        "Hero",
+        "Outlaw",
+        "Magician",
+        "Caregiver",
+        "Creator",
+        "Ruler"
+      ],
+      "type": "string"
+    },
+    "scale": {
+      "maximum": 3,
+      "minimum": -3,
+      "type": "number"
+    }
+  },
+  "$id": "brand-brief.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Feeling before form. Validated in code by scripts/validate-brief.mjs (hand-rolled, no ajv), which also rejects vague briefs: empty words (modern, cool, clean, professional, quality, trust, innovative, sleek, minimal) fail as bare feeling words or undefined values. See references/feeling-meaning-identity.md. Wordmark system (references/wordmark-system.md): generationPath wordmark-first default, symbol-only gated on >=80% recognition, wordmarkControls feeling parameters, colourRole lockup division, evolution simplification path.",
+  "properties": {
+    "antiTraits": {
+      "description": "2-3 things the brand must NOT feel like (e.g. playful, corporate, aggressive, cheap, cold, boring). Penalised by scripts/score-feeling.mjs when the measured profile sits at that pole.",
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 3,
+      "minItems": 2,
+      "type": "array"
+    },
+    "archetype": {
+      "additionalProperties": true,
+      "description": "Mark & Pearson brand archetype: a personality vocabulary/filter, not a scientific measurement. Not the geometric construction archetype.",
+      "properties": {
+        "primary": {
+          "$ref": "#/$defs/archetype"
+        },
+        "secondary": {
+          "$ref": "#/$defs/archetype"
+        }
+      },
+      "required": [
+        "primary"
+      ],
+      "type": "object"
+    },
+    "audience": {
+      "additionalProperties": true,
+      "properties": {
+        "anxieties": {
+          "description": "What the audience worries about that the brand must not aggravate.",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "who": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "who",
+        "anxieties"
+      ],
+      "type": "object"
+    },
+    "competitors": {
+      "description": "At least 2 named competitors; note their visual codes and the unclaimed space where possible.",
+      "items": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "additionalProperties": true,
+            "properties": {
+              "name": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "unclaimedSpace": {
+                "type": "string"
+              },
+              "visualCodes": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "minItems": 2,
+      "type": "array"
+    },
+    "contexts": {
+      "description": "Sizes and surfaces the mark must survive (favicon 16px, app icon, signage, embroidery, ...).",
+      "items": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "additionalProperties": true,
+            "properties": {
+              "sizes": {
+                "type": "string"
+              },
+              "surface": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "surface"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "exclusions": {
+      "description": "Banned clich\u00e9s, colours, constructions, competitor lookalikes.",
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "feelingProfile": {
+      "additionalProperties": false,
+      "description": "Semantic-differential target, 7-point scale -3..+3. Sign convention: warm=+3, friendly=+3, bold=+3, dynamic=+3, playful=+3, premium=+3.",
+      "properties": {
+        "boldSubtle": {
+          "$ref": "#/$defs/scale"
+        },
+        "calmDynamic": {
+          "$ref": "#/$defs/scale"
+        },
+        "friendlySerious": {
+          "$ref": "#/$defs/scale"
+        },
+        "premiumAccessible": {
+          "$ref": "#/$defs/scale"
+        },
+        "stablePlayful": {
+          "$ref": "#/$defs/scale"
+        },
+        "warmCold": {
+          "$ref": "#/$defs/scale"
+        }
+      },
+      "required": [
+        "warmCold",
+        "friendlySerious",
+        "boldSubtle",
+        "calmDynamic",
+        "stablePlayful",
+        "premiumAccessible"
+      ],
+      "type": "object"
+    },
+    "feelingWords": {
+      "description": "Exactly 3 adjectives the viewer should feel. Empty words (modern, cool, clean, professional, quality, trust, innovative, sleek, minimal) fail.",
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 3,
+      "minItems": 3,
+      "type": "array"
+    },
+    "metaphorCandidates": {
+      "description": "At least 3 single-metaphor directions whose associations already exist in viewers.",
+      "items": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "additionalProperties": true,
+            "properties": {
+              "carries": {
+                "type": "string"
+              },
+              "metaphor": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "metaphor"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "minItems": 3,
+      "type": "array"
+    },
+    "name": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "personalitySpectra": {
+      "additionalProperties": false,
+      "description": "4-6 of the six spectra, each -3..+3. Sign convention (+3 pole named): classicContemporary contemporary=+3, playfulSerious playful=+3, boldSubtle bold=+3, technicalHuman human=+3, premiumAccessible premium=+3, calmDynamic dynamic=+3 \u2014 overlapping axes match feelingProfile signs.",
+      "maxProperties": 6,
+      "minProperties": 4,
+      "properties": {
+        "boldSubtle": {
+          "$ref": "#/$defs/scale"
+        },
+        "calmDynamic": {
+          "$ref": "#/$defs/scale"
+        },
+        "classicContemporary": {
+          "$ref": "#/$defs/scale"
+        },
+        "playfulSerious": {
+          "$ref": "#/$defs/scale"
+        },
+        "premiumAccessible": {
+          "$ref": "#/$defs/scale"
+        },
+        "technicalHuman": {
+          "$ref": "#/$defs/scale"
+        }
+      },
+      "type": "object"
+    },
+    "positioning": {
+      "description": "Exactly one sentence: for whom, which category, what difference.",
+      "minLength": 1,
+      "type": "string"
+    },
+    "story": {
+      "description": "Where the brand came from and why it exists, in concrete terms.",
+      "minLength": 1,
+      "type": "string"
+    },
+    "values": {
+      "items": {
+        "additionalProperties": true,
+        "properties": {
+          "definedAs": {
+            "description": "Behavioural definition: what the brand does because of this value. A bare empty word (quality, trust, ...) with no real definition fails validation.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "value": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "definedAs"
+        ],
+        "type": "object"
+      },
+      "maxItems": 5,
+      "minItems": 3,
+      "type": "array"
+    },
+    "generationPath": {
+      "enum": [
+        "wordmark-first",
+        "combination",
+        "lettermark",
+        "emblem",
+        "symbol-only-earned"
+      ],
+      "description": "Wordmark-first default, combination second; lettermark only name >12-15 chars or initials spoken; emblem only badge contexts; symbol-only-earned only with recognitionEvidence.percent >=80."
+    },
+    "recognitionEvidence": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "percent": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "method": {
+          "type": "string"
+        },
+        "context": {
+          "type": "string"
+        }
+      },
+      "description": "Measured spontaneous recognition; required >=80 for symbol-only."
+    },
+    "initialsSpoken": {
+      "type": "boolean"
+    },
+    "badgeContexts": {
+      "type": "boolean"
+    },
+    "wordmarkControls": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "case",
+        "trackingEm",
+        "weight",
+        "construction"
+      ],
+      "properties": {
+        "case": {
+          "enum": [
+            "lower",
+            "title",
+            "upper"
+          ],
+          "description": "lowercase=friendlier, caps=authority (Xu et al. 2017)"
+        },
+        "trackingEm": {
+          "type": "number",
+          "minimum": -0.05,
+          "maximum": 0.15,
+          "description": "wide=premium/calm, tight=urgent/connected"
+        },
+        "weight": {
+          "enum": [
+            "light",
+            "regular",
+            "semibold",
+            "bold"
+          ]
+        },
+        "construction": {
+          "enum": [
+            "geometric",
+            "humanist",
+            "grotesque",
+            "serif",
+            "slab",
+            "script"
+          ],
+          "description": "geometric=system/play, humanist=service/warmth, serif/script=heritage/craft"
+        }
+      }
+    },
+    "customisations": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2,
+      "items": {
+        "type": "string"
+      },
+      "description": "1-2 letter customisations, e.g. tilt:9:-8, join:8:2, square-dot, colour-split:#hex. Typed-font output fails."
+    },
+    "colourRole": {
+      "enum": [
+        "symbol-colour-neutral-wordmark",
+        "unified",
+        "wordmark-colour-sequence"
+      ],
+      "description": "Colour in one place or unified, never competing."
+    },
+    "evolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "equityCue",
+        "simplificationPath"
+      ],
+      "properties": {
+        "equityCue": {
+          "type": "string",
+          "minLength": 1
+        },
+        "simplificationPath": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "description": "10-year path: container removal, then wordmark-drop future state, keeping the one equity cue."
+    }
+  },
+  "required": [
+    "name",
+    "story",
+    "positioning",
+    "audience",
+    "competitors",
+    "values",
+    "personalitySpectra",
+    "antiTraits",
+    "archetype",
+    "feelingWords",
+    "feelingProfile",
+    "metaphorCandidates",
+    "contexts",
+    "exclusions",
+    "generationPath",
+    "wordmarkControls",
+    "colourRole",
+    "evolution"
+  ],
+  "title": "brand-brief.json \u2014 Stage 1 brand brief",
+  "type": "object"
+}

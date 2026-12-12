@@ -22,13 +22,13 @@ never has to guess a coordinate or invent a rule.
   plus a verification run. No output is finished without it.
 
 ## 2. ViewBox, Grid Math & Safe-Zone Coordinates
-- v2 refinement — G2 squircle: app-icon backings use the cubic-Bezier
-  superellipse path in `core/GRID-SYSTEM.md` section 8, never an `rx`
-  arc. Full-bleed template: `M 114 0 L 398 0 C 462 0 512 50 512 114
-  L 512 398 C 512 462 462 512 398 512 L 114 512 C 50 512 0 462 0 398
-  L 0 114 C 0 50 50 0 114 0 Z`. Clip rim and glyph to it.
+- Icon backing (current law): `icon-master.svg` is a full-bleed
+  1024x1024 opaque square, `rx=0`, zero `<filter>`; the OS applies
+  its own mask (verify-logo gate 7). The v2 pre-baked G2 squircle
+  backing is retired — do not draw it. Glyph safe-zone math below
+  still applies inside the square.
 - Canonical viewBox: viewBox="0 0 512 512" master; export sizes 1024, 512, 256, 128, 64, 32, 16.
-- Grid: 512: backing squircle x=32 y=32 w=448 h=448 rx=100; full-bleed export 512x512 rx=114; glyph safe zone 320x320 at x=96 y=96; glyph occupies 68%–72% of the safe zone (218–230px).
+- Grid: 512: full-bleed square backing (the OS applies its continuous-corner mask; never pre-bake it); glyph safe zone 320x320 at x=96 y=96; glyph occupies 68%–72% of the safe zone (218–230px).
 - Safe-zone rule: no essential shape crosses the safe-zone edge.
   Measure with `getBBox()` in `verification/verify-brand.mjs`;
   a shape whose bounding box leaves the safe zone is clipped
@@ -39,16 +39,16 @@ never has to guess a coordinate or invent a rule.
 - Coordinate precision: round every coordinate to 2 decimal
   places. Snap to the grid named above (8px on 512, 2px on 64,
   0.5px on 24). A coordinate off the grid is a defect.
-- Squircle math (512): backing `x=32 y=32 w=448 h=448 rx=100`
-  (22.3% corner ratio); full-bleed export `512x512 rx=114`.
+- OS mask math (512): the OS crops the full-bleed square with a
+  continuous-corner mask (~22.3% corner ratio); keep essential glyph
+  geometry inside the 320x320 safe zone so the mask never clips it.
 
 ## 3. Color Palette & Light / Dark / Mono Variant Rules
-- v2 refinement — rim-light (app icons only): vertical OKLCH surface
-  gradient `+4%` top lightness to `-3%` bottom, a 1.5px top-lit rim
-  from `#FFFFFF` (opacity `0.28`) to `#FFFFFF` (opacity `0`), and a glyph
-  `feDropShadow dy="4" stdDeviation="6" flood-opacity="0.22"`.
-  `logo-mono.svg` and `symbolic.svg` stay 100% flat currentColor.
-- Palette: Primary for the backing or the glyph (not both at full strength), accent for one glyph detail, neutral for the rim. Light/dark variants are the same icon; the OS supplies the surface. Mono: glyph alone in currentColor, no backing.
+- Depth effects (current law): no rim-light, bevel, or drop shadow
+  on the icon master or any logo variant — flat skeleton only
+  (verify-logo gates 7 and 10). The v2 rim-light spec is retired.
+  Mono stays 100% flat `currentColor`.
+- Palette: Primary for the backing or the glyph (not both at full strength), accent for one glyph detail, neutral for secondary detail. Light/dark variants are the same icon; the OS supplies the surface. Mono: glyph alone in currentColor, no backing.
 - Tokens live in `core/palettes/*.json` and `*.css`. Use the
   OKLCH token, for example `oklch(0.55 0.18 260)`, never a
   guessed hex. Hex equivalents in the JSON are for tools
@@ -68,11 +68,13 @@ never has to guess a coordinate or invent a rule.
 - v2 refinement — negative-space carve: internal counters use
   `fill-rule="evenodd"` or a `<mask>` cutout, never a background-colour
   paint-over, so counters stay crisp at 16px and invert in mono.
-  Wordmarks use custom geometric `<path>` letterforms only, never
-  raw `<text>`; terminal bars carry the full stem, crossbars are
-  ~88% of vertical stems, and round bowls overshoot baseline and
-  cap-height by ~2%.
-- Construction: Layer order: backing squircle, flat depth step offset y=+10px at 12% black, glyph in the safe zone, flat rim highlight 8–12px at 12% white on the top edge, clipped to the squircle by <clipPath>.
+  Wordmarks are real font outlines via `scripts/outline-text.mjs`
+  with 1–2 letters custom-modified (terminal cut / joined pair /
+  negative-space interaction, recorded in `authorship-trail.json`),
+  never raw `<text>` and never hand-written letter paths; the
+  font already carries round/pointed overshoot, crossbars read
+  ~6–10% thinner than stems after the optical pass.
+- Construction: Layer order: full-bleed flat backing square, glyph centred in the safe zone. No depth step, no rim highlight, no clipPath mask of your own — the OS mask does the cropping.
 - Primitives allowed: `<path>`, `<rect>`, `<circle>`,
   `<ellipse>`, `<polygon>`, `<line>`, `<defs>`,
   `<linearGradient>` (2 stops), `<clipPath>`, `<mask>`.
@@ -87,11 +89,10 @@ never has to guess a coordinate or invent a rule.
   3px, on 24 it is 1.75px. Strokes scale with the canvas.
 
 ## 5. Multi-Scale Legibility (16px–512px) & Optical Adjustments
-- v2 refinement — multi-scale simplification: 512px allows rim bevels
-  and secondary accents; 64px removes hairlines under 2px; 16px
+- v2 refinement — multi-scale simplification: 512px allows secondary accents; 64px removes hairlines under 2px; 16px
   simplifies to the bold primary silhouette only, `>= 2px` stroke
   equivalent, no counters under 4px, no accents, no text.
-- Scale rule: 16px: glyph silhouette only, rim and depth steps invisible by design. 32px: glyph reads, backing is a solid squircle. 256px: rim highlight appears. 1024px: every edge is crisp.
+- Scale rule: 16px: glyph silhouette only. 32px: glyph reads against the flat backing. 256px: secondary detail reads. 1024px: every edge is crisp.
 - Size table the verifier renders: 16px, 32px, 64px, 256px,
   on light `#FAFAFA` and dark `#111318` canvases.
 - At 16px the mark is a silhouette. If it needs colour or

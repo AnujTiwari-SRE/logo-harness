@@ -10,4 +10,4 @@ for dest in "$HOME/.agents/skills" "$HOME/.claude/skills"; do
 done
 echo "install-kit: 8 skills installed to ~/.agents/skills/ and ~/.claude/skills/"
 echo "  brand-harness-init, brand-hydrate, brand-brief, vector-architect, svg-crafter, illustration-crafter, asset-exporter, vector-verify"
-echo "  (svg-crafter/blueprints/ and illustration-crafter/blueprints/ each carry all 28 blueprint files.)"
+echo "  (svg-crafter/blueprints/ and illustration-crafter/blueprints/ each carry all 27 blueprint files.)"

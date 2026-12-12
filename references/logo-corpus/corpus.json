@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "hashBits": 256,
+  "grid": 16,
+  "method": "16x16 silhouette hash: mono mark rendered at 64px via resvg, alpha mask cropped to ink bbox, downsampled to 16x16 occupancy bits (cell=1 when area-weighted alpha coverage >= 0.5), 64 hex chars row-major. inkDensity = mean alpha over the full 64x64 canvas. See README.md.",
+  "entries": [
+    {
+      "name": "ciago-golden-crescent",
+      "category": "technology",
+      "tags": [
+        "crescent",
+        "orbital-node",
+        "circle"
+      ],
+      "hash": "07c01f003c0078007000f000e000e003e003e000f000700078003c001f0007c0",
+      "inkDensity": 0.0818,
+      "aspect": 1,
+      "source": "references/gold-standard-marks/ciago-golden-crescent-mono.svg"
+    },
+    {
+      "name": "elitesand-monolith",
+      "category": "technology",
+      "tags": [
+        "hexagon",
+        "monogram-e",
+        "ring"
+      ],
+      "hash": "0ff01ff01ff83c38383c78037011e00fe00f70117803383c3c381ff81ff00ff0",
+      "inkDensity": 0.1681,
+      "aspect": 0.975,
+      "source": "references/gold-standard-marks/elitesand-monolith-mono.svg"
+    },
+    {
+      "name": "localcraft-folded-pin",
+      "category": "local-services",
+      "tags": [
+        "pin",
+        "fold",
+        "l-frame"
+      ],
+      "hash": "03006f80ffc0ffe0ffe0ffe0ffe0efe0e7e0e3c0e100e000e000ffffffffffff",
+      "inkDensity": 0.1871,
+      "aspect": 1,
+      "source": "references/gold-standard-marks/localcraft-folded-pin-mono.svg"
+    },
+    {
+      "name": "simframe-aperture-core",
+      "category": "devtool",
+      "tags": [
+        "aperture",
+        "viewfinder",
+        "diamond"
+      ],
+      "hash": "fc3ffc3fc003c003c003c18303c007e007e003c0c183c003c003c003fc3ffc3f",
+      "inkDensity": 0.1466,
+      "aspect": 1,
+      "source": "references/gold-standard-marks/simframe-aperture-core-mono.svg"
+    }
+  ]
+}

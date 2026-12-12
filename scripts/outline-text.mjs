@@ -23,6 +23,15 @@
 //       Replaces every <text> element with outlined <path> elements
 //       at the text's x/y/font-size. Fails loudly if a <text> cannot
 //       be outlined.
+//   --customise "tilt:<idx|char>:<deg>,shift:<idx>:<dy>,join:<idx>:<px>,arch:<px>,square-dot,colour-split:<hex>"
+//       1-2 letter customisations on real outlines (wordmark-system.md
+//       §2): tilt 5-12deg, baseline shift, join/overlap, arched
+//       baseline, square i/j dot, two-colour split. --case
+//       lower|title|upper applies the brief's case feeling control.
+//   --compact <char> --fill <hex|currentColor> --out <svg>
+//       Derive the square compact symbol from a wordmark letter
+//       (Google G / Adobe A): glyph scaled into 19..81 on the 100
+//       grid with optical weight increase (same-fill stroke).
 //   --lockup --mark <mark.svg> --name <Brand> --variant light|dark|mono
 //        --font <ttf> [--stacked] --out <lockup.svg>
 //       Assembles a full lockup: the mark scaled into the 48x48 emblem
@@ -95,8 +104,65 @@ function commandsToD(commands) {
   }
   return parts.join(" ");
 }
+// --- letter customisations (wordmark-system.md §2) ---
+function parseCustomise(spec, text) {
+  const out = { tilt: new Map(), shift: new Map(), join: new Map(), arch: 0, squareDot: false, colourSplit: null };
+  if (!spec) return out;
+  const idxOf = (tok) => /^\d+$/.test(tok) ? Number(tok) : text.indexOf(tok);
+  for (const part of spec.split(",").map((x) => x.trim()).filter(Boolean)) {
+    const [kind, a, b] = part.split(":");
+    if (kind === "tilt") {
+      const deg = Number(b);
+      if (!(Math.abs(deg) >= 5 && Math.abs(deg) <= 12)) { console.error(`outline-text: tilt must be 5-12 degrees, got ${part}`); process.exit(2); }
+      out.tilt.set(idxOf(a), deg);
+    } else if (kind === "shift") out.shift.set(idxOf(a), Number(b));
+    else if (kind === "join") out.join.set(idxOf(a), Number(b));
+    else if (kind === "arch") out.arch = Number(a);
+    else if (kind === "square-dot") out.squareDot = true;
+    else if (kind === "colour-split") out.colourSplit = a;
+    else { console.error(`outline-text: unknown customisation "${part}" (tilt|shift|join|arch|square-dot|colour-split)`); process.exit(2); }
+  }
+  const touched = new Set([...out.tilt.keys(), ...out.shift.keys(), ...out.join.keys()]);
+  if (touched.size > 2 && !out.arch) console.error("outline-text: warning: >2 letters customised — one deviation, ruthlessly repeated (wordmark-system.md §2)");
+  return out;
+}
+function applyCase(text, mode) {
+  if (!text || !mode) return text;
+  if (mode === "lower") return text.toLowerCase();
+  if (mode === "upper") return text.toUpperCase();
+  // title: capitalise first letter, preserve internal caps (LocalCraft).
+  if (mode === "title") return text.charAt(0).toUpperCase() + text.slice(1);
+  return text;
+}
+function transformCommands(commands, fn) {
+  return commands.map((c) => {
+    const n = { ...c };
+    if (c.type === "M" || c.type === "L") { const [x, y] = fn(c.x, c.y); n.x = x; n.y = y; }
+    else if (c.type === "C") { [n.x1, n.y1] = fn(c.x1, c.y1); [n.x2, n.y2] = fn(c.x2, c.y2); [n.x, n.y] = fn(c.x, c.y); }
+    else if (c.type === "Q") { [n.x1, n.y1] = fn(c.x1, c.y1); [n.x, n.y] = fn(c.x, c.y); }
+    return n;
+  });
+}
+function squareDotCommands(commands, capPx) {
+  // Split into subpaths; replace a small top subpath (i/j dot) with a square.
+  const subs = []; let cur = [];
+  for (const c of commands) { if (c.type === "M" && cur.length) { subs.push(cur); cur = []; } cur.push(c); }
+  if (cur.length) subs.push(cur);
+  return subs.flatMap((sub) => {
+    const pts = sub.flatMap((c) => c.x !== undefined ? [[c.x, c.y]] : []);
+    if (!pts.length) return sub;
+    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    const w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys);
+    const top = Math.min(...ys);
+    if (w < capPx * 0.35 && h < capPx * 0.35 && top < -capPx * 0.55) {
+      const x0 = Math.min(...xs), y0 = Math.min(...ys), s = Math.max(w, h);
+      return [{type:"M",x:x0,y:y0},{type:"L",x:x0+s,y:y0},{type:"L",x:x0+s,y:y0+s},{type:"L",x:x0,y:y0+s},{type:"Z"}];
+    }
+    return sub;
+  });
+}
 // Lay out glyphs with kerning + tracking; returns [{d, x0, x1}] per glyph.
-function layoutWordmark(font, text, fontSize, trackingEm) {
+function layoutWordmark(font, text, fontSize, trackingEm, custom = null, capPx = 29.67) {
   const scale = fontSize / font.unitsPerEm;
   const tracking = trackingEm * fontSize;
   const glyphs = font.stringToGlyphs(text);
@@ -104,9 +170,24 @@ function layoutWordmark(font, text, fontSize, trackingEm) {
   let x = 0;
   for (let i = 0; i < glyphs.length; i++) {
     const g = glyphs[i];
-    const path = g.getPath(x, 0, fontSize, { kerning: false });
-    out.push({ d: commandsToD(path.commands), x0: x, x1: x + g.advanceWidth * scale });
-    let adv = g.advanceWidth * scale + tracking;
+    let commands = g.getPath(x, 0, fontSize, { kerning: false }).commands;
+    if (custom) {
+      if (custom.squareDot && /[ij]/.test(text[i])) commands = squareDotCommands(commands, capPx);
+      const dy = (custom.shift.get(i) || 0)
+        + (custom.arch && glyphs.length > 1 ? -custom.arch * Math.sin(Math.PI * i / (glyphs.length - 1)) : 0);
+      const deg = custom.tilt.get(i) || 0;
+      if (dy || deg) {
+        const cxg = x + (g.advanceWidth * scale) / 2, cyg = -capPx / 2;
+        const rad = (deg * Math.PI) / 180, cos = Math.cos(rad), sin = Math.sin(rad);
+        commands = transformCommands(commands, (px, py) => [
+          cxg + (px - cxg) * cos - (py - cyg) * sin,
+          cyg + (px - cxg) * sin + (py - cyg) * cos + dy,
+        ]);
+      }
+    }
+    const fillOverride = custom?.colourSplit && i >= Math.ceil(glyphs.length / 2) ? custom.colourSplit : null;
+    out.push({ d: commandsToD(commands), x0: x, x1: x + g.advanceWidth * scale, fillOverride });
+    let adv = g.advanceWidth * scale + tracking - (custom?.join.get(i) || 0);
     if (i + 1 < glyphs.length) adv += font.getKerningValue(g, glyphs[i + 1]) * scale;
     x += adv;
   }
@@ -114,9 +195,9 @@ function layoutWordmark(font, text, fontSize, trackingEm) {
   const width = out.length ? out[out.length - 1].x1 : 0;
   return { glyphs: out, width };
 }
-function wordmarkPaths(font, text, capPx, trackingEm = -0.025) {
+function wordmarkPaths(font, text, capPx, trackingEm = -0.025, custom = null) {
   const fontSize = (capPx * font.unitsPerEm) / font.tables.os2.sCapHeight;
-  return { ...layoutWordmark(font, text, fontSize, trackingEm), fontSize };
+  return { ...layoutWordmark(font, text, fontSize, trackingEm, custom, capPx), fontSize };
 }
 
 // Translate every coordinate pair in a path `d` by (dx, dy).
@@ -371,7 +452,7 @@ const WM_FILL = { light: "#0F172A", dark: "#F8FAFC", mono: "currentColor" };
 
 // --- mode: --text ---
 if (opt("--text")) {
-  const text = opt("--text");
+  const text = applyCase(opt("--text"), opt("--case"));
   const cap = Number(opt("--cap", "29.67"));
   const tracking = Number(opt("--tracking", "-0.025"));
   if (engine === "inkscape") {
@@ -379,9 +460,10 @@ if (opt("--text")) {
     process.exit(2);
   }
   const font = await loadFont(fontPath);
-  const { glyphs, width } = wordmarkPaths(font, text, cap, tracking);
+  const custom = parseCustomise(opt("--customise"), text);
+  const { glyphs, width } = wordmarkPaths(font, text, cap, tracking, custom);
   const fill = opt("--fill", "#0F172A");
-  const paths = glyphs.map((g) => `  <path d="${g.d}" fill="${fill}" fill-rule="evenodd"/>`).join("\n");
+  const paths = glyphs.map((g) => `  <path d="${g.d}" fill="${g.fillOverride || fill}" fill-rule="evenodd"/>`).join("\n");
   // Glyph coordinates are baseline-relative (cap-top is negative y),
   // so the viewBox must start at the ink's top, not at y=0.
   const bb = svgBBox(paths);
@@ -435,7 +517,7 @@ if (opt("--in")) {
 
 // --- mode: --lockup ---
 if (has("--lockup")) {
-  const name = opt("--name"), markFile = opt("--mark"), variant = opt("--variant", "light");
+  const name = applyCase(opt("--name"), opt("--case")), markFile = opt("--mark"), variant = opt("--variant", "light");
   const stacked = has("--stacked");
   if (!name || !markFile) { console.error("outline-text --lockup needs --name and --mark"); process.exit(2); }
   const font = await loadFont(fontPath);
@@ -456,7 +538,9 @@ if (has("--lockup")) {
   const placeMark = (boxX, boxY) => scaleFragment(markInner, s, s, boxX - OFF * s, boxY - OFF * s);
   const cap = stacked ? 24 : 48 / 1.618;
   const gap = stacked ? 12 : 0.35 * 48;
-  const { glyphs, width } = wordmarkPaths(font, name, cap, -0.025);
+  const custom = parseCustomise(opt("--customise"), name);
+  const tracking = Number(opt("--tracking", "-0.025"));
+  const { glyphs, width } = wordmarkPaths(font, name, cap, tracking, custom);
   const fill = WM_FILL[variant] || WM_FILL.light;
   // Canvas width from INK, not advance: the last glyph's right side
   // bearing is dead space, and the margin-balance gate measures ink.
@@ -482,7 +566,7 @@ if (has("--lockup")) {
   }
   const wmPaths = glyphs.map((g) => {
     const d = translatePath(g.d, wmX0, baselineY);
-    return `  <path d="${d}" fill="${fill}" fill-rule="evenodd"/>`;
+    return `  <path d="${d}" fill="${g.fillOverride || fill}" fill-rule="evenodd"/>`;
   }).join("\n");
   const markPlaced = stacked ? placeMark((W - 48) / 2, 16) : placeMark(16, 8);
   const lockup = svgDoc(`0 0 ${W} ${H}`, `${name} ${label} lockup, ${variant} variant`,
@@ -492,5 +576,28 @@ if (has("--lockup")) {
   process.exit(0);
 }
 
-console.error("outline-text: no mode given (use --text, --in, or --lockup). See the header for usage.");
+// --- mode: --compact (derive square symbol from a wordmark letter) ---
+if (opt("--compact")) {
+  const ch = opt("--compact").slice(0, 1);
+  const font = await loadFont(fontPath);
+  const cap = 62;
+  const custom = parseCustomise(opt("--customise"), ch);
+  const { glyphs } = wordmarkPaths(font, ch, cap, 0, custom);
+  const d0 = glyphs[0].d;
+  const bb = inkBBox(`d="${d0}"`);
+  if (!bb) { console.error("outline-text: compact glyph has no ink"); process.exit(2); }
+  const w = bb.maxX - bb.minX, h = bb.maxY - bb.minY;
+  const s = 62 / Math.max(w, h);
+  const tx = 50 - ((bb.minX + bb.maxX) / 2) * s, ty = 50 - ((bb.minY + bb.maxY) / 2) * s;
+  const placed = scaleFragment(`<path d="${d0}"/>`, s, s, tx, ty);
+  const d = (placed.match(/d="([^"]*)"/) || [])[1];
+  const fill = opt("--fill", "#0F172A");
+  // Optical weight increase for small sizes: same-fill stroke.
+  const inner = `  <path d="${d}" fill="${fill}" stroke="${fill}" stroke-width="2.5" stroke-linejoin="round" fill-rule="evenodd"/>`;
+  await writeFile(outPath, svgDoc("0 0 100 100", `compact symbol ${ch}`, inner));
+  console.log(`outline-text: compact "${ch}" -> ${outPath} (span 19..81, optical weight +2.5u stroke)`);
+  process.exit(0);
+}
+
+console.error("outline-text: no mode given (use --text, --in, --lockup, or --compact). See the header for usage.");
 process.exit(2);

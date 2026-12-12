@@ -19,20 +19,55 @@ the deliverable is always the 6-file bundle
 `lockup-horizontal-{light,dark,mono}.svg`) unless the user
 explicitly says "icon only / no wordmark".
 
+## Brief/concept stages come first (logo / identity requests)
+Routing now starts with meaning, not geometry. For any logo or
+brand-identity request, the pipeline runs in order: Stage 0
+hydrate (`skills/brand-hydrate`), Stage 1 brief
+(`brand-brief.json`, schema `references/brand-brief.schema.json`,
+gate `scripts/validate-brief.mjs`), Stage 2 concepts (noun list
++ mind-map + concept sentences in `concepts.json`, schema
+`references/concepts.schema.json`), Stage 3 diverge/eliminate
+(Peters 50–100 rough → 15 black-and-white → 3 systems → 1,
+gate `scripts/concept-ledger.mjs`), Stage 4 architect+craft,
+Stage 5 export (responsive system), Stage 6 verify
+(verify-logo gates 1–15 + `scripts/score-feeling.mjs` +
+`scripts/screen-distinctiveness.mjs`), Stage 7 present
+(`scripts/present-brand.mjs`, Rand/Haviv order: problem →
+criteria → idea → mark → system).
+**No routing to construction blueprints before the brief
+validates and one concept sentence is locked.** The logo should
+convey the feeling, the meaning and the brand identity —
+appropriate feeling plus one idea (`references/feeling-meaning-identity.md`),
+built with construction discipline and optical craft
+(`references/construction-and-optical-craft.md`). Pure
+illustration/UI-icon requests with an existing validated brief
+on record route directly; with no brief on record, Stage 1
+still runs first, briefly.
+
 ## How to route (in order)
 1. Read the request. Extract: kind of mark or scene, brand name,
    palette hint, OS / web targets, sizes needed, platforms.
-2. Load `00-vector-craft-baseline.md` — always, every time.
-3. Match the kind to a blueprint in the table below. Load
+2. Hydrate / brief / concepts / eliminate (above) for logo and
+   identity work. Confirm `brand-brief.json` validates and a
+   concept sentence is locked in `concepts.json`.
+3. Load `00-vector-craft-baseline.md` — always, every time.
+4. Match the kind to a blueprint in the table below. Load
    every blueprint that matches; a request can match two.
-4. Load the palette file in `core/palettes/` (default:
+5. Load the palette file in `core/palettes/` (default:
    `cobalt-systems` when the user names none).
-5. Follow `skills/vector-architect` to fix viewBox, safe
-   zone, primitives, and optical offsets — before SVG XML.
-   Illustrations go through `skills/illustration-crafter`
-   with `core/ILLUSTRATION-SYSTEM.md`.
-6. Craft, export, package, verify. Lint + `verify-brand.mjs`
-   pass, or the task is not finished.
+6. Follow `skills/vector-architect` (Stage 4 architecture) to
+   fix viewBox, safe zone, primitives, and optical offsets —
+   before SVG XML. Illustrations go through
+   `skills/illustration-crafter` with `core/ILLUSTRATION-SYSTEM.md`.
+7. Craft (`skills/svg-crafter`), export the responsive system,
+   verify (Stage 6: lint + verify-logo gates 1–15 `--strict` +
+   `scripts/score-feeling.mjs` + `scripts/screen-distinctiveness.mjs`
+   against `references/logo-corpus/` + `verify-brand.mjs`), then
+   present (`scripts/present-brand.mjs`). Decisions and
+   letterform modifications are logged in `authorship-trail.json`
+   via `scripts/authorship-trail.mjs`; scores land in
+   `scores.json`, system spec in `brand-spec.json`. Pass, or the
+   task is not finished.
 
 ## Routing table
 | User asks for | Load (after 00) |
@@ -87,8 +122,9 @@ to a font, and it must pass the same gates as any other mark.
   UI icon `0 0 24 24`; lockup `0 0 240 64`; hero `0 0 640 420`;
   bento `0 0 240 180`; empty-state `0 0 160 120`;
   isometric diagram `0 0 640 400`.
-- Safe zone: 320x320 at `x=96 y=96` on 512; G2 squircle
-  path for the backing, never `rx` on an app icon.
+- Safe zone: 320x320 at `x=96 y=96` on 512; app icon master is
+  full-bleed 1024x1024, `rx=0`, zero `<filter>` (OS masks it;
+  the G2 squircle backing is retired for app masters).
 - Deliverables: `mark-light.svg`, `mark-dark.svg`,
   `mark-mono.svg`, `lockup-horizontal-light.svg`,
   `lockup-horizontal-dark.svg`, `lockup-horizontal-mono.svg`,
@@ -99,9 +135,28 @@ to a font, and it must pass the same gates as any other mark.
 
 ## What never routes away
 The Pure Vector Law, the size budgets, the 3-variant rule,
-the safe zones, the G2 squircle, the custom wordmark rule,
-and the lint + verify gates in `core/AGENTS.md` and
+the safe zones, the full-bleed `rx=0` no-filter app master,
+the custom-letterform wordmark rule, the validated-brief +
+locked-concept gate, and the lint + verify gates in `core/AGENTS.md` and
 `core/DESIGN.md` are never overridden by routing. A blueprint
 can narrow a rule; it cannot cancel the constitution. If two
 blueprints conflict, the more specific one wins on geometry,
 and `00` wins on budgets.
+
+## New references & scripts (pointers)
+- `references/feeling-meaning-identity.md` — feeling/meaning/
+  identity doctrine (Haviv appropriate/distinctive/simple).
+- `references/construction-and-optical-craft.md` — construction
+  discipline, optical numbers, custom letterforms, negative
+  space, timelessness markers.
+- `references/brand-brief.schema.json` / `scripts/validate-brief.mjs`;
+  `references/concepts.schema.json` / `scripts/concept-ledger.mjs`.
+- `scripts/score-feeling.mjs`, `scripts/screen-distinctiveness.mjs`
+  (+ `references/logo-corpus/`), `scripts/present-brand.mjs`,
+  `scripts/authorship-trail.mjs`.
+
+Wordmark routing: wordmark-first default; run
+`scripts/name-analysis.mjs` before symbol blueprints; blueprint 03
+loads on every logo request; `references/wordmark-system.md` is the
+rulebook for path choice, customisations, lockup division,
+distinctiveness composite and evolution path.

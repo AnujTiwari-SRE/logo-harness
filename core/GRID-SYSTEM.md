@@ -1,4 +1,4 @@
-# Grid System — Exact ViewBox, Squircle, Safe-Zone & Optical Math
+# Grid System — Exact ViewBox, Safe-Zone & Optical Math
 
 ## 1. Canonical viewBoxes (use exactly these)
 | Canvas | viewBox | Live area | Notes |
@@ -11,13 +11,12 @@
 | Social avatar | `0 0 400 400` | circle-crop safe zone 320x320 | centre 200,200 |
 | OpenGraph card | `0 0 1200 630` | lockup safe zone 1080x510 | 60px margin all round |
 
-## 2. Master app icon — 512x512 squircle math
-- Backing squircle: `<rect x="32" y="32" width="448" height="448" rx="100" />`.
-  That is 87.5% of the canvas on each side, corner radius 100px,
-  which is 22.3% of the 448px backing edge — the squircle ratio
-  that reads as an app icon, not a rounded square.
-- Full-bleed export before OS masking: `x=0 y=0 w=512 h=512 rx=114`.
-  114 / 512 = 22.3%, the same ratio at full bleed.
+## 2. Master app icon — full-bleed square, OS mask math
+- Current law: `icon-master.svg` is a full-bleed opaque square
+  (1024x1024 at export, `rx=0`, zero `<filter>`); the OS applies
+  its own continuous-corner mask (~22.3% corner ratio). Never
+  pre-bake the mask or round the corners (verify-logo gate 7).
+  The v2 pre-baked squircle backing is retired (section 8).
 - Inner glyph safe zone: 320x320 centred, `x=96 y=96` to
   `x=416 y=416`. 320 / 512 = 62.5% of the canvas; the glyph
   occupies 68%–72% of the safe zone at most, so the visible
@@ -25,10 +24,9 @@
 - Minimum stroke on the 512 canvas: 28px (5.5% of canvas).
   A stroke thinner than 28px at 512 becomes under 2px at 32px
   and vanishes. Scale strokes, do not keep absolute values.
-- Rim highlight: a flat 8px–12px top-lit band at 12% white,
-  clipped to the squircle by the same `<clipPath>`. No blur.
-- Depth shadow: a flat offset shape at 12% black, offset
-  `y=+10px`, clipped to the squircle. No filter, no blur.
+- No rim highlight, no depth shadow, no bevel on the icon
+  master (gates 7 and 10). Flat skeleton only; tonal facets
+  inside the glyph are the only depth allowed.
 
 ## 3. Android adaptive icon — 108x108 layers
 - Foreground and background are separate 108x108 SVG layers.
@@ -103,10 +101,13 @@
 - [ ] Centroid skew <= 12% of canvas width on either axis.
 - [ ] No shape within 6px of the 64 canvas edge, 32px of the
   512 canvas edge, 2px of the 24 canvas edge.
-- [ ] Squircle corners never clip a glyph corner: glyph
-  corners stay 24px inside the squircle corner arc.
+- [ ] OS mask corners never clip a glyph corner: glyph
+  corners stay inside the safe zone, clear of the mask arc.
 
-## 8. G2 Continuous-Curvature Squircle (v2, replaces `rx` arcs)
+## 8. G2 Continuous-Curvature Squircle — RETIRED (v2 history)
+Current law is section 2: full-bleed square, OS applies the
+mask. The template below is kept as mask-geometry reference
+only — do not draw it as an icon backing.
 - An `rx` rounded rectangle uses circular arcs, which meet the
   straight edge with a visible curvature jump. A G2 squircle
   uses cubic-Bezier superellipse segments, so curvature changes
@@ -122,17 +123,14 @@
   `M 132 32 L 380 32 C 436 32 480 76 480 132 L 480 380 C 480 436
   436 480 380 480 L 132 480 C 76 480 32 436 32 380 L 32 132
   C 32 76 76 32 132 32 Z`
-- Use the G2 path for every OS app icon backing. `rx` is kept
-  only for small UI elements (cards, chips) inside illustrations,
-  never for the icon backing itself.
-- Clip the rim highlight and the glyph to the G2 squircle with
-  one `<clipPath>` that references the same path data.
+- Do not use the G2 path as an icon backing. `rx` is kept
+  only for small UI elements (cards, chips) inside illustrations.
 
 ## 9. Detail budgets per scale (v2)
 | Scale | Allowed detail | Removed at this scale |
 | --- | --- | --- |
-| 512px | rim bevel, secondary accent, 28px min stroke | nothing |
-| 256px | full detail, rim highlight visible | hairlines under 4px |
+| 512px | secondary accent, 28px min stroke | nothing |
+| 256px | full detail | hairlines under 4px |
 | 64px | one value step, open counters | hairlines under 2px, secondary accents under 3px |
 | 32px | silhouette + one cut | counters under 4px |
 | 16px | bold primary silhouette only, >= 2px stroke equivalent | all counters under 4px, all accents, all text |
